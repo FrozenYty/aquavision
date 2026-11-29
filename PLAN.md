@@ -233,8 +233,12 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 
       **Together**
 
-- [ ] **P2-13** Rehearse the P2 gate end to end · @FrozenYty · done when someone who has
-      not seen the system completes the slice from a cold start in under two minutes, twice in a row
+- [x] **P2-13** Rehearse the P2 gate end to end · @FrozenYty · **delivered 11-29, reported by the
+      lead**: a person who had not seen the system completed the P2 slice from a cold start twice in a
+      row, each under two minutes. The two stopwatch values were not written down, and this tick records
+      the rehearsal, not the gate: `GATE P2` is checked by its named checker per §5.3 · done when someone
+      who has not seen the system completes the slice from a cold start in under two minutes, twice in a
+      row
 - [x] **P2-14** Requirements traceability matrix over every prototype screen · @chemflowers · done
       when each screen in `web/templates/` has rows in `docs/traceability-en/zh.md`, every referenced
       screenshot exists in the repository, and every requirement id it cites exists in the SRS
