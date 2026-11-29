@@ -53,8 +53,12 @@ day after the lamp was checked — ADR 10.
   - **Never use 720p on this unit**: that mode stalls at 1 fps. 1080p gives 5 fps (the USB 2.0 ceiling
     for uncompressed video) and 640×480 gives 30 fps. MJPEG is ignored.
   - **Exposure must be set explicitly** — the device opens at whatever auto-exposure last chose, which
-    was dark enough that every frame failed the quality gate. Use
-    `python -m app.vision.capture --camera 1 --exposure -6` from `server/`.
+    was dark enough that every frame failed the quality gate. The server writes
+    `AV_CAMERA_EXPOSURE` (default **-4**) before it locks the exposure; on the demo bench 11-29 the same
+    scene scored **60 at -6, 74 at -5, 94 at -4 and 76 at -3** (over-exposed), so -4 is the default the
+    measurement chose. The value is a property of the light and the polariser pair, not of the camera:
+    re-measure it when either changes. The command-line path uses the same unit:
+    `python -m app.vision.capture --camera N --exposure -4` from `server/`.
   - **White balance must stay automatic.** Manual balance on this driver is a lie: it echoes the
     temperature back without acting on it, and the colour cast score drops from 83 to 0.
 - **Button.** The XKB8080-W must be the **momentary** version. A latching one stays closed after the

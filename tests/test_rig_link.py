@@ -272,7 +272,9 @@ def test_build_link_turns_settings_into_a_link_that_answers_a_trigger(monkeypatc
     transport = FakeTransport()
     monkeypatch.setattr(serial, "Serial", lambda *args, **kwargs: transport)
     # The camera is the only part of this path that needs hardware; the verdict above it does not.
-    monkeypatch.setattr(wiring, "_camera_capture", lambda _index: Quality(90, 80, 70, 82, "ok"))
+    monkeypatch.setattr(
+        wiring, "_camera_capture", lambda _index, _exposure=None: Quality(90, 80, 70, 82, "ok")
+    )
 
     # The field names are not constructor keywords here: each field carries an AV_ validation alias,
     # so the settings are fed the documented environment names instead.

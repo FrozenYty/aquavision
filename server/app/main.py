@@ -166,7 +166,10 @@ async def lifespan(app: FastAPI):
         factory = app.state.session_factory
         threading.Thread(
             target=warm_verdict_camera,
-            args=(lambda: params.effective(factory, "camera_index", get_settings()),),
+            args=(
+                lambda: params.effective(factory, "camera_index", get_settings()),
+                get_settings().camera_exposure,
+            ),
             name="rig-camera-warm",
             daemon=True,
         ).start()

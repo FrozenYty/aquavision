@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     detect_interval_ms: int = Field(default=300, validation_alias="AV_DETECT_INTERVAL_MS")
     quality_threshold: int = Field(default=60, validation_alias="AV_QUALITY_THRESHOLD")
     camera_index: int = Field(default=0, validation_alias="AV_CAMERA_INDEX")
+    #: Exposure written to the camera before the exposure is locked. DirectShow units open at whatever
+    #: auto-exposure last chose, and the first guess is usually too dark; the capture and rig paths both
+    #: pin this value. Measured on the demo bench 11-29: -6 scored 60, -5 74, -4 94, -3 76 (over-exposed).
+    camera_exposure: float = Field(default=-4.0, validation_alias="AV_CAMERA_EXPOSURE")
 
     # The rig link (P2-17). Empty port means the link is off: the server runs fine without a board, which
     # is the normal case for everyone who is not at the rig.

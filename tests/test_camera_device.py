@@ -167,3 +167,24 @@ def test_close_releases_the_device():
     camera.close()
     assert device is not None and device.released is True
     assert camera._cap is None
+
+
+def test_the_configured_exposure_is_written_when_the_device_opens() -> None:
+    """The driver opens at whatever auto-exposure last chose; the configured value must replace it."""
+    CONFIG["props"][capture.cv2.CAP_PROP_EXPOSURE] = -6.0
+    camera = CameraSource(index=0, exposure=-4.0)
+    camera.open()
+    try:
+        assert camera.get_exposure() == pytest.approx(-4.0)
+    finally:
+        camera.close()
+
+
+def test_the_camera_exposure_defaults_to_the_bench_value() -> None:
+    """-4 scored 94 on the demo bench 11-29 where -6 scored 60; the default records that measurement."""
+    from app.config import Settings
+
+    assert Settings.model_validate({}).camera_exposure == pytest.approx(-4.0)
+    assert Settings.model_validate({"AV_CAMERA_EXPOSURE": -6.0}).camera_exposure == pytest.approx(
+        -6.0
+    )
