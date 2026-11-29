@@ -80,6 +80,16 @@
   LOW_LIGHT`). The firmware over-long-line regression passed on the same cable: 96 `X` plus `CMD PING`
   in one write drew no `EVT PONG`, then a clean `CMD PING` answered. The optical half is the entry
   above; nothing on P3-17 is owed now, and `PLAN.md` P3-17 is ticked.
+- **P3-24 and P3-12 proved on the bench, on both wires, with no restart.** With the service on
+  `AV_RIG_PORT=COM5`, unplugging the board took `/api/health` from `connected` to `gap` at 14:54:02 and
+  back to `connected` at 14:54:45 - the 43 seconds are the CH343's re-enumeration - and the log carries
+  `rig: read failed, dropping the port`, `rig: link gap - reopening in 2.0s`, `rig: port reopened after
+  a gap`. Then the board was flashed with `rig-ble` (the demo build; the bench had been on the cable
+  build) and the same test was run **without unplugging anything**: a DTR/RTS reset through the CH343
+  made the BLE client report `link_lost -> reconnecting -> backoff -> scanning -> connecting ->
+  streaming`, health went `connected` (14:59:23) -> `gap` (15:00:23) -> `connected` (15:00:28), five
+  seconds. Both runs needed no server restart; the capture page's rig line reads the same health field,
+  and the camera-unplug fallback on the page is held by `tests/live_socket_fallback.mjs`.
 
 ## 2026-11-28
 

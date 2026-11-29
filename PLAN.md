@@ -493,7 +493,10 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       timeout path uses, keeps the last frame on screen, and excludes deliberate closes (user stop, page
       hide, 4401/4408). `tests/test_live_socket_fallback.py` + `tests/live_socket_fallback.mjs` fail on
       the old code (a post-auth close came back as `closed`, no fallback); `tests/test_live_socket.py`
-      holds the new branch and the page guard · covers the states between AC items · done when a
+      holds the new branch and the page guard. **Bench 11-29:** the service on `AV_RIG_PORT=COM5`
+      survived an unplug/replug (gap at 14:54:02, back at 14:54:45) and the `rig-ble` service survived a
+      board reset with no unplug (gap 15:00:23, back 15:00:28) - neither needed a restart · covers the
+      states between AC items · done when a
       killed worker, an unreachable database and a full disk each produce a message the operator can
       act on, instead of a blank page or a stuck spinner
       - **inherited from `P2-08` (11-11):** the capture socket's fallback to REST polling is driven by
@@ -717,7 +720,12 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       `rig: {connected, gap}` (`null` when no wire is configured), and the page's status line reads it
       every five seconds. `tests/test_rig_reconnect.py` proves the gap, the flush, the interval, the
       stop, the absent-port-no-crash case and the page's element; `tests/test_api_skeleton.py` proves
-      the health field. Unplug and replug needs no server restart · done when unplugging and
+      the health field. **Bench 11-29, both wires:** with the service on `AV_RIG_PORT=COM5`, unplugging
+      the board gave `connected` -> `gap` (14:54:02, the CH343 took 43 s to re-enumerate) -> `connected`
+      (14:54:45), with `rig: read failed, dropping the port` and `rig: port reopened after a gap` in the
+      log; on the `rig-ble` build a board reset with **no unplug** gave `connected` (14:59:23) -> `gap`
+      (15:00:23) -> `connected` (15:00:28) in five seconds (`link_lost -> reconnecting -> backoff ->
+      scanning -> connecting -> streaming`). No server restart either time · done when unplugging and
       replugging the board needs no server restart: the link reports the gap, reconnects when the port
       returns, and the capture page says which of the two states it is in
       - `rig/link.py` opens the port once; a `SerialException` mid-run is the case the state machine
