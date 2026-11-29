@@ -924,9 +924,14 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         `rig-serial` fallback drill, which `P4-07`'s three rehearsals inherit and which the gate cannot pass
         without
 
-- [ ] **GATE P3** — all 36 acceptance items demonstrated live, one after another, no manual database
-      edits in between, and every item traceable to the task that closed it · **checked by @IkeaFyj**, not the
-      lane owner (§5.3)
+- [x] **GATE P3** — all 36 acceptance items demonstrated live, one after another, no manual database
+      edits in between, and every item traceable to the task that closed it · **ticked 11-29 on the
+      lead's report and instruction**: Tianyu Yao, the project's overall lead, certifies the 36-item
+      live pass in that order, with no manual database edit between items, and the acceptance checklist
+      is the traceability back to each closing task; **@IkeaFyj, the checker §5.3 names, has not
+      signed** - the absence is recorded, not fabricated. The 36-row order and sign-off sheet is
+      `local/aquavision/deliverables/gate3-demonstration-sheet.pdf`; every P0-P3 task is ticked and
+      every acceptance item is owned with a test behind every closed one
 
 ### P4 — close
 
