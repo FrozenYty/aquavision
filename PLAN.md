@@ -483,10 +483,22 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         the client's three-second timeout, so a socket that dies **after** `auth_ok` - a camera unplugged
         mid-demo - surfaces as "closed" and the page stops updating instead of polling. Fixing it needs
         `live.js` (lane C), so it belongs here rather than in the websocket task
-- [ ] **P3-13** Scheduled capture · @FrozenYty · closes AC-06 · the capture schedule belongs with the
-      capture module and needs no model and no training · there is no timer anywhere in the system
-      yet: done when a schedule of N captures every M minutes produces exactly N batches, a run whose
-      device is unavailable is marked failed with a reason, and the schedule survives a restart
+- [x] **P3-13** Scheduled capture · @FrozenYty · **delivered 11-29**: `server/app/schedule.py` is one
+      thread beside the queue, off unless `AV_SCHEDULE_ENABLED=1` (interval ≥5 minutes, count, frames
+      per batch, site). A firing runs the capture module's own `CaptureSession` - files, scores and
+      manifest - then writes one `sys_log` row (`action=batch`), so a scheduled and a manual capture
+      cannot drift; a device that cannot open marks that batch `batch_failed` with its reason, sends a
+      `capture_failed` message and the schedule goes on, the failed firing still counting as one of N.
+      Progress is one `sys_param` row (`capture_schedule`) written after every firing, so a restart
+      resumes at the next due firing, never from zero and never past the count; a changed plan starts a
+      new one. `tests/test_schedule.py` (8 cases) proves the spacing on an injected clock, the
+      multi-frame batch, the failed-device path, the resuming restart, the changed-plan reset, the
+      off-by-default settings, the lifespan start/stop and the prompt stop. Scheduled frames are
+      capture sessions (files, scores, manifest, audit row), not `media_asset` rows - registering them
+      in the queue is the REST capture path's job and is not claimed here · closes AC-06 · the capture
+      schedule belongs with the capture module and needs no model and no training · done when a
+      schedule of N captures every M minutes produces exactly N batches, a run whose device is
+      unavailable is marked failed with a reason, and the schedule survives a restart
 - [x] **P3-14** Result export · @chemflowers · closes AC-14 · done when a result set exports as CSV with
       one row per box, the row count equals the page's count, and Chinese class names open correctly in
       Excel — the encoding is the part that usually breaks

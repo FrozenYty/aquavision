@@ -263,7 +263,38 @@ The candidates are the thumbnails a row still points at, and the scratch frames 
 a frame with no row is still an original and is left alone. Run the script from the repository root, so
 the relative default `data/` means this checkout's.
 
-## 12. What this runbook does not cover
+## 12. Schedule a capture run
+
+Scheduled capture (FR-M2-02, AC-06) is off in every default deployment: a timer that writes frames and
+batches must be turned on on purpose. It is a deployment decision, read when the process starts, so
+changing one of these needs a restart.
+
+- `AV_SCHEDULE_ENABLED=1` starts the loop. Left at `0` no thread starts and no row is written.
+- `AV_SCHEDULE_INTERVAL_MINUTES` is the gap between two batches: ten by default, and never below five,
+  which is FR-M2-02's minimum interval.
+- `AV_SCHEDULE_COUNT` is how many batches one schedule produces.
+- `AV_SCHEDULE_FRAMES` is how many frames each batch holds, one by default.
+- `AV_SCHEDULE_SITE` is the site code the frames are filed under, `A3` by default. The camera is
+  `AV_CAMERA_INDEX`, or the `camera_index` parameter when the page has changed it.
+
+```bash
+AV_SCHEDULE_ENABLED=1 AV_SCHEDULE_INTERVAL_MINUTES=10 AV_SCHEDULE_COUNT=6 \
+  python -m uvicorn app.main:app --app-dir server --port 8000
+```
+
+Each firing writes one capture session under `data/frames/<site>/<YYYYMMDD>/` and one `sys_log` row
+(`module = capture`, `action = batch`; a failure is `batch_failed` with its reason). A device that
+cannot open marks that batch failed and sends a `capture_failed` message; the schedule then goes on to
+the next batch. Progress is one `sys_param` row, `capture_schedule`, written after every firing: stop
+the service mid-schedule and it resumes at the next due firing with the same count, never from zero and
+never past it. After the last batch the row says `done` and a restart starts no further batch. To run
+another schedule, change the count or the interval, or delete that row:
+
+```bash
+python -c "import sqlite3; sqlite3.connect('data/app.db').execute(\"DELETE FROM sys_param WHERE param_key='capture_schedule'\")"
+```
+
+## 13. What this runbook does not cover
 
 - **Hardware.** Wiring and the optical numbers are in `procurement-en.md` and
   `rig-state-machine-en.md`.

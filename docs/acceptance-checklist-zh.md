@@ -3,7 +3,7 @@
 > 本文为 `acceptance-checklist-en.md` 的中文对照版，以英文版为准。
 > 维护人：@IkeaFyj · 重审时机：验收项变化，或它的证据换了位置
 
-SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有的证据和一个评审能据以行动的状态。SRS 是「必须成立什么」的权威；`docs/test-cases-zh.md` 是「人怎么跑」；本页只补证据与结论，不再写一遍步骤。没有证据的行就是缺陷，不是理由——这是 `PLAN.md` P4-16 的规则，第四节把这样的三行写下来。
+SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有的证据和一个评审能据以行动的状态。SRS 是「必须成立什么」的权威；`docs/test-cases-zh.md` 是「人怎么跑」；本页只补证据与结论，不再写一遍步骤。没有证据的行就是缺陷，不是理由——这是 `PLAN.md` P4-16 的规则，第四节把这样的两行写下来。
 
 ## 一、这页是干什么的
 
@@ -30,7 +30,7 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | AC-03 | 停用账号不能登录且历史仍可查；重复手机号被拒。 | TC-ACC-01、TC-ACC-02 | `tests/test_accounts.py::test_a_duplicate_identifier_is_refused_with_the_message`；停用、登录、回查历史要人工做（TC-ACC-01） | manual |
 | AC-04 | 复核可追溯到操作人、时间与前后值；没有接口能删日志。 | TC-AUD-01、TC-AUD-02 | `tests/test_review_versions.py::test_two_submissions_appear_newest_first_with_their_counts_and_authors`；逐条走契约找删除路由要人工做（TC-AUD-02） | manual |
 | AC-05 | 采集停止就没有图像来源；时间偏差超过 5 秒被拒；重复帧只入一次库。 | TC-CAP-01、TC-CAP-02、TC-CAP-03 | `tests/test_ws_capture.py::test_a_server_without_a_camera_closes_with_1011`；`tests/test_api_skeleton.py::test_detect_frame_rejects_a_frame_that_never_came_through_capture`、`::test_a_frame_with_a_skewed_clock_is_refused`、`::test_capture_scores_the_frame_and_is_idempotent` | closed |
-| AC-06 | 十分钟内六次采集产生六个批次；失败的一次把该轮记为失败。 | TC-CAP-04、TC-CAP-05 | 无：`server/` 里没有定时采集的路由、表或定时器（`PLAN.md` P3-13 未完成） | open |
+| AC-06 | 十分钟内六次采集产生六个批次；失败的一次把该轮记为失败。 | TC-CAP-04、TC-CAP-05 | `tests/test_schedule.py::test_six_firings_produce_six_batches_at_the_interval` 与 `::test_an_unavailable_device_fails_that_batch_with_its_reason_and_the_schedule_goes_on`；定时采集默认关闭，用 `AV_SCHEDULE_*` 打开（`docs/runbook-zh.md` 第 12 节） | closed |
 | AC-07 | 失焦帧低于 60 分并留在队列外；重拍帧被标成自己的记录。 | TC-CAP-06、TC-CAP-07 | 队列那一半：`tests/test_batch_quality.py`、`tests/test_capture.py::test_flat_frame_is_a_retake`、`tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`；重拍标记没有写入方：`server/app/routers/capture.py` 每帧写 `is_retake=0` | open |
 | AC-08 | 四个筛选条件正确组合；批次能下钻到帧；勾选的帧成为任务。 | TC-CAP-08 | `tests/test_frames_filters.py::test_the_four_filters_combine_as_an_intersection`、`::test_the_total_counts_the_filtered_set_not_the_page`；`tests/test_batch_selection.py`（用例里的 `Not implemented` 条款，P4-05 已关闭） | closed |
 | AC-09 | 清理把引用置空、释放磁盘；默认策略下原图不动。 | TC-CAP-09 | `scripts/cleanup_retention.py`；`tests/test_cleanup_retention.py`（用例写成之后才交付） | closed |
@@ -66,7 +66,6 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 
 按 `PLAN.md` P4-16，这些是缺陷，不许拿话术抹平。
 
-- **AC-06——定时采集。** `server/` 里没有路由、表或定时器，六个定时批次和失败记录无从展示。归 `PLAN.md` P3-13。
 - **AC-07——重拍标记。** `media_asset.is_retake` 每次采集都写 0，没有任何路由写过它，所以重拍不是自己的记录。质量拦截那一半由本行所列测试证明。归采集模块的下一项任务。
 - **AC-20——点位分布。** 页面与契约里都没有热力图、排名或点位分布图；`docs/traceability-zh.md` TM-089 记着缺失的元素。归 `PLAN.md` P3-02。
 

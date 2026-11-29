@@ -61,6 +61,7 @@ from app.routers import (
     users,
 )
 from app.routers.capture import MAX_BODY_BYTES
+from app.schedule import Scheduler
 from app.worker import Worker
 
 log = logging.getLogger("aquavision")
@@ -114,7 +115,7 @@ async def request_context(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load the online model, start the detection pool and the rig link; stop both before exit.
+    """Load the online model, start the detection pool, the capture schedule and the rig link.
 
     A model that cannot be loaded must not stop the API: the detector is absent, the reason is kept
     on `app.state.detector_error`, and only the detection routes answer it.
@@ -144,6 +145,13 @@ async def lifespan(app: FastAPI):
         )
         worker.start()
         app.state.worker = worker
+    # The capture schedule is a second timer beside the queue (FR-M2-02, AC-06). It is off unless the
+    # deployment turned it on, so a fresh clone starts none, and it owns its progress in `sys_param`.
+    scheduler = None
+    if getattr(app.state, "schedule_enabled", False):
+        scheduler = Scheduler(app.state.session_factory)
+        scheduler.start()
+        app.state.scheduler = scheduler
     # The rig link is started last and stopped first: a panel that asks for a frame while the
     # database is gone would produce a verdict nobody can store. `build_link` owns the decision: it
     # returns None when no wire is configured, and a BLE link needs no port (ADR 16), so gating on
@@ -158,6 +166,8 @@ async def lifespan(app: FastAPI):
     finally:
         if link is not None:
             link.stop()
+        if scheduler is not None:
+            scheduler.stop()
         if worker is not None:
             worker.stop()
 
@@ -218,6 +228,7 @@ def create_app() -> FastAPI:
     app.state.worker_enabled = settings.worker_enabled
     app.state.worker_poll_seconds = settings.worker_poll_seconds
     app.state.max_concurrency = settings.max_concurrency
+    app.state.schedule_enabled = settings.schedule_enabled
 
     app.middleware("http")(request_context)
 
