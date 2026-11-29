@@ -1,3 +1,26 @@
+## 2026-11-29
+
+- **The optical half of the rig acceptance is officially measured, on the assembled tank with both
+  polarisers.** The lens-side sheet was rotated to extinction (the lamp's shadow disappeared; the
+  classroom ceiling lights still cast reflections, which cross-polarisation cannot remove because they
+  are not the lamp's polarised light), the USB lamp was left on USB at one taped dimming level, and a
+  5 cm square white target was placed at the animal layer against a dark background. Measurements:
+  `scripts/test_exposure.py --index 0` passes - 1920x1080, exposure writes and reads back, a 0.0 %
+  frame-to-frame spread over 20 frames, 5.0 fps; `scripts/test_rig.py --index 0 --minutes 10` exits 0
+  with left/right brightness ratio **0.891** (floor 0.70), target **75 px** at 640 input (45-300) and
+  a ten-minute brightness drift of **3.8 %** (ceiling 5 %). A 60-frame sample at the locked exposure
+  gave a frame-to-frame mean spread of 0.02 % and a flat horizontal brightness profile, so the ceiling
+  light is visible in the picture but not in the numbers. Quality scoring reads 70-75 on the empty
+  tank with the target (sharpness 100 after the dark background went in, brightness 28-36 because the
+  scene is dark); that is the scene, not the optics, and animals will raise brightness.
+- **The camera index is not a constant, and the documents no longer pretend it is.** The USB unit
+  enumerated as **index 0** on 11-29 and the laptop's built-in camera as index 1, the reverse of the
+  11-10 note. `docs/procurement-{en,zh}.md` §3/§4, `docs/demo-kit-card-{en,zh}.md` and
+  `docs/demo-script-{en,zh}.md` now say to identify the unit by 1920x1080/YUY2/5 fps and pass whichever
+  index it is; `PLAN.md` P3-17 and P4-18 lost their hard-coded `--index 1`. The scripts and
+  `camera_index` take the number, so nothing in the code changed. P3-17's optical half is recorded as
+  measured; its display module and the I2C scan still need the assembled rig.
+
 ## 2026-11-28
 
 - **A review of yesterday's statistics and report-history merges closed four majors and nine minors,

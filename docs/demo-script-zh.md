@@ -15,7 +15,7 @@
 |---|---|---|
 | −10:00 | 拿笔按清单逐行打勾，不凭记忆 | `docs/demo-kit-card-zh.md` 第一至三节 |
 | −8:00 | 离线数据库副本恢复完毕，能打开一帧 | 用品卡第三节；`docs/runbook-zh.md` 第五节 |
-| −7:00 | 摄像头在 1 号位可用，镜头侧偏振片已装好 | `python scripts/test_exposure.py --index 1` |
+| −7:00 | 摄像头在当前枚举到的 USB 索引可用（1920×1080、5 fps），镜头侧偏振片已装好 | `python scripts/test_exposure.py --index N`（采购文档第 3 节：索引会变） |
 | −6:00 | 在仓库根目录启动服务 | `docs/runbook-zh.md` 第三节 |
 | −5:00 | 关无线、100 % 缩放、演示分辨率、控制台无报错 | `PLAN.md` P4-19 |
 | −4:00 | 演示要用的每一页都打开过一次并已登录 | `PLAN.md` P4-14 |
