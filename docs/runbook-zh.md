@@ -227,7 +227,36 @@ python scripts/cleanup_retention.py --apply    # 真正删除文件并把引用�
 下的临时帧。数据根下别的都不是候选：没有数据库行的帧仍然是原始文件，不会被碰。请在仓库根目录运行
 这个脚本，这样默认的相对路径 `data/` 指的就是这份克隆的目录。
 
-## 12. 本手册不覆盖的部分
+## 12. 定时巡拍
+
+定时采集（FR-M2-02、AC-06）在任何默认部署里都是关的：一个会写帧、写批次的定时器必须显式打开。
+它是部署决定，在进程启动时读取，所以改这些值需要重启。
+
+- `AV_SCHEDULE_ENABLED=1` 启动定时循环；保持 `0` 时不启动线程，也不写任何行。
+- `AV_SCHEDULE_INTERVAL_MINUTES` 是两批之间的间隔：默认 10 分钟，不得低于 5 分钟，也就是
+  FR-M2-02 规定的最小间隔。
+- `AV_SCHEDULE_COUNT` 是一轮计划产生多少批。
+- `AV_SCHEDULE_FRAMES` 是每批抓多少帧，默认 1 帧。
+- `AV_SCHEDULE_SITE` 是帧归档用的点位编号，默认 `A3`。摄像头由 `AV_CAMERA_INDEX` 决定；页面改过
+  `camera_index` 参数时，以参数为准。
+
+```bash
+AV_SCHEDULE_ENABLED=1 AV_SCHEDULE_INTERVAL_MINUTES=10 AV_SCHEDULE_COUNT=6 \
+  python -m uvicorn app.main:app --app-dir server --port 8000
+```
+
+每次触发在 `data/frames/<site>/<YYYYMMDD>/` 下写一个采集会话，并写一行 `sys_log`
+（`module = capture`，`action = batch`；失败时是 `batch_failed` 并带原因）。打不开设备的那一批记为失败，
+并发出一条 `capture_failed` 消息，然后计划继续下一批。进度是 `sys_param` 里的一行
+`capture_schedule`，每次触发后写回：中途停掉服务再启动，它会从下一个到期时刻续跑，批次数既不归零
+也不会超过计划数。最后一批之后该行记为 `done`，再重启不会开始新的批次。要重新跑一轮，改 count 或
+interval，或者删掉那一行：
+
+```bash
+python -c "import sqlite3; sqlite3.connect('data/app.db').execute(\"DELETE FROM sys_param WHERE param_key='capture_schedule'\")"
+```
+
+## 13. 本手册不覆盖的部分
 
 - **硬件。** 接线和光学指标在 `procurement-en.md` 与 `rig-state-machine-en.md` 里。
 - **训练。** 见 `PLAN.md` 的 P4 与 `test-plan-en.md`。

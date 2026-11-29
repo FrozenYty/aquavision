@@ -1,5 +1,23 @@
 ## 2026-11-29
 
+- **P3-13: scheduled capture exists, and it is off until a deployment asks for it.** `server/app/schedule.py`
+  is a thread beside the queue: `AV_SCHEDULE_ENABLED=1` starts it, `AV_SCHEDULE_INTERVAL_MINUTES` (ten,
+  never below five, FR-M2-02's floor), `AV_SCHEDULE_COUNT`, `AV_SCHEDULE_FRAMES` and `AV_SCHEDULE_SITE`
+  describe the plan, and everything is read at start, so a change needs a restart. Each firing runs the
+  capture module's own `CaptureSession` - the same files, scores and manifest the command line writes -
+  then writes one `sys_log` row; a device that cannot open marks that batch `batch_failed` with its
+  reason, sends a `capture_failed` message and the next firing still happens, because the plan counts
+  firings, not successes. Progress is one `sys_param` row written after every firing, so a restart
+  resumes at the next due firing, never from zero and never past the count, and a changed count,
+  interval, site or frame count starts a new plan rather than resuming the old one. No table was added:
+  the row lives in `sys_param` and the parameters page ignores keys it does not know, so the fourteen
+  tables, `EXPECTED_COLUMNS` and the contract do not move. `docs/runbook-{en,zh}.md` §12 says how to
+  turn it on, what each setting means, where the batches land and how to reset a finished plan. Eight
+  cases in `tests/test_schedule.py` drive an injected clock; the acceptance checklist's AC-06 row is
+  `closed`, and the demo script's "what is not built" no longer lists it. Known gap, not claimed: a
+  scheduled frame is a capture session, not a `media_asset` row, so it does not appear in the image
+  browser or the detection queue - that registration belongs to the REST capture path.
+
 - **P3-24: the rig link survives the board disappearing, and the page says so.** The link already
   retried after a failed read or write (the PLAN note saying otherwise was stale), so the work was the
   residual that made the reconnect safe and visible: a reopened port flushes its input before the

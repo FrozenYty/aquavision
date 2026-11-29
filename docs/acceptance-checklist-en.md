@@ -3,7 +3,7 @@
 > Chinese version: [acceptance-checklist-zh.md](acceptance-checklist-zh.md). This file is the source of truth.
 > Owner: @IkeaFyj · Revisit when: an acceptance item changes, or its evidence moves
 
-One row per acceptance item in SRS Table 8-1, sorted by id, with the evidence that exists today and a state a reviewer can act on. The SRS is the authority for what must hold; `docs/test-cases-en.md` is how a person runs it; this page adds the evidence and the verdict, not a second description of the steps. A row without evidence is a defect, not an argument — that is `PLAN.md` P4-16's rule, and section 4 is where the three such rows are written down.
+One row per acceptance item in SRS Table 8-1, sorted by id, with the evidence that exists today and a state a reviewer can act on. The SRS is the authority for what must hold; `docs/test-cases-en.md` is how a person runs it; this page adds the evidence and the verdict, not a second description of the steps. A row without evidence is a defect, not an argument — that is `PLAN.md` P4-16's rule, and section 4 is where the two such rows are written down.
 
 ## 1. What this page is for
 
@@ -30,7 +30,7 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 | AC-03 | A disabled account cannot sign in and its history stays searchable; duplicate phone numbers are refused. | TC-ACC-01, TC-ACC-02 | `tests/test_accounts.py::test_a_duplicate_identifier_is_refused_with_the_message`; disabling, signing in and reading the history back is manual (TC-ACC-01) | manual |
 | AC-04 | A review traces to operator, time and before/after values; no endpoint deletes a log entry. | TC-AUD-01, TC-AUD-02 | `tests/test_review_versions.py::test_two_submissions_appear_newest_first_with_their_counts_and_authors`; walking the contract for a deleting route is manual (TC-AUD-02) | manual |
 | AC-05 | With capture stopped there is no source; a clock skew over 5 s is refused; a duplicate frame stores once. | TC-CAP-01, TC-CAP-02, TC-CAP-03 | `tests/test_ws_capture.py::test_a_server_without_a_camera_closes_with_1011`; `tests/test_api_skeleton.py::test_detect_frame_rejects_a_frame_that_never_came_through_capture`, `::test_a_frame_with_a_skewed_clock_is_refused`, `::test_capture_scores_the_frame_and_is_idempotent` | closed |
-| AC-06 | Six captures ten minutes apart produce six batches; a failed capture marks its run failed. | TC-CAP-04, TC-CAP-05 | none: there is no schedule route, table or timer in `server/` (`PLAN.md` P3-13 is open) | open |
+| AC-06 | Six captures ten minutes apart produce six batches; a failed capture marks its run failed. | TC-CAP-04, TC-CAP-05 | `tests/test_schedule.py::test_six_firings_produce_six_batches_at_the_interval` and `::test_an_unavailable_device_fails_that_batch_with_its_reason_and_the_schedule_goes_on`; the schedule is off by default and turned on with `AV_SCHEDULE_*` (`docs/runbook-en.md` §12) | closed |
 | AC-07 | A defocused frame scores below 60 and stays out of the queue; retake frames are marked as their own record. | TC-CAP-06, TC-CAP-07 | queue half: `tests/test_batch_quality.py`, `tests/test_capture.py::test_flat_frame_is_a_retake`, `tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`; retake marking has no writer: `server/app/routers/capture.py` stores `is_retake=0` | open |
 | AC-08 | Four filters combine; a batch drills into its frames; ticked frames become the job. | TC-CAP-08 | `tests/test_frames_filters.py::test_the_four_filters_combine_as_an_intersection`, `::test_the_total_counts_the_filtered_set_not_the_page`; `tests/test_batch_selection.py` (the case's `Not implemented` clause, closed in P4-05) | closed |
 | AC-09 | Cleanup nulls the references and frees disk; originals survive under the default policy. | TC-CAP-09 | `scripts/cleanup_retention.py`; `tests/test_cleanup_retention.py` (delivered after the cases were written) | closed |
@@ -66,7 +66,6 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 
 These are listed as defects, not argued away, following `PLAN.md` P4-16.
 
-- **AC-06 — scheduled capture.** No route, table or timer exists in `server/`, so six scheduled batches and a failed-run record cannot be shown. Owned by `PLAN.md` P3-13.
 - **AC-07 — retake marking.** `media_asset.is_retake` is written as 0 on every capture and no route ever sets it, so a retake is not its own record. The quality-gate half is proven by the tests in the row. Owned by the capture module's next task.
 - **AC-20 — site distribution.** There is no heat map, no ranking and no site-distribution figure in the pages or the contract; `docs/traceability-en.md` TM-089 records the missing element. Owned by `PLAN.md` P3-02.
 

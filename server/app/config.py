@@ -64,6 +64,20 @@ class Settings(BaseSettings):
         default=1.0, ge=0.05, validation_alias="AV_WORKER_POLL_SECONDS"
     )
 
+    # Scheduled capture (P3-13, FR-M2-02, AC-06). Off by default: a timer that writes frames must be
+    # turned on on purpose, so a fresh clone and the whole test suite start none. The plan is the
+    # deployment's, not a page's - changing it needs a restart - and its progress lives in
+    # `sys_param`, not a new table (see `app/schedule.py`).
+    schedule_enabled: bool = Field(default=False, validation_alias="AV_SCHEDULE_ENABLED")
+    # FR-M2-02's business rule: the minimum interval is five minutes.
+    schedule_interval_minutes: int = Field(
+        default=10, ge=5, validation_alias="AV_SCHEDULE_INTERVAL_MINUTES"
+    )
+    schedule_count: int = Field(default=6, ge=1, validation_alias="AV_SCHEDULE_COUNT")
+    #: Frames each batch holds (TC-CAP-04's "planned frame count"); one is the honest minimum.
+    schedule_frames: int = Field(default=1, ge=1, le=100, validation_alias="AV_SCHEDULE_FRAMES")
+    schedule_site: str = Field(default="A3", max_length=32, validation_alias="AV_SCHEDULE_SITE")
+
     # Demo mode (P3-06). Off by default because its one action deletes the business data: turning it
     # on is a deployment decision, not something a fresh clone gets by accident.
     demo_enabled: bool = Field(default=False, validation_alias="AV_DEMO_ENABLED")
