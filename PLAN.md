@@ -574,7 +574,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         Firmware, SRS table 2-3, the wiring table, the firmware README and a new section 10 of the state
         machine all moved together for the lamps, and for the display again, and **the firmware compiles**
         under the pinned toolchain
-      - done when `python scripts/test_rig.py --index 1 --minutes 10` reports the three numbers the
+      - done when `python scripts/test_rig.py --index N --minutes 10` reports the three numbers the
         design fixed - left/right brightness ratio >= 0.7, a 5 cm target 45-300 px at 640 input, no
         flicker - and
         `python scripts/test_rig_link.py --port COM<n> --scan` finds `3C` for the OLED. **The scan tool
@@ -585,6 +585,15 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         lamp - brightness ratio 0.809 (floor 0.70) and frame-to-frame drift 2.2 % (ceiling 5 %) pass;
         the 5 cm target reads 0 px because it is not in the water yet. The official numbers still
         need the ten-minute run on the assembled tank
+      - **optical half officially measured 11-29 on the assembled tank**, with the USB lamp on USB,
+        both polariser sheets fitted and the lens side locked at extinction, and a 5 cm square target
+        against a dark background: `test_exposure --index 0` passes (1920x1080, exposure writes and
+        reads back, 20-frame spread 0.0 %, 5 fps) and `test_rig --index 0 --minutes 10` exits 0 with
+        left/right ratio **0.891**, target **75 px** and ten-minute drift **3.8 %**. The camera
+        enumerated as index 0 that day (it had been index 1), which is why the acceptance now names
+        the index as a variable. Still owed on this task: the panel's four-digit display module and
+        the I2C scan that must find `3C` through the controller - both need the assembled rig, not the
+        tank alone.
       - **`P4-07`'s rehearsals cannot start before this is done**, and neither can the optical half of
         `P1-06`'s original acceptance
 - [x] **P3-18** The time basis: one zone decides every calendar question · @Gtechson · with **ADR 14** ·
@@ -1087,7 +1096,7 @@ minute rather than a meeting:
       the rehearsal restores into a scratch database and `/api/stats` returns the same totals as before,
       following `runbook` — the runbook is a claim until it is run
 - [ ] **P4-18** Demo environment kit · @FrozenYty · done when a printed one-page card lists every item —
-      laptop, offline database copy, camera at index 1, lamp, polariser, rig, spare USB cable, power — and
+      laptop, offline database copy, camera at its enumerated index (1920×1080, 5 fps), lamp, polariser, rig, spare USB cable, power — and
       the first rehearsal ticks it from the card alone
       - **delivered 11-27, one step open:** `docs/demo-kit-card-en/zh.md` is the card, the eight items have
         their own tick box in both languages, and `tests/test_demo_kit_card.py` fails if one is missing,

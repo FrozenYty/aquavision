@@ -11,7 +11,7 @@ the same day, not the memory of it.
 
 - [ ] **Laptop** — charged, with the demo checkout on it.
 - [ ] **Offline database copy** — the `VACUUM INTO` copy from runbook §5, with its frames directory.
-- [ ] **Camera at index 1** — the USB camera, not the laptop's built-in one.
+- [ ] **Camera at its enumerated index** — the USB camera (1920×1080, YUY2, 5 fps), not the laptop's built-in one; note the index, it changes when the camera is replugged.
 - [ ] **Lamp** — Midea MT-10T4, USB-powered, one dimming level taped over.
 - [ ] **Polariser** — both pieces cut from the one sheet.
 - [ ] **Rig** — ESP32-S3, panel, button, on its breadboard.
@@ -31,7 +31,7 @@ the same day, not the memory of it.
 
 ## 3. On arrival
 
-- [ ] Camera opens at index 1: `python scripts/test_exposure.py --index 1` exits 0.
+- [ ] Camera opens: `python scripts/test_exposure.py --index N` exits 0, where N is the USB camera's current index (procurement §3).
 - [ ] Offline database copy is runbook §5's `VACUUM INTO` copy, frames beside it: `/api/health` answers, one frame opens.
 - [ ] Power: the lamp is on USB, not on its battery; every plug is in the strip, one socket free.
 - [ ] Cable: the camera cable is seated, not strained; the rig's cable and the spare are in reach.

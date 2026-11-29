@@ -42,10 +42,14 @@ day after the lamp was checked — ADR 10.
 
 ## 3. Things to verify before assembly
 
-- **Camera exposure lock — verified on arrival, 11-10.** `python scripts/test_exposure.py --index 1` exits
+- **Camera exposure lock — verified on arrival, 11-10, and re-verified 11-29.** `python scripts/test_exposure.py --index N` exits
   0: 1080p, exposure controllable, lock holds a 0.5 % frame-to-frame spread, 5 fps. Three things the unit
   taught us that no datasheet said:
-  - **It is index 1**, not 0 — index 0 is the laptop's built-in camera.
+  - **The index is not a constant — identify the unit, not the number.** On the machine this was written
+    on the USB unit was index 1 and the laptop's built-in camera index 0; after the camera was replugged
+    on 11-29 it enumerated as index 0 and the built-in as 1. The USB unit is the one that opens
+    1920×1080 over DirectShow, YUY2, at 5 fps; pass whichever index that is to the scripts and to
+    `camera_index`, and do not hard-code 1.
   - **Never use 720p on this unit**: that mode stalls at 1 fps. 1080p gives 5 fps (the USB 2.0 ceiling
     for uncompressed video) and 640×480 gives 30 fps. MJPEG is ignored.
   - **Exposure must be set explicitly** — the device opens at whatever auto-exposure last chose, which
@@ -95,13 +99,14 @@ Assemble and power on in four steps, one at a time, so a fault is localised imme
    `PASS`, `RETAKE` and the fault windows `Err1`-`Err4` (`Err0` is retired and not reused). **The button has
    one meaning - a press captures - so the fault windows cannot be performed on demand**: they appear when
    their event happens, and on a bench where nothing is failing the serial log is where they are seen.
-4. Camera — exposure lock, `python scripts/test_exposure.py --index 1` exits 0; then
-   `python scripts/test_rig.py --index 1 --minutes 10` exits 0, which measures the left/right
+4. Camera — exposure lock, `python scripts/test_exposure.py --index N` exits 0; then
+   `python scripts/test_rig.py --index N --minutes 10` exits 0, which measures the left/right
    brightness ratio, the 5 cm target width and the brightness drift of a ten-minute run under a fixed
    light level. **Both are required**: the first asks whether the camera can be used, the second
-   whether the picture is good enough to detect on. **`--index 1` is not decoration**: index 0 is the
-   laptop's built-in camera, so the bare command measures the wrong device, and the script's own
-   default run is twelve seconds rather than the ten minutes this step asks for.
+   whether the picture is good enough to detect on. **`--index N` is not decoration**: it is the USB
+   unit's current enumeration (see §3 — it has been 1 and 0 on this machine), so the bare command can
+   measure the laptop's built-in camera instead, and the script's own default run is twelve seconds
+   rather than the ten minutes this step asks for.
 
 ## 5. Power and wiring
 
