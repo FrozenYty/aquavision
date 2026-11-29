@@ -100,7 +100,6 @@
       mock: "演示数据",
       socket: "实时连接 /ws/capture",
       polling: "实时连接不可用，已改为每秒轮询最新帧",
-      closed: "实时连接已断开",
       auth_timeout: "服务端五秒内没有收到登录凭证（4408），已改为轮询",
     };
     let current = null;
@@ -189,7 +188,9 @@
         return;
       }
       $("feed-mode").textContent = MODE[kind] ?? kind;
-      if (kind === "polling" || kind === "socket") {
+      // A feed that hands over to polling mid-session keeps the last frame on screen; only a feed
+      // that has never delivered one may show the waiting placeholder.
+      if ((kind === "polling" || kind === "socket") && !frame.frame_id) {
         $("live").className = "";
         $("live").innerHTML = '<div class="av-state" role="status"><span class="spinner-border spinner-border-sm"></span> 等待第一帧…</div>';
       }

@@ -1,5 +1,22 @@
 ## 2026-11-29
 
+- **P3-12: the three failures an operator must be able to act on - two already were, one was not.** The
+  audit found the unreachable database and the full/unwritable disk already answering 50001 with the
+  cause and the next action (`tests/test_failure_messages.py`), and every page rendering those 500
+  envelopes through the one loader (`tests/page_failures.mjs`), so nothing was rebuilt. Two real gaps
+  closed: (1) a killed or disabled worker was reported by `/api/monitor` but drawn on no page - the
+  admin monitor now shows `worker.problem` as an alert above the queue/disk cards, so a frozen queue no
+  longer looks like a slow one; (2) the inherited `P2-08` limit - a socket that dies **after** `auth_ok`
+  (the camera unplugged mid-demo) reported "closed" and the page stopped updating instead of polling.
+  `web/static/js/live.js` now hands the session to the existing REST poll loop on such a close and
+  reports the same `polling` state the start-up timeout path uses; the last frame stays on screen
+  instead of the waiting spinner; deliberate closes (user stop, page hide, 4401/4408) are excluded.
+  `tests/live_socket_fallback.mjs` fails on the old code (post-auth close came back as `closed`, no
+  fallback), `tests/test_live_socket.py` holds the branch and the page guard, and
+  `tests/test_failure_messages.py` holds the admin rendering. The handover and demo script no longer
+  call this an open limit, and the demo's injected-failure beat now says the page falls back to polling.
+  Verified: 79 passed on the failure, socket, API-JS and page suites; frontend budget green.
+
 - **P3-13: scheduled capture exists, and it is off until a deployment asks for it.** `server/app/schedule.py`
   is a thread beside the queue: `AV_SCHEDULE_ENABLED=1` starts it, `AV_SCHEDULE_INTERVAL_MINUTES` (ten,
   never below five, FR-M2-02's floor), `AV_SCHEDULE_COUNT`, `AV_SCHEDULE_FRAMES` and `AV_SCHEDULE_SITE`

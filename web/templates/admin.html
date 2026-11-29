@@ -199,7 +199,13 @@
       isEmpty: () => false,
       empty: "",
       render: (m) => {
+        // P3-12: a worker that is gone freezes the queue while the rows still say work is happening,
+        // so the monitor says why instead of leaving the operator with a spinner and a stuck count.
+        const problem = m.worker?.problem
+          ? `<div class="col-12"><div class="alert alert-warning mb-0" role="alert">${esc(m.worker.problem)}</div></div>`
+          : "";
         $("monitor").innerHTML =
+          problem +
           card("识别队列", m.queue.queued, `运行中 ${m.queue.running}`) +
           card("已入库帧", m.frames, "全部采集帧") +
           card("磁盘占用", `${m.disk.percent}%`, `${m.disk.used_gb} / ${m.disk.total_gb} GB`) +

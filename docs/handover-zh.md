@@ -129,8 +129,9 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 
 **契约 §7 与客户端一致。** token 走首条 `auth` 消息，不进 URL；`auth_ok`、`4401`、`4408` 都已处理；
 二进制 JPEG 紧跟对应的 `frame` 消息；结果带 `frame_id` 与质量分。`tests/test_live_socket.py` 约束
-客户端，`tests/test_ws_capture.py` 约束服务端。**已知限制、挂在 `P3-12`：** `auth_ok` 之后 socket
-才断开的情况只会报「已关闭」，不会退回 REST 轮询。
+客户端，`tests/test_ws_capture.py` 约束服务端。`auth_ok` 之后 socket 才断开时，页面会交由 REST
+轮询接管（`P3-12`：`web/static/js/live.js`），所以演示中拔掉摄像头留下的是「已改为轮询」的页面，
+而不是只报「已关闭」、随后停住。
 
 ### 3.5 数据集导出页（任务 `P2-09`）
 

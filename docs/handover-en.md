@@ -147,8 +147,9 @@ stream, never a second source, and the mock path stays reachable through `USE_MO
 **Contract §7 and the client agree.** The token travels in the first `auth` message, never the URL;
 `auth_ok`, `4401` and `4408` are handled; a binary JPEG follows its `frame` message; and results carry
 the `frame_id` and the quality score. `tests/test_live_socket.py` holds the client to the contract,
-`tests/test_ws_capture.py` the server. **Known limit, open as `P3-12`:** a socket that dies after
-`auth_ok` reports "closed" and does not fall back to REST polling.
+`tests/test_ws_capture.py` the server. A socket that dies after `auth_ok` hands the page to REST
+polling (`P3-12`: `web/static/js/live.js`), so an unplugged camera mid-demo leaves a page that says it
+is polling, not a page that says "closed" and stops.
 
 ### 3.5 Dataset export page (task `P2-09`)
 
