@@ -90,6 +90,15 @@
   streaming`, health went `connected` (14:59:23) -> `gap` (15:00:23) -> `connected` (15:00:28), five
   seconds. Both runs needed no server restart; the capture page's rig line reads the same health field,
   and the camera-unplug fallback on the page is held by `tests/live_socket_fallback.mjs`.
+- **P4-09: the submission package exists, and the index is now a check instead of a claim.** The
+  package is `local/aquavision/submissions/2026-11-29-final/`: the SRS (83 pages), traceability matrix
+  (57), test report (13) and plan (30) rendered to PDF from the Markdown at one commit with the figures
+  embedded, plus `git archive` of that commit, a `MANIFEST.md` naming the commit and each file's
+  SHA-256, a `manifest.sha256` in `sha256sum -c` form, and a `checks.txt` recording the run: 585 passed,
+  the nine document checks at exit 0, `check-defect-evidence` at 21 entries / 16 closed. The index's
+  "lists nothing that does not exist" half stopped being manual in #239: `scripts/check-index.py`
+  resolves every path in `docs/INDEX-en/zh.md` (83 references, 0 missing) and
+  `tests/test_docs_index.py` proves the failure path, with CI, AGENTS §6 and CONTRIBUTING §4 listing it.
 
 ## 2026-11-28
 
