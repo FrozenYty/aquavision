@@ -255,7 +255,9 @@ def test_the_gap_is_named_in_the_state_and_the_log(caplog) -> None:
     try:
         assert wait_until(lambda: link.gap)
         assert not link.connected
-        assert waits == [RETRY]
+        # The gap flag is set in `_fail` before the loop records and parks on the retry clock, so this
+        # is a second thread effect: wait for it rather than reading the list the instant gap turns true.
+        assert wait_until(lambda: waits == [RETRY]), waits
         assert "gap" in caplog.text
         release.set()
         assert wait_until(lambda: link.connected)
