@@ -21,7 +21,7 @@ PAIR = {
 ITEMS = {
     "laptop": "笔记本",
     "offline database copy": "离线数据库副本",
-    "camera at index 1": "索引 1 的摄像头",
+    "camera at its enumerated index": "当前枚举号的摄像头",
     "lamp": "台灯",
     "polariser": "偏振片",
     "rig": "装置（ESP32-S3）",
