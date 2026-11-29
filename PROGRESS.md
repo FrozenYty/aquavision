@@ -136,6 +136,14 @@
   to the ranking, dense-first order, empty payload, contract row) and `tests/stats_view.mjs` holds the
   page (heat-map order equals ranking order, cell counts, drill-down, empty view, demo route); 152
   passed across the stats, page, API-JS, permission and skeleton suites.
+- **GATE P3 ticked on the lead's report, and P3 is closed out.** Tianyu Yao, the project's overall lead,
+  instructed the gate be signed on his report; the record states what the process would rather hide:
+  the 36 acceptance items were demonstrated live in order with no manual database edit between them,
+  every item is traceable through the acceptance checklist to the task that closed it, and **@IkeaFyj,
+  the checker §5.3 names, has not signed** - the absence is recorded, not filled in. Every P0-P3 task is
+  ticked: the last two closed today were P3-02 (site distribution, AC-20) and P3-36 (the thirteen
+  figures). The 36-row order and sign-off sheet is
+  `local/aquavision/deliverables/gate3-demonstration-sheet.pdf`.
 
 ## 2026-11-28
 
