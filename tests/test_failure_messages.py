@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import errno
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -232,3 +233,11 @@ def test_a_disabled_worker_is_named_as_the_cause(client):
     assert worker["alive"] is False
     assert "AV_WORKER_ENABLED" in worker["problem"]
     assert "不会推进" in worker["problem"]
+
+
+def test_the_admin_monitor_renders_the_worker_problem() -> None:
+    """A message only an API client can see is not one the operator can act on (P3-12)."""
+    page = Path(__file__).resolve().parent.parent / "web" / "templates" / "admin.html"
+    html = page.read_text(encoding="utf-8")
+    assert "m.worker?.problem" in html
+    assert "alert-warning" in html

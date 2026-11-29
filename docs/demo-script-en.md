@@ -47,7 +47,7 @@ The in-room blocks add to 8:00 and the spoken run ends at 7:50; the ten reserved
 | 3:30 | Review (`review.html`) | Click `#btn-review`; select the false box, click `#tool-delete`; click `#btn-add` and draw the missed one; set `#class-select`; click `#btn-submit` | The count change, a new version row, a toast | "A person corrects the model; the correction is a new version, not an overwrite, and the frame joins the hard-example pool." |
 | 4:40 | Statistics (`stats.html`) | Open it from the sidebar; switch `#basis` from reviewed to raw | Four charts whose captions and totals move with the basis | "The basis is printed beside the number, so reviewed and raw can never be read as the same total." |
 | 5:25 | Reports (`reports.html`) | Choose the week and the reviewed basis, click `#btn-generate`; when it is ready, click the download control in `#history` | A preview with figures, then a ready history row and a downloaded document | "The report is the dashboard's figures with the model version and the basis in the footer, stored and downloadable as Markdown." |
-| 6:20 | Capture (`capture.html`) | Unplug the camera's USB cable | `#feed-mode` says the live connection is closed; the counts stop changing | "No new frames: the camera is unplugged, and the page says so instead of inventing a count." |
+| 6:20 | Capture (`capture.html`) | Unplug the camera's USB cable | `#feed-mode` says the live connection died and the page has fallen back to polling; the counts stop changing, the last frame stays | "No new frames: the camera is unplugged, and the page says so instead of inventing a count." |
 | 6:50 | Reports (`reports.html`) | Return to the report and point at its footer and history row | The same figures, the model version, the basis, the stored row | "That is the whole loop — capture, detect, correct, count, report — and the model's own loop, dataset to experiment to activation, is one page behind it." |
 
 The five pages above are the run. The model iteration loop is not one of them and is not timed: if the panel asks, open `models.html` from the sidebar, where the experiments tab shows each run's delta against the baseline and the versions tab shows the activation, and `dataset-export.html` is the snapshot that started it. Slide 10 carries the same three steps.
@@ -62,7 +62,7 @@ Say this exact sentence at second 0, with the cable in your hand:
 
 | Second | Action | What the room sees |
 |---|---|---|
-| 0 | Unplug the camera and say the sentence | `#feed-mode` changes to the closed message; the last frame stays |
+| 0 | Unplug the camera and say the sentence | `#feed-mode` changes to the polling message; the last frame stays |
 | 5–12 | Replug the same cable; keep talking | Nothing yet |
 | 12–18 | Click `#btn-close`, then `#btn-open` | A new capture session; the feed reconnects |
 | 18–25 | Wait for the first frame | Boxes and the quality score return |
@@ -110,7 +110,7 @@ The contract lists 48 operations, and one test compares that table with the app'
 
 ### Q10 — What happens if the camera or rig dies on stage?
 
-The same prepared move as section 5: the page states that the live link is closed, the cable goes back, the session is restarted, and if the camera does not re-enumerate the recorded-frame path `scripts/demo.py` prints the same slice from a recorded frame. The rig keeps a `rig-serial` build that needs a cable and no radio, so a misbehaving BLE link costs thirty seconds and a spare cable rather than the demonstration (ADR 16 and ADR 17). What is not true is automatic fallback: the capture page does not poll by itself after the socket dies, which is `P3-12`'s open limit, so the recovery is the presenter's two clicks, rehearsed. Evidence: `PLAN.md`'s P4 risk table and P3-12; `docs/runbook-en.md` §9; `scripts/demo.py`; `docs/adr/16-rig-cable-free-over-ble.md`; `tests/test_rig_link.py`.
+The same prepared move as section 5: the page states that the live link died and it has fallen back to polling, the cable goes back, the session is restarted, and if the camera does not re-enumerate the recorded-frame path `scripts/demo.py` prints the same slice from a recorded frame. The rig keeps a `rig-serial` build that needs a cable and no radio, so a misbehaving BLE link costs thirty seconds and a spare cable rather than the demonstration (ADR 16 and ADR 17). Automatic fallback is real now (`P3-12`): the page keeps polling the session's newest frame when the socket dies, and says so; the recovery is the presenter's two clicks only to bring the camera back. Evidence: `PLAN.md`'s P4 risk table and P3-12; `docs/runbook-en.md` §9; `scripts/demo.py`; `docs/adr/16-rig-cable-free-over-ble.md`; `tests/test_rig_link.py`.
 
 ## 7. Slide outline
 

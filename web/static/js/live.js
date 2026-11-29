@@ -3,7 +3,8 @@
 //
 //   mock     the prototype: grab a frame from the mock every few seconds (?mock=1);
 //   socket   /ws/capture as api-contract §7 describes it;
-//   polling  the newest frame of the session over REST, when the socket cannot open.
+//   polling  the newest frame of the session over REST, when the socket cannot open or dies while
+//            the session is running.
 //
 // An update is { frame_id, captured_at, image_url, quality, components, boxes, latency_ms, age_ms };
 // any field may be missing, and the page draws what arrives.
@@ -79,8 +80,10 @@ function pollingFeed(sessionId, onUpdate, onError) {
 }
 
 // Resolves to a stop function once the server has accepted the token (auth_ok) and the session has
-// been started; rejects when that does not happen in time, so the caller falls back to polling.
-function socketFeed(sessionId, onUpdate, onState) {
+// been started; rejects when that does not happen in time, so the caller falls back to polling. A
+// close after auth_ok is the camera or the server going away, not the operator: the feed it started
+// hands over to the poll loop instead of stopping. A close the client caused carries no fallback.
+function socketFeed(sessionId, onUpdate, onState, onError) {
   return new Promise((resolve, reject) => {
     const ws = new WebSocket(socketUrl());
     ws.binaryType = "blob";
@@ -89,6 +92,11 @@ function socketFeed(sessionId, onUpdate, onState) {
     let lastUrl = null;
     let authed = false;
     let stopping = false;
+    let stopPolling = null; // set when a close after auth_ok hands the feed to the poll loop
+    // Closing the page is deliberate; a poll started in the document that is going away would be
+    // pointless at best, so it is not a fallback.
+    const onPageHide = () => { stopping = true; ws.close(); };
+    if (typeof window !== "undefined") window.addEventListener("pagehide", onPageHide);
     const timeout = setTimeout(() => {
       ws.close();
       reject(new Error("socket timeout"));
@@ -110,7 +118,13 @@ function socketFeed(sessionId, onUpdate, onState) {
       }
       // 4408: no auth message within five seconds. This client sends it at once, so this means a stall.
       if (event.code === 4408) return onState("auth_timeout");
-      if (authed && !stopping) onState("closed");
+      // After auth_ok a close is the camera or the server going away, not the operator, and the page
+      // still wants frames: the poll loop the timeout path uses takes over, and the status says so.
+      // A close this client caused - stop pressed, page hiding - leaves `stopping` set and is skipped.
+      if (authed && !stopping && !stopPolling) {
+        stopPolling = pollingFeed(sessionId, onUpdate, onError);
+        onState("polling");
+      }
     };
 
     ws.onmessage = (event) => {
@@ -129,6 +143,8 @@ function socketFeed(sessionId, onUpdate, onState) {
         ws.send(JSON.stringify({ type: "start", session_id: sessionId, fps: 10, detect_interval_ms: 300 }));
         resolve(() => {
           stopping = true;
+          stopPolling?.();
+          if (typeof window !== "undefined") window.removeEventListener("pagehide", onPageHide);
           if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "stop" }));
           ws.close();
           if (lastUrl) URL.revokeObjectURL(lastUrl);
@@ -146,14 +162,14 @@ function socketFeed(sessionId, onUpdate, onState) {
 }
 
 // Starts the right feed for the session. onState(kind, detail) reports "mock", "socket", "polling",
-// "status" and "closed"; the returned promise resolves to a function that stops the feed.
+// "status" and "auth_timeout"; the returned promise resolves to a function that stops the feed.
 export async function openFeed(sessionId, onUpdate, onState, onError) {
   if (api.USE_MOCK) {
     onState("mock");
     return mockFeed(sessionId, onUpdate);
   }
   try {
-    const stop = await socketFeed(sessionId, onUpdate, onState);
+    const stop = await socketFeed(sessionId, onUpdate, onState, onError);
     onState("socket");
     return stop;
   } catch {

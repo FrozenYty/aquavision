@@ -476,7 +476,24 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         /api/hard-samples/missing: 404`
       - the other direction was shown as well: making `GET /api/frames` admin-only makes the same
         test report `observer/analyst/algo was refused GET /api/frames`
-- [ ] **P3-12** Failure and recovery · @FrozenYty · covers the states between AC items · done when a
+- [x] **P3-12** Failure and recovery · @FrozenYty · **delivered 11-29**: the audit found two of the
+      three already built and proven - an unreachable database answers 50001 with the cause and the next
+      step (`tests/test_failure_messages.py::test_an_unreachable_database_answers_with_an_actionable_message`)
+      and a full or unwritable data directory answers 50001 naming the frame that was not stored and what
+      to free or move (`::test_a_full_disk_says_the_frame_could_not_be_stored`,
+      `::test_an_unwritable_data_root_names_the_permission`), with every page rendering those 500
+      envelopes through the one loader (`tests/page_failures.mjs`). The third - a killed or disabled
+      worker - was reported by `/api/monitor` but drawn on no page, so `admin.html`'s monitor tab now shows
+      `worker.problem` as an alert above the queue/disk cards
+      (`::test_the_admin_monitor_renders_the_worker_problem`,
+      `::test_a_dead_worker_is_reported_with_the_tasks_it_is_not_advancing`,
+      `::test_a_disabled_worker_is_named_as_the_cause`). The inherited gap is closed:
+      `web/static/js/live.js` reported `closed` and stopped when the socket died after `auth_ok`; it now
+      hands the session to the existing REST poll loop, reports the same `polling` state the start-up
+      timeout path uses, keeps the last frame on screen, and excludes deliberate closes (user stop, page
+      hide, 4401/4408). `tests/test_live_socket_fallback.py` + `tests/live_socket_fallback.mjs` fail on
+      the old code (a post-auth close came back as `closed`, no fallback); `tests/test_live_socket.py`
+      holds the new branch and the page guard · covers the states between AC items · done when a
       killed worker, an unreachable database and a full disk each produce a message the operator can
       act on, instead of a blank page or a stuck spinner
       - **inherited from `P2-08` (11-11):** the capture socket's fallback to REST polling is driven by
