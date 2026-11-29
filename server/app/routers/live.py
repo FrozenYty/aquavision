@@ -419,7 +419,8 @@ def _frame_source(websocket: WebSocket, settings: Settings) -> FrameSource:
     if injected is not None:
         return injected
     return CameraSource(
-        index=effective(websocket.app.state.session_factory, "camera_index", settings)
+        index=effective(websocket.app.state.session_factory, "camera_index", settings),
+        exposure=settings.camera_exposure,
     )
 
 

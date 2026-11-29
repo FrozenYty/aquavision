@@ -239,6 +239,8 @@ python scripts/cleanup_retention.py --apply    # 真正删除文件并把引用�
 - `AV_SCHEDULE_FRAMES` 是每批抓多少帧，默认 1 帧。
 - `AV_SCHEDULE_SITE` 是帧归档用的点位编号，默认 `A3`。摄像头由 `AV_CAMERA_INDEX` 决定；页面改过
   `camera_index` 参数时，以参数为准。
+- `AV_CAMERA_EXPOSURE`（默认 -4）在锁定曝光前写入相机；实时页面、定时采集和装置判定用同一个值。
+  灯或偏振片组合变化时要重测——采购文档第 3 节记录了台架扫描（-6/-5/-4/-3 分别 60/74/94/76 分）。
 
 ```bash
 AV_SCHEDULE_ENABLED=1 AV_SCHEDULE_INTERVAL_MINUTES=10 AV_SCHEDULE_COUNT=6 \

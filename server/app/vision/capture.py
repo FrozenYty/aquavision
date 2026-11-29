@@ -107,10 +107,19 @@ class CameraSource:
     silently.
     """
 
-    def __init__(self, index: int = 0, width: int = DEFAULT_WIDTH, height: int = DEFAULT_HEIGHT):
+    def __init__(
+        self,
+        index: int = 0,
+        width: int = DEFAULT_WIDTH,
+        height: int = DEFAULT_HEIGHT,
+        exposure: float | None = None,
+    ):
         self.index = index
         self.width = width
         self.height = height
+        #: Written once when the device opens, before anything locks it; `None` leaves the driver's own
+        #: choice alone (the folder source ignores it).
+        self.exposure = exposure
         self._cap: cv2.VideoCapture | None = None
         self.backend = ""
 
@@ -141,6 +150,10 @@ class CameraSource:
 
         self._cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
         self._cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
+        if self.exposure is not None:
+            # The driver's auto-exposure usually opens too dark; write the configured value now, before
+            # any caller locks whatever is current. The settle frames are discarded by `lock_exposure`.
+            self._cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure)
 
     def lock_exposure(self) -> ExposureLock:
         """Switch to manual exposure, pin the compensation too, then prove the lock by measuring drift.

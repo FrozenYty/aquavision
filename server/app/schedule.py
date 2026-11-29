@@ -290,7 +290,10 @@ class Scheduler:
 
     def _camera_source(self) -> CameraSource:
         """The device index in force, read per firing like every other operator parameter (ADR 15)."""
-        return CameraSource(index=effective(self._session_factory, "camera_index", self._settings))
+        return CameraSource(
+            index=effective(self._session_factory, "camera_index", self._settings),
+            exposure=self._settings.camera_exposure,
+        )
 
     def _record_batch(
         self, index: int, session: CaptureSession, records: list[FrameRecord]

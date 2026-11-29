@@ -40,6 +40,7 @@ BLE_STOP_SECONDS = 25.0
 #: belongs to, because the operator's `camera_index` can change (ADR 15).
 _VERDICT_CAMERA: object | None = None
 _VERDICT_CAMERA_INDEX: int | None = None
+_VERDICT_CAMERA_EXPOSURE: float | None = None
 _VERDICT_CAMERA_LOCK = threading.Lock()
 
 
@@ -131,16 +132,24 @@ def build_link(settings: Settings, session_factory: sessionmaker | None = None) 
             return effective(session_factory, "camera_index", settings)
 
         camera_index = live_camera_index
-    service = RigService(link, capture=lambda: _camera_capture(camera_index()), threshold=threshold)
+    service = RigService(
+        link,
+        capture=lambda: _camera_capture(camera_index(), settings.camera_exposure),
+        threshold=threshold,
+    )
     return link
 
 
-def _verdict_camera(index: int) -> object:
-    """The shared, exposure-locked camera for verdicts, opened on first use or when the index changes."""
+def _verdict_camera(index: int, exposure: float | None) -> object:
+    """The shared, exposure-locked camera for verdicts, opened on first use or when index/exposure change."""
     from app.vision.capture import CameraSource
 
-    global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX
-    if _VERDICT_CAMERA is not None and _VERDICT_CAMERA_INDEX == index:
+    global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
+    if (
+        _VERDICT_CAMERA is not None
+        and _VERDICT_CAMERA_INDEX == index
+        and _VERDICT_CAMERA_EXPOSURE == exposure
+    ):
         return _VERDICT_CAMERA
     if _VERDICT_CAMERA is not None:
         try:
@@ -149,19 +158,21 @@ def _verdict_camera(index: int) -> object:
             log.debug("rig: closing the old verdict camera failed", exc_info=True)
         _VERDICT_CAMERA = None
         _VERDICT_CAMERA_INDEX = None
-    source = CameraSource(index=index)
+        _VERDICT_CAMERA_EXPOSURE = None
+    source = CameraSource(index=index, exposure=exposure)
     source.open()
     source.lock_exposure()
     _VERDICT_CAMERA = source
     _VERDICT_CAMERA_INDEX = index
+    _VERDICT_CAMERA_EXPOSURE = exposure
     return source
 
 
-def warm_verdict_camera(camera_index: Callable[[], int]) -> None:
+def warm_verdict_camera(camera_index: Callable[[], int], exposure: float | None = None) -> None:
     """Open and pin the verdict camera ahead of the first trigger; failures are logged, not raised."""
     try:
         with _VERDICT_CAMERA_LOCK:
-            _verdict_camera(camera_index())
+            _verdict_camera(camera_index(), exposure)
         log.info("rig: verdict camera ready")
     except Exception:  # noqa: BLE001 - a missing camera costs a NO REPLY, not the server
         log.warning(
@@ -169,7 +180,7 @@ def warm_verdict_camera(camera_index: Callable[[], int]) -> None:
         )
 
 
-def _camera_capture(index: int) -> Quality:
+def _camera_capture(index: int, exposure: float | None = None) -> Quality:
     """Grab one frame from the shared camera and score it, through the same code the capture endpoint uses.
 
     The camera stays open and exposure-locked between triggers because pinning it costs several seconds
@@ -179,9 +190,9 @@ def _camera_capture(index: int) -> Quality:
     """
     from app.vision.quality import score_frame
 
-    global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX
+    global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
     with _VERDICT_CAMERA_LOCK:
-        source = _verdict_camera(index)
+        source = _verdict_camera(index, exposure)
         try:
             return score_frame(source.read())  # type: ignore[attr-defined]
         except Exception:
@@ -191,4 +202,5 @@ def _camera_capture(index: int) -> Quality:
                 pass
             _VERDICT_CAMERA = None
             _VERDICT_CAMERA_INDEX = None
+            _VERDICT_CAMERA_EXPOSURE = None
             raise

@@ -276,6 +276,9 @@ changing one of these needs a restart.
 - `AV_SCHEDULE_FRAMES` is how many frames each batch holds, one by default.
 - `AV_SCHEDULE_SITE` is the site code the frames are filed under, `A3` by default. The camera is
   `AV_CAMERA_INDEX`, or the `camera_index` parameter when the page has changed it.
+- `AV_CAMERA_EXPOSURE` (default -4) is written to the camera before the exposure is locked, and the same
+  value serves the live page, the scheduled capture and the rig's verdict. Re-measure it when the lamp or
+  the polariser pair changes - procurement §3 records the bench sweep (60/74/94/76 at -6/-5/-4/-3).
 
 ```bash
 AV_SCHEDULE_ENABLED=1 AV_SCHEDULE_INTERVAL_MINUTES=10 AV_SCHEDULE_COUNT=6 \
