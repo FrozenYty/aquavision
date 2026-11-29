@@ -113,6 +113,17 @@
   manual database edit. The stopwatch values were not written down, so the tick rests on the report; the
   prerequisite notes (delivered weights registered, a machine that loads them, real targets in front of
   the camera) stand beside it. The rehearsal task P2-13 is ticked on the same report.
+- **P3-36: all thirteen traceability figures are current, and the mock feed was never missing.** The
+  11-28 note had two holes. Figure 1 was re-shot against the **real** server after one failed sign-in,
+  so callout 4 now sits on the server's refusal sentence (wrong password, attempts left, re-login
+  asked) and
+  6 of 6 callouts were detected and pasted; figure 3 shows a **running mock session** (sample-03, four
+  boxes, score 87, three strip frames) with 12 of 12. The brief's premise was stale: `live.js`'s
+  `mockFeed()` has grabbed a mock still and its boxes every three seconds since P2-08, and the 11-28
+  capture was taken **before** the start click was added to the screenshot tool. The product change is
+  one line - the page gives the mock feed the waiting-first-frame state too - held by
+  `tests/mock_capture_frame.mjs` and its pytest wrapper. Revision row 1.6 and the reading note in both
+  traceability files record the date; P3-36 is ticked.
 
 ## 2026-11-28
 

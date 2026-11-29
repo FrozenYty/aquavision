@@ -98,6 +98,6 @@ def test_the_capture_page_keeps_the_last_frame_when_polling_takes_over():
     """The page must say the mode and not replace a frame it already has with a waiting spinner."""
     page = CAPTURE.read_text(encoding="utf-8")
     state_handler = page[page.index("function onState") : page.index("function setRunning")]
-    guard = 'if ((kind === "polling" || kind === "socket") && !frame.frame_id)'
+    guard = 'if ((kind === "mock" || kind === "polling" || kind === "socket") && !frame.frame_id)'
     assert guard in state_handler, "switching to polling mid-session must keep the last frame"
     assert "实时连接不可用，已改为每秒轮询最新帧" in page, "the page must name the polling mode"
