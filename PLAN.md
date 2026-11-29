@@ -1094,7 +1094,18 @@ minute rather than a meeting:
       nothing about the next one
       - the second run reuses E0's recorded configuration, so it is one repeat rather than a new
         experiment: a seed change with everything else pinned is what this measures
-- [ ] **P4-09** Submission package · @FrozenYty · closes AC-35 · done when the SRS, the traceability
+- [x] **P4-09** Submission package · @FrozenYty · **delivered 11-29**: the package is at
+      `local/aquavision/submissions/2026-11-29-final/` and its `MANIFEST.md` names the commit every
+      file was built from, with each file's SHA-256 and a `manifest.sha256` to check them: `srs-en.pdf`
+      (83 pages), `traceability-en.pdf` (57), `test-report-en.pdf` (13) and `plan.pdf` (30) rendered from
+      the Markdown at that commit with the figures embedded, plus `aquavision-70896e3.zip`, the
+      `git archive` of the same tree. `checks.txt` in the same folder records the run at that commit:
+      the full suite (**585 passed**), the nine document checks exiting 0, `check-defect-evidence`
+      reporting 21 entries / 16 closed, and the document index resolving (83 references, 0 missing) -
+      enforced since this delivery by `scripts/check-index.py` and `tests/test_docs_index.py`, so a
+      renamed document now fails CI instead of leaving a dead row. `tests/test_ac_coverage.py` holds the
+      36 acceptance items' ownership side. "The same commit" is the hash in the manifest, not a
+      recollection · closes AC-35 · done when the SRS, the traceability
       matrix, the test report and this plan agree with each other and with the code at one commit, the
       document index lists nothing that does not exist, and each submitted file's SHA-256 is written beside
       the commit it was built from — "the same commit" is a hash, not a recollection
