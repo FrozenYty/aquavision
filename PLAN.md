@@ -842,7 +842,18 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       a file that does not exist, or when the log loses its closure markers; `tests/test_defect_evidence.py`
       proves each failure, and CI runs the check · done when the defect log names
       the test that fails if the defect returns, and a check fails when a defect has none
-- [ ] **P3-36** The traceability figures match the pages · @IkeaFyj · done when the thirteen
+- [x] **P3-36** The traceability figures match the pages · @IkeaFyj · **delivered 11-29**: all thirteen
+      figures now come from the current build. The two exceptions the 11-28 note recorded are gone:
+      **figure 1** was re-shot on the real server after one failed sign-in, so callout 4 sits on the
+      server's refusal sentence (wrong password, attempts left, re-login asked) and 6 of 6 callouts were
+      detected and pasted; **figure 3** shows a running mock session (sample-03 with four boxes, score
+      87, three strip frames) with 12 of 12 callouts. The mock feed was never missing - the 11-28
+      capture was taken before the start click - so the product change is one honest line: the page now
+      gives the mock feed the waiting-first-frame state too, held by `tests/mock_capture_frame.mjs` and
+      its pytest wrapper, with the guard in `tests/test_live_socket.py` following it. Revision row 1.6
+      and the reading note in `docs/traceability-en/zh.md` record the date. The figures were transplanted
+      with the 11-28 method (crimson disc detection, annular NCC, feathered paste), the same tool in
+      `tmp\team-review\lane-d\shots2\` · done when the thirteen
       screenshots are regenerated from the current build and each is referenced by the matrix row it
       illustrates
       - the pages were renamed and restyled since the figures were taken

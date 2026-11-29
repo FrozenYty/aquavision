@@ -190,7 +190,7 @@
       $("feed-mode").textContent = MODE[kind] ?? kind;
       // A feed that hands over to polling mid-session keeps the last frame on screen; only a feed
       // that has never delivered one may show the waiting placeholder.
-      if ((kind === "polling" || kind === "socket") && !frame.frame_id) {
+      if ((kind === "mock" || kind === "polling" || kind === "socket") && !frame.frame_id) {
         $("live").className = "";
         $("live").innerHTML = '<div class="av-state" role="status"><span class="spinner-border spinner-border-sm"></span> 等待第一帧…</div>';
       }
