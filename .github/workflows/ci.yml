@@ -65,6 +65,9 @@ jobs:
       - name: Closed defects name their regression check
         run: python scripts/check-defect-evidence.py
 
+      - name: The document index resolves
+        run: python scripts/check-index.py
+
       - name: No tool is credited as a co-author
         if: github.event_name == 'pull_request'
         run: python scripts/check-commit-messages.py --range "origin/${{ github.base_ref }}..HEAD"
