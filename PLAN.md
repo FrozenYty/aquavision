@@ -1148,10 +1148,22 @@ minute rather than a meeting:
       matrix, the test report and this plan agree with each other and with the code at one commit, the
       document index lists nothing that does not exist, and each submitted file's SHA-256 is written beside
       the commit it was built from — "the same commit" is a hash, not a recollection
-- [ ] **P4-10** Same-frame comparison · @Gtechson · moved from `P1-02` · done when
-      `POST /api/compare/frames/{id}` runs the baseline and one improved model on the same frame, the
-      response carries both sets of boxes and both version names, and the page can show them side by
-      side — it could not be built earlier because it needs two registered versions
+- [x] **P4-10** Same-frame comparison · @Gtechson · **delivered 11-29**: `POST
+      /api/compare/frames/{frame_id}` runs the process's online baseline and one named improved version
+      on the same decoded frame and answers one envelope with both versions' names, mAP/FPS/latency and
+      both box sets with per-class counts. The improved version is chosen by `improved_model_id`; with
+      exactly one non-baseline version registered the body may omit it, with none or several it answers
+      an actionable error, and a missing frame/version is 40401 while a loader failure is 50100 - no
+      silent one-model fallback. The detector seam is `model_loader = load_version` on `app.state`,
+      shared with `load_online`, so tests run two fake detectors and never need ultralytics. The
+      result-detail page gains a same-frame comparison card with two canvases, a version picker reusing
+      `GET /api/models`, and each side's version name, mAP/FPS/latency and counts; the mock answers the
+      same route. `tests/test_compare_frames.py` (11 cases) fails on the old stub (50100 and no page
+      elements). Audit correction: the route was already one of the 49 contract operations, so the count
+      stays 49 - the brief's "49 to 50" was wrong and no 50th route was invented · moved from `P1-02` ·
+      done when `POST /api/compare/frames/{id}` runs the baseline and one improved model on the same
+      frame, the response carries both sets of boxes and both version names, and the page can show them
+      side by side — it could not be built earlier because it needs two registered versions
 
 - [x] **P4-11** The test report · @IkeaFyj · **delivered 11-28**: `docs/test-report-en/zh.md` states the
       levels and their owners, one completed run at `3259dfb` (`pytest -v`, 563 collected, 563 passed,

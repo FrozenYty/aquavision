@@ -102,7 +102,7 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ### 问题八——有什么没做？
 
-直接说，并指到行：重拍标记（AC-07）、同帧基线与改进模型对比（P4-10，接口返回 `501`）；七项指标和大规模 GPU 数字还没记录（P4-04），交付的 MySQL 脚本还没实际执行（P4-13）。每一条都在 `docs/acceptance-checklist-zh.md` 第四节有一行；同帧对比那个诚实的 `501` 有测试钉住。依据：`docs/acceptance-checklist-zh.md` 第三、四节；`PLAN.md` P3-13、P4-10、P4-13；`tests/test_api_skeleton.py::test_compare_answers_not_built`。
+直接说，并指到行：重拍标记（AC-07）；同帧基线与改进模型对比已经建好（P4-10），结果详情页可运行，但八分钟的演示流程不打开那张卡片；七项指标和大规模 GPU 数字还没记录（P4-04），交付的 MySQL 脚本还没实际执行（P4-13）。每个剩下的缺口都在 `docs/acceptance-checklist-zh.md` 第四节有一行；同帧对比由测试覆盖。依据：`docs/acceptance-checklist-zh.md` 第三、四节；`PLAN.md` P3-13、P4-10、P4-13；`tests/test_compare_frames.py`。
 
 ### 问题九——49 条路由和 ADR 怎么核？
 
@@ -127,7 +127,7 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 | 9 | 报告 | 文档带总览的数字、模型版本和口径 | `p11-reports.png`；`tests/test_report_dashboard_agree.py` |
 | 10 | 模型迭代 | 数据快照、带差值的实验表、按任务记录的激活 | `p12-models.png`；`tests/test_model_activation.py` |
 | 11 | 证明了什么 | 每条验收项都有状态，证据就在旁边 | `docs/acceptance-checklist-zh.md` 第三节 |
-| 12 | 没做什么 | 重拍标记、同帧对比、GPU 数字，点名、有主、已披露 | `docs/acceptance-checklist-zh.md` 第四节 |
+| 12 | 没做什么 | 重拍标记、八分钟演示之外的对比、GPU 数字，点名、有主、已披露 | `docs/acceptance-checklist-zh.md` 第四节 |
 
 截图用的是 `docs/images/traceability/` 下已入库的那些，`p06`、`p07` 等都在同一目录。幻灯片不是设计文档的第二份：每张都指向页面或测试，而页面就是演示里已经打开过的页面。
 

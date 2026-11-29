@@ -265,6 +265,39 @@ POST /api/review/frames/{frame_id}/rollback
 
 `GET /api/reports/{report_code}/file` 直接把已存储的 Markdown 作为下载返回：`text/markdown`，`Content-Disposition: attachment`，文件名为 `<report_code>.md`。返回文档而不是重新生成，下载到的报告才正是核对过数字的那一份；它也是唯一不使用 §2 中 JSON 信封的接口。`status` 不是 `ready` 的报告没有文档：`generating` 返回 `40901`（文件正在写入，请稍后重试），`failed` 返回 `40401` 并在消息中给出记录的 `error_msg`。未知编号返回 `40401`；`file_path` 的记录若落在数据目录之外，一律拒绝并返回 `40401`，不会照原样发送；磁盘上文件缺失同样返回 `40401`，而不是服务器错误。
 
+### 同帧对比（基线与改进）
+
+`POST /api/compare/frames/{frame_id}` 在同一张已入库的帧上跑两个已注册的 `model_version` 行：进程启动时加载的在线基线，以及请求点名的改进版本。它不写库——对比是一次观察，不是一组结果——一次返回两组框：
+
+```json
+{
+  "frame_id": "20261103T193012-0042",
+  "conf_threshold": 0.5,
+  "baseline": {
+    "model_version_id": 1, "version_name": "v8n-E0-exploratory",
+    "map50": 0.77, "fps": 42.0, "latency_ms": 312,
+    "boxes": [
+      { "class_code": "holothurian", "confidence": 0.91, "x": 0.10, "y": 0.12, "w": 0.20, "h": 0.18 }
+    ],
+    "counts": { "holothurian": 1 }
+  },
+  "improved": {
+    "model_version_id": 3, "version_name": "v8n-E1",
+    "map50": 0.83, "fps": 39.0, "latency_ms": 289,
+    "boxes": [
+      { "class_code": "holothurian", "confidence": 0.93, "x": 0.10, "y": 0.12, "w": 0.20, "h": 0.18 }
+    ],
+    "counts": { "holothurian": 1 }
+  }
+}
+```
+
+请求体是 `{ "improved_model_id": 3 }`。只有在恰好登记了一个非基线版本时才可以省略；一个都没有时返回 `50100`，不止一个时返回 `40002` 并点名 `improved_model_id`——接口不替调用方挑一个没人点名的模型。把基线自己写成改进版本会被 `40002` 拒绝。
+
+对比里的框是上面那个检测框去掉 `object_id`、`is_manual` 与 `review_status`：它从未入库，所以没有行、也没有复核状态，编出这几个字段就是撒谎。两侧跑的是同一张解码后的帧，用的是同一组分类别置信度下限（FR-M6-04）；`map50` 与 `fps` 取自登记行，没有记录时为 `null`。
+
+失败绝不回退成只跑一个模型。没有经过采集入库的帧返回 `40401`，版本不存在返回 `40401`，基线或改进版本加载不了返回 `50100` 并带上加载器自己的那句话，推理抛错返回 `50001`。不写任何行，也不返回半份结果。
+
 ### 系统参数
 
 ```json

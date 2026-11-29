@@ -875,14 +875,65 @@ def test_experiments_list_reports_metrics_and_baseline(client):
     assert item["delta_map50"] == 0.0
 
 
-def test_compare_answers_not_built(client):
+def test_compare_runs_both_models_and_names_them(client):
+    """P4-10: two fake detectors on one stored frame; the reply carries both sets.
+
+    The baseline is `app.state.detector`, as the single-frame route already uses it; the improved
+    version is built through `app.state.model_loader`, the seam `main.py` fills with the real loader.
+    """
     token = sign_in(client)
-    response = client.post("/api/compare/frames/any-frame", headers=auth(token))
-    assert response.status_code == 501
-    body = response.json()
-    assert body["code"] == 50100
-    assert body["data"] is None
-    assert "尚未实现" in body["message"]
+    _, frame = capture_one(client, token)
+    seed_species_rows(client)
+    baseline_id = register_fake_model(client)
+    baseline = FakeDetector(baseline_id, "v8n-E0-baseline")
+    client.app.state.detector = baseline
+
+    with client.app.state.session_factory() as session:
+        improved = ModelVersion(
+            version_name=f"fake-E1-{uuid4().hex[:6]}",
+            weight_path="weights/fake.pt",
+            labels_path="labels.txt",
+            status=0,
+            is_online=0,
+            map50=0.8,
+            map50_95=0.5,
+            fps=40.0,
+        )
+        session.add(improved)
+        session.commit()
+        improved_id = improved.model_id
+
+    improved_detector = FakeDetector(improved_id, "v8n-E1-improved")
+    client.app.state.model_loader = lambda _factory, _settings, _model_id: (
+        improved_detector,
+        None,
+    )
+
+    body = client.post(
+        f"/api/compare/frames/{frame['frame_id']}",
+        json={"improved_model_id": improved_id},
+        headers=auth(token),
+    ).json()
+    assert body["code"] == 0, body
+    data = body["data"]
+    assert data["frame_id"] == frame["frame_id"]
+    assert data["baseline"]["version_name"] == "v8n-E0-baseline"
+    assert data["improved"]["version_name"] == "v8n-E1-improved"
+    assert baseline.calls == 1
+    assert improved_detector.calls == 1
+    assert data["baseline"]["counts"] == {"holothurian": 1}
+    assert data["improved"]["counts"] == {"holothurian": 1}
+    assert "object_id" not in data["baseline"]["boxes"][0], "a compared box was never stored"
+
+    missing = client.post(
+        f"/api/compare/frames/{frame['frame_id']}",
+        json={"improved_model_id": 999999},
+        headers=auth(token),
+    ).json()
+    assert missing["code"] == 40401
+    assert missing["data"] is None
+    assert "999999" in missing["message"]
+    assert baseline.calls == 1, "a refused comparison must not run the baseline again"
 
 
 def test_species_list_returns_the_four_seeded_classes(client):

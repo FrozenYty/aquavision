@@ -513,6 +513,44 @@ const ROUTES = {
     return model;
   },
 
+  // The same-frame comparison (P4-10), in the server's shape: the online model is the baseline and
+  // the named version is the improved one. Nothing is stored; the improved side drops one box so the
+  // two canvases differ visibly in a rehearsal.
+  "POST /compare/frames/{id}": ({ id, body }) => {
+    const frame = findFrame(id);
+    const baseline = MODELS.find((m) => m.is_online);
+    if (!baseline) throw new Fail(50100, "同帧对比不可用：没有在线模型版本");
+    let improved;
+    if (body?.improved_model_id !== undefined && body?.improved_model_id !== null) {
+      improved = MODELS.find((m) => m.model_id === Number(body.improved_model_id));
+      if (!improved) throw new Fail(40401, `模型版本 ${body.improved_model_id} 不存在，请先注册改进模型`);
+    } else {
+      const candidates = MODELS.filter((m) => m.model_id !== baseline.model_id);
+      if (!candidates.length) throw new Fail(50100, "同帧对比不可用：没有已注册的改进模型版本");
+      if (candidates.length > 1) {
+        throw new Fail(40002, `共有 ${candidates.length} 个非基线模型版本，请在请求体中指定 improved_model_id`);
+      }
+      improved = candidates[0];
+    }
+    if (improved.model_id === baseline.model_id) throw new Fail(40002, "改进模型必须与基线不同");
+    const boxes = detectedObjects(frame);
+    const side = (model, items, latency_ms) => ({
+      model_version_id: model.model_id,
+      version_name: model.version_name,
+      map50: model.map50 ?? null,
+      fps: model.fps ?? null,
+      latency_ms,
+      boxes: items.map(({ class_code, confidence, x, y, w, h }) => ({ class_code, confidence, x, y, w, h })),
+      counts: items.reduce((counts, box) => ({ ...counts, [box.class_code]: (counts[box.class_code] ?? 0) + 1 }), {}),
+    });
+    return {
+      frame_id: id,
+      conf_threshold: 0.5,
+      baseline: side(baseline, boxes, 312),
+      improved: side(improved, boxes.slice(0, -1), 289),
+    };
+  },
+
   // Experiments and the species dictionary (api-contract §6).
   "GET /experiments": () => ({
     items: EXPERIMENTS,

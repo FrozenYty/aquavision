@@ -302,6 +302,50 @@ Generation may include the returned `preview_token`; if figures, period, basis o
 
 `GET /api/reports/{report_code}/file` answers the stored Markdown itself as a download: `text/markdown`, `Content-Disposition: attachment` with filename `<report_code>.md`. Serving the document rather than regenerating it is what makes a downloaded report the one its figures were checked against, and it is the only route whose response is not the JSON envelope of §2. A report whose `status` is not `ready` cannot have a document: `generating` answers `40901` (the file is being written; retry later), and `failed` answers `40401` naming the recorded `error_msg`. An unknown code is `40401`; a stored `file_path` that leaves the data directory is refused with `40401` rather than served, and a file missing from disk answers `40401` instead of a server error.
 
+### Compare (baseline vs improved)
+
+`POST /api/compare/frames/{frame_id}` runs two registered `model_version` rows on one stored frame:
+the online baseline the process loaded at start-up, and the improved version named in the request. It
+stores nothing - a comparison is an observation, not a result set - and answers with both box lists:
+
+```json
+{
+  "frame_id": "20261103T193012-0042",
+  "conf_threshold": 0.5,
+  "baseline": {
+    "model_version_id": 1, "version_name": "v8n-E0-exploratory",
+    "map50": 0.77, "fps": 42.0, "latency_ms": 312,
+    "boxes": [
+      { "class_code": "holothurian", "confidence": 0.91, "x": 0.10, "y": 0.12, "w": 0.20, "h": 0.18 }
+    ],
+    "counts": { "holothurian": 1 }
+  },
+  "improved": {
+    "model_version_id": 3, "version_name": "v8n-E1",
+    "map50": 0.83, "fps": 39.0, "latency_ms": 289,
+    "boxes": [
+      { "class_code": "holothurian", "confidence": 0.93, "x": 0.10, "y": 0.12, "w": 0.20, "h": 0.18 }
+    ],
+    "counts": { "holothurian": 1 }
+  }
+}
+```
+
+The request body is `{ "improved_model_id": 3 }`. It may be omitted only while exactly one
+non-baseline version is registered; with none the route answers `50100`, and with several it answers
+`40002` naming `improved_model_id` - it does not choose a model nobody asked for. Naming the baseline
+as the improved version is refused with `40002`.
+
+A compared box is the detection box above without `object_id`, `is_manual` and `review_status`: it was
+never stored, so it has no row and no review state, and inventing those fields would be a lie. Both
+sides run on the same decoded frame with the same per-class floors in force (FR-M6-04); `map50` and
+`fps` come from the registered row and are `null` when not recorded.
+
+Failures never fall back to one model. A frame that never came through capture is `40401`, an unknown
+version is `40401`, a baseline or improved version that cannot be loaded is `50100` with the loader's
+own sentence, and a detector that raises is `50001`. Nothing is written and no partial result is
+returned.
+
 ### Parameters
 
 ```json
