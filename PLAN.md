@@ -1184,6 +1184,11 @@ minute rather than a meeting:
       file is a course deliverable kept outside the repository — ask @FrozenYty for it, and report what the
       server printed, not that it "looks fine". If he has no MySQL 8 instance, the task moves to whoever
       does; the acceptance does not become "reviewed".
+      - **blocked 11-29: this machine has neither MySQL nor Docker.** `mysql`, `mysqld`, `mariadb` and
+        `docker` are all absent, so the script cannot be executed here and must not be ticked on a static
+        check. The DDL is `local/aquavision/submissions/2026-11-27-design-v1.1/database-script-v1.0.sql`,
+        outside the repository. It needs a machine with **MySQL 8.0**; the acceptance output above is what
+        closes it, not a review.
 - [ ] **P4-14** The five demo screens, drilled · @chemflowers · done when each of the five screens the demo
       touches opens from a cold start in at most two clicks, shows no mock data and no placeholder text,
       logs no console error, and is timed at under twenty seconds per screen
