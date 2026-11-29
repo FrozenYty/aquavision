@@ -99,6 +99,12 @@
   "lists nothing that does not exist" half stopped being manual in #239: `scripts/check-index.py`
   resolves every path in `docs/INDEX-en/zh.md` (83 references, 0 missing) and
   `tests/test_docs_index.py` proves the failure path, with CI, AGENTS §6 and CONTRIBUTING §4 listing it.
+- **P2-13: the P2 rehearsal happened with someone new to the system.** The lead reports that a person who
+  had not seen the system completed the P2 slice from a cold start twice in a row, each under two
+  minutes; the stopwatch values were not written down. The task is ticked on that report. `GATE P2`
+  itself stays open: its line names @IkeaFyj as the checker (§5.3), and a gate is the one thing here that
+  is expensive to move - it needs that signature and the gate's own three-minute, no-restart,
+  no-manual-edit criteria recorded, not only the rehearsal.
 
 ## 2026-11-28
 
