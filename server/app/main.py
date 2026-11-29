@@ -28,7 +28,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import envelope, params
 from app.config import get_settings
 from app.db import PROJECT_ROOT, engine_from_dsn, resolve_dsn
-from app.detector import load_online
+from app.detector import load_online, load_version
 from app.envelope import (
     BAD_PARAM,
     INTERNAL,
@@ -237,6 +237,9 @@ def create_app() -> FastAPI:
     engine = engine_from_dsn(dsn)
     app.state.engine = engine
     app.state.session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    # The comparison route loads a second, named version through this seam (P4-10). Tests replace it
+    # with a fake factory, so two detectors run on one frame without ultralytics installed.
+    app.state.model_loader = load_version
     app.state.dsn = dsn
     app.state.worker_enabled = settings.worker_enabled
     app.state.worker_poll_seconds = settings.worker_poll_seconds

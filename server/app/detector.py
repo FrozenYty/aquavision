@@ -10,6 +10,9 @@ which is the honest failure for a missing capability.
 weight path is written in this file. One process loads one model at start-up, and switching the
 online version takes a restart — the decision P2-06c records.
 
+**A second version on one frame.** `load_version` applies the same checks to any registered row, so
+P4-10's comparison refuses an improved model it cannot run instead of comparing one model with itself.
+
 **What a failure looks like.** `load_online` returns either a detector or a sentence saying why none
 could be built: no online row, no weight file, no torch, an unreadable file, or a class order that
 disagrees with `species_dict`. Nothing here invents a box when the model cannot run.
@@ -130,12 +133,36 @@ def load_online(session_factory, settings) -> tuple[Detector | None, str | None]
         # P3-03 promises exactly one online row. Two means the state is broken; guessing is worse.
         return None, f"model_version 有 {len(online)} 行标记为在线，拒绝猜测使用哪一个"
 
-    row = online[0]
+    return _build(online[0], settings, species_codes, "在线模型")
+
+
+def load_version(session_factory, settings, model_id: int) -> tuple[Detector | None, str | None]:
+    """Return one registered version's detector, or `None` and a sentence saying why (P4-10).
+
+    The same-frame comparison runs a second model beside the process's online one, so it needs a
+    loader for a named row rather than for the online row. The checks are the ones `load_online`
+    applies - a weight file that exists, the inference stack, and a class order that agrees with
+    `species_dict` - because a version that cannot be run has no boxes to compare.
+    """
+    with session_factory() as session:
+        row = session.get(ModelVersion, model_id)
+        species_codes = list(
+            session.scalars(select(SpeciesDict.class_code).order_by(SpeciesDict.species_id))
+        )
+    if row is None:
+        return None, f"模型版本 {model_id} 不存在"
+    return _build(row, settings, species_codes, "模型版本")
+
+
+def _build(
+    row: ModelVersion, settings, species_codes: list[str], kind: str
+) -> tuple[Detector | None, str | None]:
+    """Load one `model_version` row; `kind` is the word its failure sentence uses for the row."""
     if not row.weight_path:
-        return None, f"在线模型 {row.version_name} 没有登记权重路径"
+        return None, f"{kind} {row.version_name} 没有登记权重路径"
     weights = resolve_weight_path(row.weight_path)
     if not weights.is_file():
-        return None, f"在线模型 {row.version_name} 的权重文件不存在：{weights}"
+        return None, f"{kind} {row.version_name} 的权重文件不存在：{weights}"
 
     try:
         detector = Detector(
@@ -146,9 +173,9 @@ def load_online(session_factory, settings) -> tuple[Detector | None, str | None]
         )
     except ImportError as exc:
         missing = exc.name or "torch"
-        return None, f"运行环境缺少推理依赖 {missing}，无法加载在线模型 {row.version_name}"
+        return None, f"运行环境缺少推理依赖 {missing}，无法加载{kind} {row.version_name}"
     except Exception as exc:  # noqa: BLE001 - the reason belongs in the response
-        return None, (f"在线模型 {row.version_name} 的权重无法加载：{type(exc).__name__}: {exc}")
+        return None, f"{kind} {row.version_name} 的权重无法加载：{type(exc).__name__}: {exc}"
 
     problem = _class_order_problem(detector.class_names, species_codes)
     if problem:

@@ -102,7 +102,7 @@ Sharpness (Laplacian variance), brightness (mean) and colour cast (channel mean 
 
 ### Q8 — What is not built?
 
-Say it plainly, with the row: retake marking (AC-07), and the same-frame baseline/improved comparison, whose route answers `501` (P4-10); the seven metrics and the large-scale GPU numbers are not recorded yet (P4-04), and the delivered MySQL script has not been executed (P4-13). Each is a row in `docs/acceptance-checklist-en.md` §4, and the compare route's honest answer is pinned by a test. Evidence: `docs/acceptance-checklist-en.md` §3–§4; `PLAN.md` P3-13, P4-10 and P4-13; `tests/test_api_skeleton.py::test_compare_answers_not_built`.
+Say it plainly, with the row: retake marking (AC-07); the same-frame baseline/improved comparison is built (P4-10) and runs from the result-detail page, but the eight-minute run does not open that card; the seven metrics and the large-scale GPU numbers are not recorded yet (P4-04), and the delivered MySQL script has not been executed (P4-13). Each remaining gap is a row in `docs/acceptance-checklist-en.md` §4, and the compare route is covered by a test. Evidence: `docs/acceptance-checklist-en.md` §3–§4; `PLAN.md` P3-13, P4-10 and P4-13; `tests/test_compare_frames.py`.
 
 ### Q9 — How are the 49 routes and the ADR set verified?
 
@@ -127,7 +127,7 @@ The same prepared move as section 5: the page states that the live link died and
 | 9 | Report | The document carries the dashboard's figures, the model version and the basis | `p11-reports.png`; `tests/test_report_dashboard_agree.py` |
 | 10 | Model iteration | Snapshot, experiment table with deltas, activation recorded per job | `p12-models.png`; `tests/test_model_activation.py` |
 | 11 | What is proven | Every acceptance item has a state and its evidence beside it | `docs/acceptance-checklist-en.md` §3 |
-| 12 | What is not | Retake marking, compare and GPU numbers are named, owned and disclosed | `docs/acceptance-checklist-en.md` §4 |
+| 12 | What is not | Retake marking, the comparison outside the eight-minute run, and GPU numbers are named, owned and disclosed | `docs/acceptance-checklist-en.md` §4 |
 
 The screenshots are the tracked ones under `docs/images/traceability/`; the file names `p06`, `p07` and the rest are the same directory. A slide deck is not a second copy of the design document: each slide points at the page or the test, and the pages are the ones the run already opened.
 

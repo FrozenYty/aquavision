@@ -144,6 +144,17 @@
   ticked: the last two closed today were P3-02 (site distribution, AC-20) and P3-36 (the thirteen
   figures). The 36-row order and sign-off sheet is
   `local/aquavision/deliverables/gate3-demonstration-sheet.pdf`.
+- **P4-10: same-frame comparison is real, and the route count was already right.** `POST
+  /api/compare/frames/{frame_id}` now runs the process's online baseline and one named improved version
+  on the same decoded frame and answers one envelope with both versions' names, mAP/FPS/latency and both
+  box sets with per-class counts; the improved version comes from `improved_model_id`, ambiguous or
+  missing versions answer actionable errors (40002/40401/50100), and there is no silent one-model
+  fallback. The loader seam is `app.state.model_loader = load_version`, shared with `load_online`, so
+  tests run two fake detectors without ultralytics. The result-detail page gains a same-frame card with
+  two canvases, a version picker reusing `GET /api/models`, and each side's figures; the mock answers the
+  same route. The audit corrected the brief: the route was already one of the **49** contract
+  operations, so nothing invented a 50th. `tests/test_compare_frames.py` (11 cases) fails on the old
+  stub; 149 passed across the compare/model/detect/page/API suites.
 
 ## 2026-11-28
 

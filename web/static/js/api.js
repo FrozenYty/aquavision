@@ -186,6 +186,10 @@ export async function downloadReport(reportCode) {
 export const listModels = () => request("GET", "/models");
 export const activateModel = (id) => request("POST", `/models/${id}/activate`);
 export const listExperiments = () => request("GET", "/experiments");
+// Same-frame comparison: the online baseline and one named improved version on the stored frame
+// (api-contract §6, Compare). The reply carries both box sets, both version names and their counts.
+export const compareFrame = (frameId, improvedModelId) =>
+  request("POST", `/compare/frames/${frameId}`, { body: { improved_model_id: improvedModelId } });
 export const listSpecies = () => request("GET", "/species");
 export const updateSpecies = (code, body) => request("PATCH", `/species/${code}`, { body });
 // ---- System administration ----

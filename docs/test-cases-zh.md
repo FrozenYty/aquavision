@@ -300,7 +300,8 @@
 - 步骤：打开对比表；用相同种子把改进配置再跑一次。
 - 预期：两次实验在同一张表里，带相对基线的差值；两次同参数实验的指标差异小于 1%。
 - 出处：人工——可复现这一半要真跑两次训练。表格与差值对一行有覆盖：
-  `tests/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`；同帧对比接口目前仍返回 501。
+  `tests/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`；同帧对比由
+  `tests/test_compare_frames.py` 覆盖，复现本身仍需人工。
 
 **TC-MOD-04** —— 验收项 AC-26 · 字典校验 · manual
 - 前置条件：一个含四个类别码的 `labels.txt`。

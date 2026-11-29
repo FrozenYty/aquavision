@@ -60,7 +60,7 @@ Every detection route now runs the model the `model_version` row puts online:
 |---|---|---|
 | `POST /api/detect/frames/{id}` | FR-M3-01 | delivered (`P2-05b`); boxes, `model_version` and a measured latency |
 | `POST /api/detect/batches` | FR-M3-02 | delivered; queues a task the worker consumes, and answers 501 only when no frame exists |
-| `POST /api/compare/frames/{id}` | FR-M6-03 | `P4-10`; needs two registered versions loaded at once |
+| `POST /api/compare/frames/{id}` | FR-M6-03 | delivered (`P4-10`); runs the online baseline and one registered improved version on the same frame and returns both box sets |
 
 **What is still open in this area:** per-class thresholds and `class_filter` are `P3-15`. The worker
 ignores `class_filter` today, and detection uses the caller's `conf_thr`, not the per-class values in
@@ -120,8 +120,9 @@ with the backend lane).
 
 The client is honest about the contract: `api.js` carries no `provisional` markers, every exported
 function maps to a route in `docs/api-contract-en.md` §6, and `tests/test_api_js.py` fails if either
-claim stops holding. Four contract routes still have no frontend caller (`auth/me`, `tasks/{id}`,
-`detect/frames`, `compare/frames`) — they are listed for the backend, not to be invented.
+claim stops holding. Three contract routes still have no frontend caller (`auth/me`, `tasks/{id}`,
+`detect/frames`) — they are listed for the backend, not to be invented. `compare/frames` gained its
+caller on the result-detail page (`P4-10`).
 
 ### 3.2 Sign-in (task `P2-11`)
 

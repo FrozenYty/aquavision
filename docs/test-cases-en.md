@@ -331,7 +331,8 @@ checked.
   than 1 %.
 - Where: manual — the reproducibility half needs two real training runs. The table and its deltas are
   covered for one row by `tests/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`;
-  the per-frame comparison route still answers 501.
+  the per-frame comparison is covered by `tests/test_compare_frames.py`, and the reproduction itself
+  stays manual.
 
 **TC-MOD-04** — AC-26 · dictionary guards · manual
 - Precondition: a `labels.txt` with four class codes.

@@ -54,7 +54,7 @@
 |---|---|---|
 | `POST /api/detect/frames/{id}` | FR-M3-01 | 已交付（`P2-05b`）；返回框、`model_version` 与实测延迟 |
 | `POST /api/detect/batches` | FR-M3-02 | 已交付；建排队任务、由 worker 消费；只有库里一帧都没有时才返回 501 |
-| `POST /api/compare/frames/{id}` | FR-M6-03 | `P4-10`；需要同时加载两个已注册版本 |
+| `POST /api/compare/frames/{id}` | FR-M6-03 | 已交付（`P4-10`）；同一帧跑在线基线与一个已注册的改进版本，返回两组框 |
 
 **这一块仍未完成的：** 按类别阈值与 `class_filter` 属于 `P3-15`。worker 目前忽略 `class_filter`，
 检测用的是调用方传入的 `conf_thr`，不是 `species_dict` 里的分类别值。
@@ -106,8 +106,8 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 
 客户端对契约是诚实的：`api.js` 里没有任何 `provisional` 标记，每个导出函数都能在
 `docs/api-contract-en.md` §6 找到对应路由，任何一条不再成立时 `tests/test_api_js.py` 都会失败。
-仍有四条契约路由没有前端调用方（`auth/me`、`tasks/{id}`、`detect/frames`、`compare/frames`）——
-它们列在那里是给后端的，不要去编造调用。
+仍有三条契约路由没有前端调用方（`auth/me`、`tasks/{id}`、`detect/frames`）——
+它们列在那里是给后端的，不要去编造调用；`compare/frames` 已在结果详情页有了调用方（`P4-10`）。
 
 ### 3.2 登录（任务 `P2-11`）
 
