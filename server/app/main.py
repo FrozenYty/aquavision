@@ -149,6 +149,7 @@ async def lifespan(app: FastAPI):
     # returns None when no wire is configured, and a BLE link needs no port (ADR 16), so gating on
     # `rig_port` here started nothing at all for `AV_RIG_TRANSPORT=ble`.
     link = build_link(get_settings(), app.state.session_factory)
+    app.state.rig_link = link
     if link is not None:
         link.start()
 
@@ -279,13 +280,18 @@ def create_app() -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict[str, object]:
-        """Liveness and the three facts a deployer needs: database, secret, mounted routes."""
+        """Liveness and the facts a deployer needs: database, secret, mounted routes, the rig link."""
         try:
             with app.state.engine.connect() as connection:
                 connection.execute(text("SELECT 1"))
             database = "ok"
         except SQLAlchemyError as err:
             database = f"unavailable: {type(err).__name__}"
+
+        # P3-24: the page has to say whether the rig is there and whether the gap is a gap. `None`
+        # means no wire is configured at all, which is different from "configured and away".
+        link = getattr(app.state, "rig_link", None)
+        rig = None if link is None else {"connected": bool(link.connected), "gap": bool(link.gap)}
 
         return envelope.ok(
             {
@@ -295,6 +301,7 @@ def create_app() -> FastAPI:
                 "routes": sum(len(router.routes) for router in ROUTERS) + 1,
                 "contract_routes": 48,
                 "jwt_secret_is_default": settings.jwt_secret_is_default,
+                "rig": rig,
             }
         )
 

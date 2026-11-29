@@ -31,7 +31,7 @@
             <video id="webcam" class="av-webcam" autoplay muted playsinline hidden></video>
             <span class="av-latency" id="latency" hidden></span>
           </div>
-          <div class="small text-secondary mt-2" id="feed-mode"></div>
+          <div class="small text-secondary mt-2"><span id="feed-mode"></span><span class="ms-2" id="rig-state"></span></div>
           <div class="d-flex flex-wrap gap-3 small text-secondary mt-1">
             <span id="frame-meta">—</span>
             <span class="ms-auto" id="source-note"></span>
@@ -250,6 +250,27 @@
     $("btn-open").onclick = () => startSession().catch((err) => { toast(err.message, "danger"); setRunning(false); });
     $("btn-close").onclick = () => stopSession();
     $("btn-webcam").onclick = () => toggleWebcam().catch(() => toast("无法打开本机摄像头，请检查浏览器权限", "danger"));
+
+    // P3-24: the rig link reconnects on its own; the page says which of the two states it is in, so
+    // an unattended bench does not look dead while the board is being replugged.
+    async function refreshRigState() {
+      if (api.USE_MOCK) { $("rig-state").textContent = ""; return; }
+      try {
+        const health = (await (await fetch("/api/health")).json()).data;
+        const rig = health.rig;
+        $("rig-state").textContent = !rig
+          ? ""
+          : rig.connected
+            ? "装置：已连接"
+            : rig.gap
+              ? "装置：已断开，正在重连"
+              : "装置：未连接";
+      } catch {
+        $("rig-state").textContent = "装置：状态未知";
+      }
+    }
+    refreshRigState();
+    setInterval(refreshRigState, 5000);
 
     renderCounts([]);
     $("count-total").textContent = "";

@@ -154,6 +154,21 @@ def test_health_answers_in_the_envelope(client):
     assert body["request_id"].startswith("req-")
 
 
+def test_health_reports_the_rig_link_state(client):
+    """P3-24: a page can tell "connected" from "away and reconnecting" through health, not the log."""
+
+    class FakeLink:
+        connected = False
+        gap = True
+
+    client.app.state.rig_link = FakeLink()
+    assert client.get("/api/health").json()["data"]["rig"] == {"connected": False, "gap": True}
+
+    # No wire configured is a different fact from a configured link that is away.
+    client.app.state.rig_link = None
+    assert client.get("/api/health").json()["data"]["rig"] is None
+
+
 def test_login_returns_a_token_and_the_user(client):
     response = client.post("/api/auth/login", json={"username": "admin", "password": "password123"})
     body = response.json()
