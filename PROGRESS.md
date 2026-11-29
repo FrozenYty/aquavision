@@ -105,11 +105,12 @@
   itself stays open: its line names @IkeaFyj as the checker (§5.3), and a gate is the one thing here that
   is expensive to move - it needs that signature and the gate's own three-minute, no-restart,
   no-manual-edit criteria recorded, not only the rehearsal.
-- **GATE P2 ticked on the lead's instruction, with the annotation the report needs.** The gate line said
-  `checked by @IkeaFyj`, and this tick does not pretend otherwise: it records that Tianyu Yao reported
-  the gate passed on 11-29 - a person who had not seen the system completed the slice from a cold start
-  twice in a row, each under two minutes, no restart, no manual database edit - and that **@IkeaFyj has
-  not signed**. The stopwatch values were not written down, so the tick rests on the report; the
+- **GATE P2 ticked on the lead's instruction, with the annotation the report needs.** Tianyu Yao is the
+  project's overall lead; on his instruction the gate is ticked on his report, and the record states what
+  the process would rather hide: **@IkeaFyj, the checker §5.3 names, has not signed** - the absence is
+  recorded, not filled in. The report (11-29): a person who had not seen the
+  system completed the slice from a cold start twice in a row, each under two minutes, no restart, no
+  manual database edit. The stopwatch values were not written down, so the tick rests on the report; the
   prerequisite notes (delivered weights registered, a machine that loads them, real targets in front of
   the camera) stand beside it. The rehearsal task P2-13 is ticked on the same report.
 
