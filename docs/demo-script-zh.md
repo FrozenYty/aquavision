@@ -45,7 +45,7 @@
 | 1:35 | 采集控制（`capture.html`） | 选点位 A3，点 `#btn-open` | 实时画面带框、质量分 86、分类计数、时延 | “每一帧先打分再计数：86 高于 60，所以这一帧进了队列。” |
 | 2:50 | 结果详情（`result-detail.html`） | 点 `#strip` 里最新的一张缩略图 | 大图带框、目标列表、分类计数 | “识别写出这些框和这条记录，报告数的就是这条记录。” |
 | 3:30 | 人工复核（`review.html`） | 点 `#btn-review`；选中误检框，点 `#tool-delete`；点 `#btn-add` 画出漏检框；用 `#class-select` 改类别；点 `#btn-submit` | 计数变化、新的版本行、一条提示 | “人纠正模型；纠正是新版本，不是覆盖，这一帧同时进入难例池。” |
-| 4:40 | 统计分析（`stats.html`） | 从侧栏进入；把 `#basis` 在复核后与原始之间切换 | 四张图，标题和总数随口径一起变 | “口径印在数字旁边，所以「复核后」和「原始」永远不会被读成同一个总数。” |
+| 4:40 | 统计分析（`stats.html`） | 从侧栏进入；把 `#basis` 在复核后与原始之间切换 | 五张图；物种与点位两张卡随口径变化，标题和总数一起变 | “口径印在数字旁边，所以「复核后」和「原始」永远不会被读成同一个总数。” |
 | 5:25 | 巡检报告（`reports.html`） | 选本周、复核后口径，点 `#btn-generate`；就绪后点 `#history` 里的下载 | 先出现带数字的预览，随后一条就绪记录和一份下载文件 | “报告就是总览的数字，页脚写着模型版本和口径；它被存下来，也能下载为 Markdown。” |
 | 6:20 | 采集控制（`capture.html`） | 拔掉摄像头 USB 线 | `#feed-mode` 显示实时连接已断、页面已改为轮询；计数停止变化，最后一帧留在屏上 | “没有新帧了：摄像头被拔掉，页面如实说出来，而不是编一个数。” |
 | 6:50 | 巡检报告（`reports.html`） | 回到报告，指页脚和历史记录行 | 同一组数字、模型版本、口径、已存记录 | “这就是整条环——采集、识别、纠正、统计、报告——而模型自己的环，从数据到实验到激活，就在它后面一页。” |
@@ -102,11 +102,11 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ### 问题八——有什么没做？
 
-直接说，并指到行：点位热力图与排名（AC-20）、重拍标记（AC-07）、同帧基线与改进模型对比（P4-10，接口返回 `501`）；七项指标和大规模 GPU 数字还没记录（P4-04），交付的 MySQL 脚本还没实际执行（P4-13）。每一条都在 `docs/acceptance-checklist-zh.md` 第四节有一行；同帧对比那个诚实的 `501` 有测试钉住。依据：`docs/acceptance-checklist-zh.md` 第三、四节；`docs/traceability-zh.md` TM-089；`PLAN.md` P3-13、P4-10、P4-13；`docs/test-cases-zh.md` TC-STA-02；`tests/test_api_skeleton.py::test_compare_answers_not_built`。
+直接说，并指到行：重拍标记（AC-07）、同帧基线与改进模型对比（P4-10，接口返回 `501`）；七项指标和大规模 GPU 数字还没记录（P4-04），交付的 MySQL 脚本还没实际执行（P4-13）。每一条都在 `docs/acceptance-checklist-zh.md` 第四节有一行；同帧对比那个诚实的 `501` 有测试钉住。依据：`docs/acceptance-checklist-zh.md` 第三、四节；`PLAN.md` P3-13、P4-10、P4-13；`tests/test_api_skeleton.py::test_compare_answers_not_built`。
 
-### 问题九——48 条路由和 ADR 怎么核？
+### 问题九——49 条路由和 ADR 怎么核？
 
-契约列出 48 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 48`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 17 在 11-27 取代了 ADR 16 的两条规则，所以评委可能读到的是 16——`scripts/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
+契约列出 49 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 49`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 17 在 11-27 取代了 ADR 16 的两条规则，所以评委可能读到的是 16——`scripts/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
 
 ### 问题十——现场摄像头或装置坏了怎么办？
 
@@ -127,7 +127,7 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 | 9 | 报告 | 文档带总览的数字、模型版本和口径 | `p11-reports.png`；`tests/test_report_dashboard_agree.py` |
 | 10 | 模型迭代 | 数据快照、带差值的实验表、按任务记录的激活 | `p12-models.png`；`tests/test_model_activation.py` |
 | 11 | 证明了什么 | 每条验收项都有状态，证据就在旁边 | `docs/acceptance-checklist-zh.md` 第三节 |
-| 12 | 没做什么 | 热力图、同帧对比、GPU 数字，点名、有主、已披露 | `docs/acceptance-checklist-zh.md` 第四节 |
+| 12 | 没做什么 | 重拍标记、同帧对比、GPU 数字，点名、有主、已披露 | `docs/acceptance-checklist-zh.md` 第四节 |
 
 截图用的是 `docs/images/traceability/` 下已入库的那些，`p06`、`p07` 等都在同一目录。幻灯片不是设计文档的第二份：每张都指向页面或测试，而页面就是演示里已经打开过的页面。
 

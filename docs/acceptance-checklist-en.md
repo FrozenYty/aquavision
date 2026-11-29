@@ -3,7 +3,7 @@
 > Chinese version: [acceptance-checklist-zh.md](acceptance-checklist-zh.md). This file is the source of truth.
 > Owner: @IkeaFyj · Revisit when: an acceptance item changes, or its evidence moves
 
-One row per acceptance item in SRS Table 8-1, sorted by id, with the evidence that exists today and a state a reviewer can act on. The SRS is the authority for what must hold; `docs/test-cases-en.md` is how a person runs it; this page adds the evidence and the verdict, not a second description of the steps. A row without evidence is a defect, not an argument — that is `PLAN.md` P4-16's rule, and section 4 is where the two such rows are written down.
+One row per acceptance item in SRS Table 8-1, sorted by id, with the evidence that exists today and a state a reviewer can act on. The SRS is the authority for what must hold; `docs/test-cases-en.md` is how a person runs it; this page adds the evidence and the verdict, not a second description of the steps. A row without evidence is a defect, not an argument — that is `PLAN.md` P4-16's rule, and section 4 is where the remaining such row is written down.
 
 ## 1. What this page is for
 
@@ -44,7 +44,7 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 | AC-17 | Every corrected frame enters the hard-example pool with its origin; a removed entry disappears. | TC-REV-03 | `tests/test_hard_samples.py::test_a_review_correction_enters_the_pool_with_its_origin`, `::test_the_pool_lists_each_frame_once_and_keeps_the_origins_filterable`, `::test_removal_empties_the_pool_entry_and_keeps_the_evidence` | closed |
 | AC-18 | One seed gives identical file lists; unreviewed samples are refused. | TC-REV-04 | `tests/test_api_skeleton.py::test_dataset_export_is_deterministic_and_keeps_groups_together`, `::test_export_without_reviewed_frames_is_refused`; `tests/test_datasets.py::test_a_snapshot_keeps_a_burst_out_of_two_splits` | closed |
 | AC-19 | Switching the basis changes the figures and the label together; shares total 100 %. | TC-STA-01 | `tests/test_api_skeleton.py::test_stats_figures_follow_the_rows_detection_and_review_wrote`; demo 4:40 | closed |
-| AC-20 | Heat map and site ranking agree; an empty site shows an empty state, not a blank chart. | TC-STA-02 | none: no heat map and no site-distribution figure in the pages or the contract (`docs/test-cases-en.md` TC-STA-02; `docs/traceability-en.md` TM-089) | open |
+| AC-20 | Heat map and site ranking agree; an empty site shows an empty state, not a blank chart. | TC-STA-02 | `tests/test_stats_windows.py::test_site_distribution_is_one_matrix_and_one_ranking` (the aggregate, the window, both bases); `tests/test_stats_view.py`, which runs `tests/stats_view.mjs` (ranking order = heat-map order, the empty view, the drill-down); demo 4:40 | closed |
 | AC-21 | Rates reconcile by hand; a missing baseline shows a dash. | TC-STA-03 | `tests/test_stats_view.py`, which runs `tests/stats_view.mjs`: the day-over-day rate, the dash and the one-day case (delivered after the cases were written); demo 4:40 | closed |
 | AC-22 | Report figures equal the dashboard's; the footer carries the model version and the basis. | TC-STA-04 | `tests/test_report_dashboard_agree.py`; footer labels: `tests/test_api_skeleton.py::test_report_is_generated_from_the_same_figures_as_the_dashboard`; demo 5:25 | closed |
 | AC-23 | A version without metrics cannot go online; a version name has exactly one row. | TC-MOD-01 | `tests/test_model_activation.py::test_a_version_without_metrics_cannot_go_online`; `tests/test_register_model.py::test_registration_is_idempotent_and_can_stay_candidate` | closed |
@@ -67,16 +67,16 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 These are listed as defects, not argued away, following `PLAN.md` P4-16.
 
 - **AC-07 — retake marking.** `media_asset.is_retake` is written as 0 on every capture and no route ever sets it, so a retake is not its own record. The quality-gate half is proven by the tests in the row. Owned by the capture module's next task.
-- **AC-20 — site distribution.** There is no heat map, no ranking and no site-distribution figure in the pages or the contract; `docs/traceability-en.md` TM-089 records the missing element. Owned by `PLAN.md` P3-02.
 
 ## 5. Where the cases and this page disagree
 
-The case verdicts were established on 2026-11-12 by reading the tests. Six rows have evidence that arrived afterwards; this page uses the evidence and keeps the cases untouched, so their owner can re-run the cases rather than trust this table. None of these is an invented claim: each names the test that now asserts the sentence.
+The case verdicts were established on 2026-11-12 by reading the tests. Seven rows have evidence that arrived afterwards; this page uses the evidence and keeps the cases untouched, so their owner can re-run the cases rather than trust this table. None of these is an invented claim: each names the test that now asserts the sentence.
 
 | AC | Case verdict on 11-12 | Evidence today | Delivered by |
 |---|---|---|---|
 | `AC-08` | automated, with `Not implemented: carrying a frame selection into job creation` | `tests/test_batch_selection.py` | P4-05, 11-28 |
 | `AC-09` | uncovered | `scripts/cleanup_retention.py`, `tests/test_cleanup_retention.py` | P3-08, 11-27 |
+| `AC-20` | uncovered | `tests/test_stats_windows.py`, `tests/test_stats_view.py`; `docs/api-contract-en.md` §6 lists `GET /api/stats/sites` | P3-02, 11-29 |
 | `AC-21` | uncovered | `tests/stats_view.mjs`, run by `tests/test_stats_view.py` | P3-02's statistics work |
 | `AC-22` | manual | `tests/test_report_dashboard_agree.py` | P3-07, 11-28 |
 | `AC-26` | manual | `tests/test_class_thresholds.py` | P3-15, 11-16 |

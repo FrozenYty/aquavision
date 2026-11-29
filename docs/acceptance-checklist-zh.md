@@ -3,7 +3,7 @@
 > 本文为 `acceptance-checklist-en.md` 的中文对照版，以英文版为准。
 > 维护人：@IkeaFyj · 重审时机：验收项变化，或它的证据换了位置
 
-SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有的证据和一个评审能据以行动的状态。SRS 是「必须成立什么」的权威；`docs/test-cases-zh.md` 是「人怎么跑」；本页只补证据与结论，不再写一遍步骤。没有证据的行就是缺陷，不是理由——这是 `PLAN.md` P4-16 的规则，第四节把这样的两行写下来。
+SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有的证据和一个评审能据以行动的状态。SRS 是「必须成立什么」的权威；`docs/test-cases-zh.md` 是「人怎么跑」；本页只补证据与结论，不再写一遍步骤。没有证据的行就是缺陷，不是理由——这是 `PLAN.md` P4-16 的规则，第四节把剩下的这一行写下来。
 
 ## 一、这页是干什么的
 
@@ -44,7 +44,7 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | AC-17 | 每个纠正过的样本带来源进入难例池；移除后不再出现。 | TC-REV-03 | `tests/test_hard_samples.py::test_a_review_correction_enters_the_pool_with_its_origin`、`::test_the_pool_lists_each_frame_once_and_keeps_the_origins_filterable`、`::test_removal_empties_the_pool_entry_and_keeps_the_evidence` | closed |
 | AC-18 | 同一随机种子给出相同文件列表；未复核样本被拒。 | TC-REV-04 | `tests/test_api_skeleton.py::test_dataset_export_is_deterministic_and_keeps_groups_together`、`::test_export_without_reviewed_frames_is_refused`；`tests/test_datasets.py::test_a_snapshot_keeps_a_burst_out_of_two_splits` | closed |
 | AC-19 | 切换口径时数字与标签一起变；占比合计 100 %。 | TC-STA-01 | `tests/test_api_skeleton.py::test_stats_figures_follow_the_rows_detection_and_review_wrote`；演示 4:40 | closed |
-| AC-20 | 热力图与点位排名一致；没有数据的点位显示空状态而不是空图。 | TC-STA-02 | 无：页面与契约里都没有热力图，也没有点位分布图（`docs/test-cases-zh.md` TC-STA-02；`docs/traceability-zh.md` TM-089） | open |
+| AC-20 | 热力图与点位排名一致；没有数据的点位显示空状态而不是空图。 | TC-STA-02 | `tests/test_stats_windows.py::test_site_distribution_is_one_matrix_and_one_ranking`（聚合、窗口、两个口径）；`tests/test_stats_view.py`，它运行 `tests/stats_view.mjs`（排名顺序等于热力图顺序、空视图、下钻）；演示 4:40 | closed |
 | AC-21 | 比率能对上手工计算；缺基线时显示短横线。 | TC-STA-03 | `tests/test_stats_view.py`，它运行 `tests/stats_view.mjs`：日环比、短横线与单日情形（用例写成之后才交付）；演示 4:40 | closed |
 | AC-22 | 报告数字等于总览；页脚带模型版本与统计口径。 | TC-STA-04 | `tests/test_report_dashboard_agree.py`；页脚标签：`tests/test_api_skeleton.py::test_report_is_generated_from_the_same_figures_as_the_dashboard`；演示 5:25 | closed |
 | AC-23 | 缺指标的版本不能上线；一个版本名恰好一行。 | TC-MOD-01 | `tests/test_model_activation.py::test_a_version_without_metrics_cannot_go_online`；`tests/test_register_model.py::test_registration_is_idempotent_and_can_stay_candidate` | closed |
@@ -67,16 +67,16 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 按 `PLAN.md` P4-16，这些是缺陷，不许拿话术抹平。
 
 - **AC-07——重拍标记。** `media_asset.is_retake` 每次采集都写 0，没有任何路由写过它，所以重拍不是自己的记录。质量拦截那一半由本行所列测试证明。归采集模块的下一项任务。
-- **AC-20——点位分布。** 页面与契约里都没有热力图、排名或点位分布图；`docs/traceability-zh.md` TM-089 记着缺失的元素。归 `PLAN.md` P3-02。
 
 ## 五、用例与本页不一致的地方
 
-用例的结论是 2026-11-12 通过读测试定下的。有六行在那之后才有了证据；本页采用证据，不动用例，让它的维护人重跑用例，而不是相信这张表。这些都不是凭空声明：每一行都点名了现在断言该句的测试。
+用例的结论是 2026-11-12 通过读测试定下的。有七行在那之后才有了证据；本页采用证据，不动用例，让它的维护人重跑用例，而不是相信这张表。这些都不是凭空声明：每一行都点名了现在断言该句的测试。
 
 | AC | 11-12 的用例结论 | 今天的证据 | 由谁交付 |
 |---|---|---|---|
 | `AC-08` | automated，附 `Not implemented: carrying a frame selection into job creation` | `tests/test_batch_selection.py` | P4-05，11-28 |
 | `AC-09` | uncovered | `scripts/cleanup_retention.py`、`tests/test_cleanup_retention.py` | P3-08，11-27 |
+| `AC-20` | uncovered | `tests/test_stats_windows.py`、`tests/test_stats_view.py`；`docs/api-contract-zh.md` 第六节列出 `GET /api/stats/sites` | P3-02，11-29 |
 | `AC-21` | uncovered | `tests/stats_view.mjs`，由 `tests/test_stats_view.py` 运行 | P3-02 的统计工作 |
 | `AC-22` | manual | `tests/test_report_dashboard_agree.py` | P3-07，11-28 |
 | `AC-26` | manual | `tests/test_class_thresholds.py` | P3-15，11-16 |

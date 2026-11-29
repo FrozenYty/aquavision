@@ -1,4 +1,4 @@
-"""Statistics for the dashboard (FR-M5-01, FR-M5-03, FR-M2-03, FR-M4-02).
+"""Statistics for the dashboard (FR-M5-01, FR-M5-02, FR-M5-03, FR-M2-03, FR-M4-02).
 
 Every figure is computed from rows, never from a fixed list. The basis question matters: a count over
 `detect_object` includes rejected boxes unless it filters them, and a viewer comparing two numbers
@@ -38,6 +38,23 @@ def _window(days: int) -> tuple[datetime, datetime]:
     return lower, upper
 
 
+def _count_by(db: Session, column, start: datetime, until: datetime, basis: str) -> dict[str, int]:
+    """Boxes per distinct `column` value captured in `[start, until)`, on the requested basis.
+
+    The one query behind every box count, species and site alike: a second copy of the basis
+    rule is how `reviewed` starts meaning one thing in one figure and something else in the next.
+    """
+    stmt = (
+        select(column, func.count(DetectObject.object_id))
+        .join(MediaAsset, MediaAsset.frame_id == DetectObject.frame_id)
+        .where(MediaAsset.captured_at >= start, MediaAsset.captured_at < until)
+        .group_by(column)
+    )
+    if basis == "reviewed":
+        stmt = stmt.where(DetectObject.review_status != 3)
+    return {row[0]: row[1] for row in db.execute(stmt).all()}
+
+
 def species_counts(db: Session, start: datetime, until: datetime, basis: str) -> dict[str, int]:
     """Boxes per class code captured in `[start, until)`, on the requested basis.
 
@@ -46,15 +63,7 @@ def species_counts(db: Session, start: datetime, until: datetime, basis: str) ->
     dashboard excludes. `basis` is `reviewed`, which drops rejected boxes, or `raw`, which
     keeps them.
     """
-    stmt = (
-        select(DetectObject.class_code, func.count(DetectObject.object_id))
-        .join(MediaAsset, MediaAsset.frame_id == DetectObject.frame_id)
-        .where(MediaAsset.captured_at >= start, MediaAsset.captured_at < until)
-        .group_by(DetectObject.class_code)
-    )
-    if basis == "reviewed":
-        stmt = stmt.where(DetectObject.review_status != 3)
-    return {row[0]: row[1] for row in db.execute(stmt).all()}
+    return _count_by(db, DetectObject.class_code, start, until, basis)
 
 
 def quality_counts(db: Session, start: datetime, until: datetime) -> tuple[int, int]:
@@ -104,6 +113,50 @@ def species_composition(
         for code, count in sorted(counts.items(), key=lambda pair: pair[1], reverse=True)
     ]
     return ok({"basis": basis, "days": days, "items": items, "total": sum(counts.values())})
+
+
+@router.get("/sites")
+def site_distribution(
+    db: SessionDep,
+    basis: str = Query(default="reviewed", pattern="^(reviewed|raw)$"),
+    days: int = Query(default=7, ge=1, le=90),
+) -> dict[str, object]:
+    """Site density over the same window and basis as every other statistics route (FR-M5-02).
+
+    The payload carries the day x site heat map and the site ranking, and the ranking is the row
+    sum of the matrix: what the heat map draws and what the ranking orders come from one set of
+    queries, which is FR-M5-02's acceptance sentence rather than a promise about it. The days are
+    `timebase.recent_days`, the same list `_window` turns into one span, applied one day at a
+    time so each local day is its own column; a quiet day is simply a column of zeros.
+    """
+    dates = timebase.recent_days(days)
+    matrix: list[dict[str, object]] = []
+    totals: dict[str, int] = {}
+    for day in dates:
+        lower, upper = timebase.day_bounds(day.isoformat(), day.isoformat())
+        assert lower is not None and upper is not None
+        for point_code, count in _count_by(db, MediaAsset.point_code, lower, upper, basis).items():
+            matrix.append({"point_code": point_code, "date": str(day), "count": count})
+            totals[point_code] = totals.get(point_code, 0) + count
+    total = sum(totals.values())
+    sites = [
+        {
+            "point_code": point_code,
+            "count": count,
+            "share": round(count / total, 4) if total else 0.0,
+        }
+        for point_code, count in sorted(totals.items(), key=lambda pair: (-pair[1], pair[0]))
+    ]
+    return ok(
+        {
+            "basis": basis,
+            "days": days,
+            "dates": [str(day) for day in dates],
+            "sites": sites,
+            "matrix": matrix,
+            "total": total,
+        }
+    )
 
 
 @router.get("/quality")

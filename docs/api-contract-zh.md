@@ -99,6 +99,7 @@ GET /api/frames?page=1&size=24&site=A3&start=2026-11-01&end=2026-11-03
 | POST | `/api/datasets` | 导出数据集快照 | FR-M4-04 | P1 |
 | GET | `/api/stats/corrections` | 复核修正分布 | FR-M4-02 | P1 |
 | GET | `/api/stats/species` | 物种组成统计 | FR-M5-01 | P1 |
+| GET | `/api/stats/sites` | 点位分布：日×点位热力图与排名 | FR-M5-02 | P1 |
 | GET | `/api/stats/trend` | 每日采集量 | FR-M5-03 | P2 |
 | GET | `/api/reports/preview` | 按周期预览报告数字 | FR-M5-04 | P1 |
 | GET | `/api/reports` | 报告历史 | FR-M5-04 | P1 |
@@ -116,6 +117,12 @@ GET /api/frames?page=1&size=24&site=A3&start=2026-11-01&end=2026-11-03
 | GET | `/api/monitor` | 运行监控 | FR-M8-01 | P1 |
 | GET | `/api/messages` | 站内消息 | FR-M8-02 | P2 |
 | POST | `/api/messages/{id}/read` | 标记消息已读 | FR-M8-02 | P2 |
+
+`GET /api/stats/sites` 与其他统计接口使用同一 `days` 窗口与 `basis` 口径，在一个载荷里返回
+`{ basis, days, dates, sites, matrix, total }`：`dates` 为本地日历日（由旧到新），`matrix` 给出
+有数据日的 `{ point_code, date, count }`，`sites` 为 `{ point_code, count, share }` 排名，且数值
+等于矩阵按点位求和——因此热力图与排名不可能不一致（FR-M5-02、AC-20）。窗口内无目标框时返回
+`total: 0` 与空的 `sites`、`matrix`，页面据此显示空状态，而不是一张空白图。
 
 ### 帧对象
 

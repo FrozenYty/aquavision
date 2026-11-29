@@ -124,6 +124,18 @@
   one line - the page gives the mock feed the waiting-first-frame state too - held by
   `tests/mock_capture_frame.mjs` and its pytest wrapper. Revision row 1.6 and the reading note in both
   traceability files record the date; P3-36 is ticked.
+- **P3-02: site distribution exists, and with it AC-20.** `GET /api/stats/sites?basis=&days=` returns the
+  day-by-site matrix and the per-site ranking from **one query**, so the heat map and the ranking cannot
+  disagree; the statistics page draws a hand-rolled SVG heat map with the value in every cell, a ranking
+  table from the same ordered rows, a per-day drill-down on a row or cell click, and an empty state in
+  both the chart and the table while the basis switch reloads with a stale-response guard. The new route
+  moved the contract to **49 REST operations**, `contract_routes`, the permission matrix, the
+  design/handover prose and the demo script's question 9; AC-20 is closed in the acceptance checklist,
+  TM-089 is Done/Done/Done, and every one of the 36 items is now owned with a test behind every closed
+  one. `tests/test_stats_windows.py` holds the aggregation (both bases, window edges, matrix rows summing
+  to the ranking, dense-first order, empty payload, contract row) and `tests/stats_view.mjs` holds the
+  page (heat-map order equals ranking order, cell counts, drill-down, empty view, demo route); 152
+  passed across the stats, page, API-JS, permission and skeleton suites.
 
 ## 2026-11-28
 

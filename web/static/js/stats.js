@@ -101,3 +101,50 @@ export function correctionsView(data) {
     emptyText: `近 ${data.days} 日还没有人工修正。去 <a href="review.html">复核工作台</a> 复核一帧。`,
   };
 }
+
+// Site distribution (FR-M5-02). One payload carries the day x site matrix and the site ranking, and
+// this view builds the heat map's rows from the same matrix: one list in one order feeds both the
+// heat map and the ranking table, so their values and their order cannot disagree (AC-20).
+export function siteView(data) {
+  const basis = BASIS[data.basis] ? data.basis : "reviewed";
+  const dates = data.dates ?? [];
+  const counts = new Map(
+    (data.matrix ?? []).map((cell) => [`${cell.point_code}\u0000${cell.date}`, cell.count]),
+  );
+  const rows = (data.sites ?? []).map((site) => ({
+    point_code: site.point_code,
+    count: site.count,
+    cells: dates.map((date) => ({
+      date,
+      count: counts.get(`${site.point_code}\u0000${date}`) ?? 0,
+    })),
+  }));
+  rows.sort((a, b) => b.count - a.count || a.point_code.localeCompare(b.point_code));
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
+  for (const row of rows) row.share = total ? row.count / total : 0;
+  return {
+    basis,
+    dates,
+    rows,
+    total,
+    caption: `近 ${data.days} 日点位目标密度 · ${BASIS[basis].label} · 共 ${total} 框`,
+    empty: total === 0,
+    emptyText:
+      `近 ${data.days} 日还没有点位数据。识别任务完成后，这里会按点位与日期显示热力图和排名。`,
+  };
+}
+
+// A site's own detail, read from the view the page already drew: the drill-down is a filter over the
+// same numbers, not a second request that could answer differently.
+export function siteDetail(view, pointCode) {
+  const row = view.rows.find((item) => item.point_code === pointCode);
+  if (!row) return null;
+  const days = row.cells
+    .filter((cell) => cell.count > 0)
+    .map((cell) => `${cell.date.slice(5).replace("-", "/")} ${cell.count} 框`)
+    .join("、");
+  return {
+    ...row,
+    text: `${row.point_code} · 近 ${view.dates.length} 日 ${row.count} 框${days ? `：${days}` : ""}`,
+  };
+}
