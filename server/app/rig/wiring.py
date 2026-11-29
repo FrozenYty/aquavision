@@ -11,6 +11,7 @@ knows which one it got - `RigLink` takes the factory and calls `readline`, `writ
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
@@ -31,6 +32,15 @@ log = logging.getLogger(__name__)
 #: cannot be interrupted before the scan's own timeout, and the radio has to be released before the
 #: process goes away.
 BLE_STOP_SECONDS = 25.0
+
+#: The camera the rig's verdicts are taken from. Opening it and pinning the exposure costs about six
+#: seconds on this unit - the driver returns black frames while it settles at 5 fps - which is longer
+#: than the rig's four-second verdict timeout. So it is opened and locked once, then one frame per
+#: trigger is read (~0.2 s). `None` means not open; `_VERDICT_CAMERA_INDEX` remembers which device it
+#: belongs to, because the operator's `camera_index` can change (ADR 15).
+_VERDICT_CAMERA: object | None = None
+_VERDICT_CAMERA_INDEX: int | None = None
+_VERDICT_CAMERA_LOCK = threading.Lock()
 
 
 class BleRigLink(RigLink):
@@ -110,22 +120,75 @@ def build_link(settings: Settings, session_factory: sessionmaker | None = None) 
             return effective(session_factory, "quality_threshold", settings)
 
         threshold = live_threshold
-    service = RigService(link, capture=_camera_capture, threshold=threshold)
+
+    def camera_index() -> int:
+        return 0
+
+    if session_factory is not None:
+
+        def live_camera_index() -> int:
+            """The device index in force when a trigger arrives, not the one from start-up (ADR 15)."""
+            return effective(session_factory, "camera_index", settings)
+
+        camera_index = live_camera_index
+    service = RigService(link, capture=lambda: _camera_capture(camera_index()), threshold=threshold)
     return link
 
 
-def _camera_capture() -> Quality:
-    """Grab one frame and score it, through the same code the capture endpoint uses.
-
-    Imported lazily for the same reason as `serial`: a machine with no camera still serves every page
-    that does not need one, and the failure surfaces when a rig actually asks for a frame.
-    """
+def _verdict_camera(index: int) -> object:
+    """The shared, exposure-locked camera for verdicts, opened on first use or when the index changes."""
     from app.vision.capture import CameraSource
+
+    global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX
+    if _VERDICT_CAMERA is not None and _VERDICT_CAMERA_INDEX == index:
+        return _VERDICT_CAMERA
+    if _VERDICT_CAMERA is not None:
+        try:
+            _VERDICT_CAMERA.close()  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001 - closing a dead handle is the best we can do
+            log.debug("rig: closing the old verdict camera failed", exc_info=True)
+        _VERDICT_CAMERA = None
+        _VERDICT_CAMERA_INDEX = None
+    source = CameraSource(index=index)
+    source.open()
+    source.lock_exposure()
+    _VERDICT_CAMERA = source
+    _VERDICT_CAMERA_INDEX = index
+    return source
+
+
+def warm_verdict_camera(camera_index: Callable[[], int]) -> None:
+    """Open and pin the verdict camera ahead of the first trigger; failures are logged, not raised."""
+    try:
+        with _VERDICT_CAMERA_LOCK:
+            _verdict_camera(camera_index())
+        log.info("rig: verdict camera ready")
+    except Exception:  # noqa: BLE001 - a missing camera costs a NO REPLY, not the server
+        log.warning(
+            "rig: verdict camera could not be opened; triggers will answer NO REPLY", exc_info=True
+        )
+
+
+def _camera_capture(index: int) -> Quality:
+    """Grab one frame from the shared camera and score it, through the same code the capture endpoint uses.
+
+    The camera stays open and exposure-locked between triggers because pinning it costs several seconds
+    (the settle frames), and the rig waits four. A read that fails closes it, so the next trigger reopens
+    rather than trusting a dead handle; the service turns a raised exception into silence, which the rig
+    renders as NO REPLY - the honest answer when the shot failed.
+    """
     from app.vision.quality import score_frame
 
-    source = CameraSource()
-    source.open()
-    try:
-        return score_frame(source.read())
-    finally:
-        source.close()
+    global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX
+    with _VERDICT_CAMERA_LOCK:
+        source = _verdict_camera(index)
+        try:
+            return score_frame(source.read())  # type: ignore[attr-defined]
+        except Exception:
+            try:
+                source.close()  # type: ignore[attr-defined]
+            except Exception:  # noqa: BLE001 - already failing; do not mask the real error
+                pass
+            _VERDICT_CAMERA = None
+            _VERDICT_CAMERA_INDEX = None
+            raise
