@@ -70,6 +70,16 @@
   index it is; `PLAN.md` P3-17 and P4-18 lost their hard-coded `--index 1`. The scripts and
   `camera_index` take the number, so nothing in the code changed. P3-17's optical half is recorded as
   measured; its display module and the I2C scan still need the assembled rig.
+- **P3-17 finished at the bench: the board was carrying the wrong build, and the rig is now complete.**
+  The ESP32 enumerated as `COM5` (USB-Enhanced-SERIAL CH343) but the UART showed only ROM boot lines:
+  the board had been flashed with `rig-ble`, which deliberately writes nothing to UART0. Rebuilt and
+  flashed `rig-serial` (216 KB, hash verified), then: `test_rig_link.py --port COM5` answered
+  `EVT PONG`; the boot banner reported `EVT I2C 3C`; `--scan` found `3C OLED` and passed; the
+  four-digit display's self-test, `READY` face and the button-driven `CAPTURING/PASS/RETAKE` screens
+  were seen on the panel; `--answer` answered 46 presses and both verdicts (`PASS 95`, `RETAKE 40
+  LOW_LIGHT`). The firmware over-long-line regression passed on the same cable: 96 `X` plus `CMD PING`
+  in one write drew no `EVT PONG`, then a clean `CMD PING` answered. The optical half is the entry
+  above; nothing on P3-17 is owed now, and `PLAN.md` P3-17 is ticked.
 
 ## 2026-11-28
 

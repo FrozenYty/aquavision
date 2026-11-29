@@ -560,7 +560,15 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - nine tests in `tests/test_review_versions.py`, asserting the restored **classes and coordinates**
         rather than a count; the contract table, both contract documents and `/api/health`'s
         `contract_routes` moved together, 42 to 44, and that field is now tied to the table by a test
-- [ ] **P3-17** Rig assembly and its optical numbers · @FrozenYty · split out of `P1-06` on 11-11 ·
+- [x] **P3-17** Rig assembly and its optical numbers · @FrozenYty · **delivered 11-29**: the board was
+      flashed with `rig-serial` (it had been carrying the BLE build, so the UART was silent and the
+      first PING failed - the bench found that, not a datasheet); `test_rig_link.py --port COM5`
+      then answered `EVT PONG`, the boot banner reported `EVT I2C 3C`, `--scan` found `3C OLED` and
+      passed, and the four-digit display's self-test, the `READY` face and its button-driven
+      `CAPTURING/PASS/RETAKE` screens were seen on the panel (`--answer` answered 46 presses, both
+      verdicts exercised). The over-long-line regression passed on the same cable: 96 `X` plus
+      `CMD PING` in one write drew no `EVT PONG`, then a clean `CMD PING` did. The optical half is
+      recorded in its own bullet below. No part of this task is owed now · split out of `P1-06` on 11-11 ·
       the part still owed is the panel's **four-digit display module**. **The segment resistors are no
       longer owed**: the **330 Ω** parts were fitted on 11-16, one per segment - the value the purchase
       list has always held, which is now the design value as well. The
