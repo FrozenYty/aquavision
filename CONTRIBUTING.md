@@ -93,6 +93,7 @@ check runs only on pull requests.
 | ADR index | `python scripts/check-adr-index.py` | list the record in the architecture ADR table |
 | Acceptance coverage | `python scripts/check-ac-coverage.py` | give the item a task, or give the claim a test |
 | Defect evidence | `python scripts/check-defect-evidence.py` | name the test that fails if the defect returns |
+| Document index | `python scripts/check-index.py` | make the path exist, or remove the row |
 | Commit messages | `python scripts/check-commit-messages.py --range origin/<base>..HEAD` | remove the tool footer (§2) |
 | Frontend assets | `python scripts/check-frontend-budget.py` | keep each page below 128 KiB JS and 320 KiB CSS |
 | Tests | `pytest -q` | write the failing test first |
