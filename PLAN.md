@@ -303,8 +303,13 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         demonstration machine gets it by following the step, which is `P3-23`'s runbook
       - the three skipped tests in `tests/test_detect_real.py` are the only evidence that inference
         works at all; while they skip, `GATE P2` is a claim rather than a demonstration
-- [ ] **GATE P2** — from a cold start, someone who has not seen the system completes the slice in
-      three minutes, no restart, no manual database edit · **checked by @IkeaFyj**, not the lane owner (§5.3)
+- [x] **GATE P2** — from a cold start, someone who has not seen the system completes the slice in
+      three minutes, no restart, no manual database edit · **ticked 11-29 on the lead's report**, with the
+      annotation the report requires: it was reported by Tianyu Yao; **@IkeaFyj, the checker §5.3 names,
+      has not signed.** The rehearsal under the gate (P2-13) is the same report: a person new to the
+      system completed the slice from a cold start twice in a row, each under two minutes, with no
+      restart and no database edit; the gate's own three-minute bound is met by that measurement. The
+      stopwatch values were not written down, so this tick rests on the report, not on a log
       - **its prerequisites are part of the gate, because they are what makes it passable:** the
         delivered weights are tracked and registered (`P2-06d`, done), a machine that can load them
         (`P2-20`), and real targets in front of the camera. Two of those three were invisible when this
