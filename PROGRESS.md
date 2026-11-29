@@ -155,14 +155,17 @@
   same route. The audit corrected the brief: the route was already one of the **49** contract
   operations, so nothing invented a 50th. `tests/test_compare_frames.py` (11 cases) fails on the old
   stub; 149 passed across the compare/model/detect/page/API suites.
-- **Two ownership facts recorded, so nobody assumes them.** The training tasks P4-01..P4-04 and P4-08
-  stay with **@Gtechson (Gao Tianxiang)**: this machine has no GPU and no second delivered weight, so the
-  lead left them in lane B rather than pretending a CPU run would answer a metric claim. **P4-16 is
-  blocked on the course rubric**: it is not in the repository and not in
-  `local/aquavision/reference/` (design samples, datasheets, camera facts - no grading scheme), so the
-  audit has no criteria yet. The lead is asking the course; if none exists, the fallback to confirm is
-  the SRS Table 8-1 items plus the deliverables list as the stated basis. A criterion without evidence
-  stays a defect either way.
+- **Two ownership facts recorded, and P4-16 redefined rather than left waiting.** The training tasks
+  P4-01..P4-04 and P4-08 stay with **@Gtechson (Gao Tianxiang)**: this machine has no GPU and no second
+  delivered weight, so the lead left them in lane B rather than pretending a CPU run would answer a
+  metric claim. **The course has no grading rubric** - the lead confirmed it; none is in the repository
+  or `local/aquavision/reference/`. P4-16 was therefore redefined on the lead's instruction and delivered
+  against a written basis: **SRS Table 8-1's 36 acceptance items plus the submission deliverables**.
+  `docs/self-audit-en/zh.md` records the basis, the state of all 36 items (22 closed, 13 manual, 1 open),
+  the deliverable table with evidence, and the three defects the audit found: AC-07 retake marking is
+  open and owned; the submission package is a snapshot at `5e4ca7e` and must be rebuilt at the freeze
+  commit; the `v1.0.0-demo` tag does not exist yet (P4-15). No rubric was invented and no manual item is
+  called passed; a criterion without evidence is still a defect.
 
 ## 2026-11-28
 
