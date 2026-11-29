@@ -99,6 +99,7 @@ the number of routes is a consequence, not a target.
 | POST | `/api/datasets` | Export a dataset snapshot | FR-M4-04 | P1 |
 | GET | `/api/stats/corrections` | Review correction distribution | FR-M4-02 | P1 |
 | GET | `/api/stats/species` | Species composition | FR-M5-01 | P1 |
+| GET | `/api/stats/sites` | Site distribution: day-by-site heat map and ranking | FR-M5-02 | P1 |
 | GET | `/api/stats/trend` | Daily capture volume | FR-M5-03 | P2 |
 | GET | `/api/reports/preview` | Preview report figures for a period | FR-M5-04 | P1 |
 | GET | `/api/reports` | Report history | FR-M5-04 | P1 |
@@ -116,6 +117,14 @@ the number of routes is a consequence, not a target.
 | GET | `/api/monitor` | Runtime monitoring | FR-M8-01 | P1 |
 | GET | `/api/messages` | In-app messages | FR-M8-02 | P2 |
 | POST | `/api/messages/{id}/read` | Mark a message read | FR-M8-02 | P2 |
+
+`GET /api/stats/sites` counts boxes over the same `days` window and `basis` as the other
+statistics routes and returns one payload, `{ basis, days, dates, sites, matrix, total }`:
+`dates` lists the local calendar days oldest first, `matrix` holds `{ point_code, date, count }`
+for the days that have boxes, and `sites` ranks `{ point_code, count, share }` as the row sum of
+the matrix - so the heat map and the ranking cannot disagree (FR-M5-02, AC-20). A window with
+no boxes answers `total: 0` with empty `sites` and `matrix`, which the page draws as an empty
+state rather than a blank chart.
 
 ### Frame object
 

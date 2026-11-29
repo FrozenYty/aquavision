@@ -1,5 +1,5 @@
 // Hand-rolled SVG charts for screen 6 (statistics page). No chart library: the
-// repo rule keeps front-end resources local (ADR 05), and four small charts do
+// repo rule keeps front-end resources local (ADR 05), and five small charts do
 // not justify pulling one in. Colours and type come from tokens.css custom
 // properties; nothing is hard-coded here.
 
@@ -217,6 +217,62 @@ export function renderTotalBars(container, bars) {
       }),
       text(x + bw / 2, H - B + 18, bar.label, { size: 11, fill: "var(--av-text)" }),
     );
+  });
+  container.append(s);
+}
+
+// ---- Chart 5: site heat map (day x site) ----
+// The SRS names a heat map, so this is a grid rather than a fifth bar chart. Rows arrive in the
+// ranking's own order from stats.js, and the same rows feed the ranking table, so a cell and the
+// number beside its site are two readings of one count.
+export function renderSiteHeatmap(container, rows, dates, { selected = null } = {}) {
+  container.replaceChildren();
+  const W = 480;
+  const L = 58;
+  const T = 8;
+  const rowH = 26;
+  const H = T + rows.length * rowH + 24;
+  const cellW = (W - L - 8) / dates.length;
+  const max = Math.max(...rows.flatMap((row) => row.cells.map((cell) => cell.count)), 1);
+  const s = svgEl(W, H);
+  dates.forEach((date, i) => {
+    s.append(text(L + i * cellW + cellW / 2, H - 6, shortDate(date), { size: 10 }));
+  });
+  rows.forEach((row, r) => {
+    const y = T + r * rowH;
+    const chosen = selected === row.point_code;
+    const dim = selected && !chosen ? 0.3 : 1;
+    s.append(
+      text(L - 8, y + rowH / 2 + 4, row.point_code, {
+        anchor: "end",
+        size: 11,
+        fill: chosen ? "var(--av-primary)" : "var(--av-text-muted)",
+        weight: chosen ? 600 : undefined,
+      }),
+    );
+    row.cells.forEach((cell, i) => {
+      const rect = node("rect", {
+        x: L + i * cellW + 1,
+        y: y + 1,
+        width: cellW - 2,
+        height: rowH - 2,
+        rx: 3,
+        "data-site": row.point_code,
+        "data-count": cell.count,
+      });
+      rect.setAttribute("fill", "var(--av-primary)");
+      const shade = cell.count === 0 ? 0.05 : 0.12 + 0.78 * (cell.count / max);
+      rect.setAttribute("fill-opacity", shade * dim);
+      const tip = node("title");
+      tip.textContent = `${row.point_code} · ${cell.date}：${cell.count} 框`;
+      rect.append(tip);
+      const value = text(L + i * cellW + cellW / 2, y + rowH / 2 + 4, String(cell.count), {
+        size: 10,
+        fill: "var(--av-text)",
+      });
+      value.setAttribute("data-site", row.point_code);
+      s.append(rect, value);
+    });
   });
   container.append(s);
 }

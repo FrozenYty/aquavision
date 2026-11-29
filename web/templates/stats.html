@@ -21,6 +21,26 @@
       </div>
     </div>
 
+    <section class="av-card mb-3">
+      <h2 class="av-card-title">点位分布 <small class="text-secondary fw-normal" id="cap-sites"></small></h2>
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div id="chart-sites"></div>
+        </div>
+        <div class="col-lg-5">
+          <table class="table table-sm align-middle mb-0" aria-label="点位密度排名">
+            <thead>
+              <tr><th scope="col">排名</th><th scope="col">点位</th>
+                <th scope="col" class="text-end">目标框</th><th scope="col" class="text-end">占比</th></tr>
+            </thead>
+            <tbody id="rank-sites"></tbody>
+          </table>
+          <p class="small text-secondary mt-2 mb-0" id="site-detail" hidden></p>
+        </div>
+      </div>
+      <p class="small text-secondary mt-2 mb-0" id="sum-sites"></p>
+    </section>
+
     <div class="row g-3">
       <div class="col-lg-6">
         <section class="av-card">
@@ -57,9 +77,21 @@
   <script type="module">
     import { renderShell } from "../static/js/layout.js";
     import * as api from "../static/js/api.js";
-    import { loadInto, showEmpty, showError, showLoading } from "../static/js/ui.js";
-    import { renderSpeciesDonut, renderTotalBars, renderTrendLine } from "../static/js/charts.js";
-    import { correctionsView, qualityView, speciesView, trendView } from "../static/js/stats.js";
+    import { esc, loadInto, showEmpty, showError, showLoading } from "../static/js/ui.js";
+    import {
+      renderSiteHeatmap,
+      renderSpeciesDonut,
+      renderTotalBars,
+      renderTrendLine,
+    } from "../static/js/charts.js";
+    import {
+      correctionsView,
+      qualityView,
+      siteDetail,
+      siteView,
+      speciesView,
+      trendView,
+    } from "../static/js/stats.js";
 
     renderShell();
 
@@ -92,8 +124,87 @@
         if (request === speciesRequest) showError(el, error, loadSpecies);
       }
     }
-    $("basis").addEventListener("change", loadSpecies);
+    // Site distribution (FR-M5-02, AC-20): the heat map and the ranking are two drawings of one view,
+    // and clicking a site drills into its own per-day counts. The payload's ranking is the row sum of
+    // its matrix, so the two drawings cannot disagree; the page does not recompute either figure.
+    let sitesView = null;
+    let selectedSite = null;
+
+    function drawSites(view) {
+      sitesView = view;
+      const chart = $("chart-sites");
+      const tbody = $("rank-sites");
+      $("cap-sites").textContent = view.caption;
+      if (view.empty) {
+        selectedSite = null;
+        showEmpty(chart, view.emptyText);
+        showEmpty(tbody, view.emptyText);
+        $("sum-sites").textContent = "";
+        $("site-detail").hidden = true;
+        return;
+      }
+      // A basis switch can drop the selected site from the answer; a stale highlight would dim the
+      // whole heat map and leave a detail line that no row owns.
+      if (selectedSite && !view.rows.some((row) => row.point_code === selectedSite)) {
+        selectedSite = null;
+        $("site-detail").hidden = true;
+      }
+      renderSiteHeatmap(chart, view.rows, view.dates, { selected: selectedSite });
+      tbody.innerHTML = view.rows
+        .map(
+          (row, index) => `
+        <tr data-site="${esc(row.point_code)}"${row.point_code === selectedSite ? ' class="table-active"' : ""}>
+          <td>${index + 1}</td>
+          <td class="av-mono">${esc(row.point_code)}</td>
+          <td class="text-end av-mono">${row.count}</td>
+          <td class="text-end av-mono">${(row.share * 100).toFixed(1)}%</td>
+        </tr>`,
+        )
+        .join("");
+      const top = view.rows[0];
+      $("sum-sites").textContent = `共 ${view.total} 框，${top.point_code} 最密（${top.count} 框）`;
+    }
+
+    function selectSite(pointCode) {
+      selectedSite = selectedSite === pointCode ? null : pointCode;
+      if (sitesView) drawSites(sitesView);
+      const detail = selectedSite && sitesView ? siteDetail(sitesView, selectedSite) : null;
+      $("site-detail").hidden = !detail;
+      if (detail) $("site-detail").textContent = `点位明细 · ${detail.text}；再次点击该点位取消。`;
+    }
+
+    // Only the newest request is drawn: a basis switch twice quickly must not put one answer's
+    // figures under the other's caption (the species card solves the same race the same way).
+    let sitesRequest = 0;
+    async function loadSites() {
+      const request = ++sitesRequest;
+      const chart = $("chart-sites");
+      $("cap-sites").textContent = "";
+      showLoading(chart);
+      try {
+        const data = await api.statsSites({ basis: $("basis").value, days: 7 });
+        if (request !== sitesRequest) return;
+        drawSites(siteView(data));
+      } catch (error) {
+        if (request !== sitesRequest) return;
+        showError(chart, error, loadSites);
+        showError($("rank-sites"), error, loadSites);
+      }
+    }
+
+    for (const el of [$("chart-sites"), $("rank-sites")]) {
+      el.addEventListener("click", (event) => {
+        const row = event.target.closest?.("[data-site]");
+        if (row) selectSite(row.dataset.site);
+      });
+    }
+
+    $("basis").addEventListener("change", () => {
+      loadSpecies();
+      loadSites();
+    });
     loadSpecies();
+    loadSites();
 
     // The other three cards: each draws its chart and writes its figures line from the same view.
     function card(chart, fetch, toView, draw) {

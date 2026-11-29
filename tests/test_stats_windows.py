@@ -1,4 +1,4 @@
-"""The four statistics routes count over one window (ADR 14), not four.
+"""Every statistics route counts over one window (ADR 14), not a rolling one.
 
 The P3-02 audit found species, quality and corrections counting a rolling `now - days * 24h` while
 trend counted the last local calendar days. Two cards labelled "近 7 日" then disagreed: a frame on
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -190,3 +191,136 @@ def test_all_four_stats_routes_count_the_same_local_day_window(client):
     assert corrections["total"] == 2, corrections
     for route in (trend, quality, raw, reviewed, corrections):
         assert route["days"] == 7, "every route echoes the days it counted"
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def seed_site_rows(client: TestClient) -> None:
+    """Two sites across the window, one box each, plus a rejected box and an out-of-window frame.
+
+    A3: two boxes on 16 November and one on 20 November, plus a rejected box on 18 November that
+    only the raw basis sees. B1: one box on 16 November, and one frame before the window that no
+    basis may count. The sites route must report exactly this and nothing else.
+    """
+    day_18 = WINDOW_START + timedelta(days=3)
+    day_20 = WINDOW_START + timedelta(days=5)
+    rows = [
+        ("A3", INSIDE, 0),
+        ("A3", INSIDE + timedelta(minutes=5), 0),
+        ("A3", day_20 + timedelta(hours=9), 0),
+        ("A3", day_18 + timedelta(hours=9), 3),
+        ("B1", INSIDE, 0),
+        ("B1", BEFORE_WINDOW, 0),
+    ]
+    with client.app.state.session_factory() as session:
+        task = DetectTask(task_code="DT261121-0002", task_type=2, asset_count=len(rows))
+        session.add(task)
+        session.flush()
+        for index, (site, moment, review_status) in enumerate(rows):
+            frame_id = f"{moment:%Y%m%dT%H%M%S}-{index:04d}"
+            asset = MediaAsset(
+                frame_id=frame_id,
+                session_id="s-sites",
+                point_code=site,
+                file_path=f"frames/{site}/{frame_id}.jpg",
+                file_size=1024,
+                file_hash=f"{index + 100:064d}",
+                captured_at=utc(moment),
+                width=640,
+                height=480,
+                quality_score=80,
+                quality_flag=0,
+                is_retake=0,
+            )
+            session.add(asset)
+            session.flush()
+            session.add(
+                DetectObject(
+                    task_id=task.task_id,
+                    asset_id=asset.asset_id,
+                    frame_id=frame_id,
+                    class_code="holothurian",
+                    confidence=0.9,
+                    x=0.1,
+                    y=0.1,
+                    w=0.2,
+                    h=0.2,
+                    is_manual=0,
+                    review_status=review_status,
+                    created_at=utc(moment),
+                )
+            )
+        session.commit()
+
+
+def site_cells(payload: dict) -> dict[tuple[str, str], int]:
+    return {(cell["point_code"], cell["date"]): cell["count"] for cell in payload["matrix"]}
+
+
+def test_site_distribution_is_one_matrix_and_one_ranking(client):
+    """AC-20: the ranking is the row sum of the heat map, over the dashboard's window and basis."""
+    seed_site_rows(client)
+    token = sign_in(client)
+    reviewed = get_data(client, token, "/api/stats/sites?basis=reviewed&days=7")
+    raw = get_data(client, token, "/api/stats/sites?basis=raw&days=7")
+
+    assert reviewed["basis"] == "reviewed" and reviewed["days"] == 7
+    assert reviewed["dates"] == [f"2026-11-{day:02d}" for day in range(15, 22)]
+    # The ranking is dense-first, and the number beside a site is its total.
+    assert [(row["point_code"], row["count"]) for row in reviewed["sites"]] == [
+        ("A3", 3),
+        ("B1", 1),
+    ]
+    assert [(row["point_code"], row["count"]) for row in raw["sites"]] == [
+        ("A3", 4),
+        ("B1", 1),
+    ]
+    assert reviewed["total"] == 4
+    assert raw["total"] == 5, "the rejected box belongs to the raw basis only"
+
+    # The hand-built fixture, cell by cell. The 18 November cell exists only on the raw basis; the
+    # frame before the window and the frame after it appear in no cell on either basis.
+    assert site_cells(reviewed) == {
+        ("A3", "2026-11-16"): 2,
+        ("A3", "2026-11-20"): 1,
+        ("B1", "2026-11-16"): 1,
+    }
+    assert site_cells(raw) == {
+        ("A3", "2026-11-16"): 2,
+        ("A3", "2026-11-18"): 1,
+        ("A3", "2026-11-20"): 1,
+        ("B1", "2026-11-16"): 1,
+    }
+
+    for payload in (reviewed, raw):
+        for rank, row in enumerate(payload["sites"]):
+            cells = [
+                cell["count"]
+                for cell in payload["matrix"]
+                if cell["point_code"] == row["point_code"]
+            ]
+            assert sum(cells) == row["count"], f"{row['point_code']}: heat map {cells} != ranking"
+            if rank:
+                assert payload["sites"][rank - 1]["count"] >= row["count"], (
+                    "the ranking is not dense-first"
+                )
+    assert sum(row["share"] for row in raw["sites"]) == pytest.approx(1.0)
+
+
+def test_a_window_with_no_frames_answers_an_empty_payload(client):
+    """FR-M5-02's business rule: no data is an empty payload, not a chart with nothing in it."""
+    token = sign_in(client)
+    empty = get_data(client, token, "/api/stats/sites?days=1")
+    assert empty["total"] == 0
+    assert empty["sites"] == []
+    assert empty["matrix"] == []
+    assert empty["dates"] == ["2026-11-21"]
+
+
+def test_the_sites_route_is_in_the_contract_and_the_role_matrix():
+    """The cascade a new route owes: its contract row and its row in the permission matrix."""
+    contract = (ROOT / "docs" / "api-contract-en.md").read_text(encoding="utf-8")
+    matrix = (ROOT / "tests" / "test_permission_matrix.py").read_text(encoding="utf-8")
+    assert "| GET | `/api/stats/sites` |" in contract
+    assert '("GET", "/api/stats/sites", ALL_ROLES)' in matrix

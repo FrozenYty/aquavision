@@ -204,7 +204,7 @@ Every screen of the prototype, element by element, traced to the requirement it 
 | TM-086 | P-10 Statistics | content | Capture trend | See figure 10, callout 4. Frames per day. | FR-M5-03 | Done | Done | Not started | Sun Jianheng | Yao Tianyu |
 | TM-087 | P-10 Statistics | content | Rejection by day | See figure 10, callout 5. One bar per period total (passed versus retake) from `/api/stats/quality`; the prototype's per-day bars are not built. | FR-M2-03 | Done | In progress | Not started | Sun Jianheng | Yao Tianyu |
 | TM-088 | P-10 Statistics | content | Review corrections | See figure 10, callout 6. One bar per correction total (relabelled, added, removed) from `/api/stats/corrections`; the prototype's per-class stack is not built. | FR-M4-02 | Done | In progress | Not started | Sun Jianheng | Yao Tianyu |
-| TM-089 | P-10 Statistics | content | Site heat map | Figure 10, no callout: not on screen. Site density and ranking are not built yet. | FR-M5-02 | Done | Not started | Not started | Sun Jianheng | Yao Tianyu |
+| TM-089 | P-10 Statistics | content | Site heat map | See figure 10, no callout: the prototype has no element for it. A day-by-site heat map and a density ranking from `/api/stats/sites`; clicking a site shows its per-day detail. | FR-M5-02 | Done | Done | Done | Sun Jianheng | Yao Tianyu |
 
 ### 4.11 P-11 Inspection reports (figure 11)
 

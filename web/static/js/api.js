@@ -220,3 +220,4 @@ export const statsSpecies = (query) => request("GET", "/stats/species", { query 
 export const statsQuality = () => request("GET", "/stats/quality");
 export const statsTrend = () => request("GET", "/stats/trend");
 export const statsCorrections = () => request("GET", "/stats/corrections");
+export const statsSites = (query) => request("GET", "/stats/sites", { query });

@@ -336,7 +336,19 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - **not covered here:** the 100-frame run uses an injected stub detector, so it proves the queue
         and not the weights. The real-inference path is `tests/test_detect_real.py`, which skips without
         `ultralytics` on this workstation
-- [ ] **P3-02** Statistics dashboard · @chemflowers · closes AC-19, AC-20, AC-21 · done when the four
+- [x] **P3-02** Statistics dashboard · @chemflowers · closes AC-19, AC-20, AC-21 · **delivered 11-29,
+      AC-20 closed**: `GET
+      /api/stats/sites?basis=&days=` returns the day-by-site matrix and the per-site ranking from one
+      query, so the heat map and the ranking cannot disagree; the statistics page draws a hand-rolled
+      SVG heat map with the value in every cell, a ranking table from the same ordered rows, a
+      per-day drill-down on a row or cell click, and an empty state in both the chart and the table.
+      The route moved the contract to 49 REST operations, `contract_routes`, the permission matrix,
+      the design/handover prose and the demo script's question 9; AC-20 is closed in the acceptance
+      checklist and TM-089 is Done/Done/Done in the traceability matrix. `tests/test_stats_windows.py`
+      holds the aggregation (both bases, window edges, matrix rows summing to the ranking, dense-first
+      order, empty payload, contract row) and `tests/stats_view.mjs` holds the page (heat-map order
+      equals ranking order, cell counts, drill-down, empty view, demo route); the page suite ran 152
+      passed · done when the four
       charts render from `/api/stats/*`, the basis switch changes both the figures and the caption,
       and the empty site shows an empty state rather than a blank chart
 - [x] **P3-03** Model versions and activation · @Gtechson · closes AC-23, AC-24 · **delivered 11-12**:

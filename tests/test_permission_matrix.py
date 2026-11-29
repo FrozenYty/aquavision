@@ -91,6 +91,7 @@ MATRIX: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("GET", "/api/species", ALL_ROLES),
     ("GET", "/api/stats/corrections", ALL_ROLES),
     ("GET", "/api/stats/quality", ALL_ROLES),
+    ("GET", "/api/stats/sites", ALL_ROLES),
     ("GET", "/api/stats/species", ALL_ROLES),
     ("GET", "/api/stats/trend", ALL_ROLES),
     ("GET", "/api/tasks", ALL_ROLES),

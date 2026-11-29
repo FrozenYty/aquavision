@@ -169,3 +169,26 @@ export const STATS_CORRECTIONS = [
   { class_code: "asterias", relabel: 6, added: 2, removed: 1 },
   { class_code: "chlamys", relabel: 8, added: 5, removed: 0 },
 ];
+
+// Site distribution for the heat map and the ranking (screen 6, FR-M5-02). The mock computes
+// the ranking as the row sum of this matrix, the way the server does, so the prototype's heat
+// map and ranking cannot disagree either. Two sites are enough for a readable grid.
+export const STATS_SITES = {
+  dates: STATS_QUALITY.map(({ date }) => date),
+  matrix: [
+    { point_code: "A3", date: "2026-10-31", count: 21 },
+    { point_code: "B1", date: "2026-10-31", count: 9 },
+    { point_code: "A3", date: "2026-11-01", count: 26 },
+    { point_code: "B1", date: "2026-11-01", count: 12 },
+    { point_code: "A3", date: "2026-11-02", count: 18 },
+    { point_code: "B1", date: "2026-11-02", count: 7 },
+    { point_code: "A3", date: "2026-11-03", count: 24 },
+    { point_code: "B1", date: "2026-11-03", count: 11 },
+    { point_code: "A3", date: "2026-11-04", count: 30 },
+    { point_code: "B1", date: "2026-11-04", count: 14 },
+    { point_code: "A3", date: "2026-11-05", count: 22 },
+    { point_code: "B1", date: "2026-11-05", count: 10 },
+    { point_code: "A3", date: "2026-11-06", count: 15 },
+    { point_code: "B1", date: "2026-11-06", count: 11 },
+  ],
+};

@@ -11,6 +11,7 @@ import {
   STATS_QUALITY,
   STATS_TREND,
   STATS_CORRECTIONS,
+  STATS_SITES,
 } from "./fixtures.js";
 import {
   DATASETS,
@@ -676,9 +677,8 @@ const ROUTES = {
     return task;
   },
 
-  // Screen 6 statistics. species and quality are contract routes; trend and
-  // corrections are contract routes too (api-contract §6).
-  // The four statistics routes answer in the contract's shapes (api-contract §6, server/app/routers/stats.py),
+  // Screen 6 statistics: species, quality, trend, corrections and the site distribution answer
+  // in the contract's shapes (api-contract §6, server/app/routers/stats.py),
   // derived from the prototype's per-day and per-class fixtures, so the page has one code path. The demo
   // counts do not depend on the basis; the page says so.
   "GET /stats/species": ({ query }) => {
@@ -718,6 +718,30 @@ const ROUTES = {
     const sum = (key) => STATS_CORRECTIONS.reduce((total, row) => total + row[key], 0);
     const [modified, added, rejected] = [sum("relabel"), sum("added"), sum("removed")];
     return { days, rejected, modified, added, total: rejected + modified + added };
+  },
+
+  // Site distribution: the ranking is the row sum of the matrix, one truth for both drawings.
+  "GET /stats/sites": ({ query }) => {
+    const days = Number(query.days ?? 7);
+    const dates = STATS_SITES.dates.slice(-days);
+    const matrix = STATS_SITES.matrix.filter((cell) => dates.includes(cell.date));
+    const totals = {};
+    for (const cell of matrix) totals[cell.point_code] = (totals[cell.point_code] ?? 0) + cell.count;
+    const total = Object.values(totals).reduce((sum, count) => sum + count, 0);
+    return {
+      basis: query.basis === "raw" ? "raw" : "reviewed",
+      days,
+      dates,
+      sites: Object.entries(totals)
+        .map(([point_code, count]) => ({
+          point_code,
+          count,
+          share: total ? Math.round((count / total) * 10000) / 10000 : 0,
+        }))
+        .sort((a, b) => b.count - a.count || a.point_code.localeCompare(b.point_code)),
+      matrix,
+      total,
+    };
   },
 };
 
