@@ -1,5 +1,20 @@
 ## 2026-11-29
 
+- **P3-24: the rig link survives the board disappearing, and the page says so.** The link already
+  retried after a failed read or write (the PLAN note saying otherwise was stale), so the work was the
+  residual that made the reconnect safe and visible: a reopened port flushes its input before the
+  first read, so a half-line left by the dead session cannot be completed into an event nobody sent
+  (§11 rule 8); `RigLink.connected` and `RigLink.gap` expose the two facts a page needs without
+  leaking the four-value state machine; one warning per outage episode and one line when the port
+  returns; a `retry_wait=` seam lets `tests/test_rig_reconnect.py` assert the two-second interval
+  instead of spending it, and `stop()` still ends an absent port's retry at once. The application
+  keeps the link on `app.state.rig_link`, `/api/health` now carries `rig: {connected, gap}` (`null`
+  when no wire is configured), and `capture.html` shows connected / disconnected and reconnecting / not
+  connected by polling health every five seconds - an unattended bench mid-replug no longer
+  looks dead. Tests: 8 reconnect cases (7 fail on the old code) plus the page element and the health
+  field; the rig, API and page suites ran 109 passed. Unplugging and replugging still needs the
+  physical rig; the double is what the task's own note said could prove it.
+
 - **The optical half of the rig acceptance is officially measured, on the assembled tank with both
   polarisers.** The lens-side sheet was rotated to extinction (the lamp's shadow disappeared; the
   classroom ceiling lights still cast reflections, which cross-polarisation cannot remove because they

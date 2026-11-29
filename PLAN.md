@@ -668,7 +668,19 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       that stopped
       - the pieces exist across `README`, `handover` and `CONTRIBUTING` and none of them is the page
         someone reaches for at 2 a.m.
-- [ ] **P3-24** The rig link survives the device disappearing · @FrozenYty · done when unplugging and
+- [x] **P3-24** The rig link survives the device disappearing · @FrozenYty · **delivered 11-29**:
+      the link already retried after a failed read or write, so the residual was made real and
+      visible - a reopened port is a new conversation (its input is flushed before the first read,
+      §11 rule 8, so a half-line from the dead session cannot become an event nobody sent);
+      `RigLink.connected` and `RigLink.gap` name the two facts without exposing the four-value
+      machine; one warning per outage episode and one line when the port returns; a `retry_wait=`
+      seam so tests assert the reconnect interval instead of spending it, and `stop()` still ends an
+      absent port's retry at once. The capture page says which of the two states it is in: the
+      lifespan keeps the link on `app.state.rig_link`, `/api/health` reports
+      `rig: {connected, gap}` (`null` when no wire is configured), and the page's status line reads it
+      every five seconds. `tests/test_rig_reconnect.py` proves the gap, the flush, the interval, the
+      stop, the absent-port-no-crash case and the page's element; `tests/test_api_skeleton.py` proves
+      the health field. Unplug and replug needs no server restart · done when unplugging and
       replugging the board needs no server restart: the link reports the gap, reconnects when the port
       returns, and the capture page says which of the two states it is in
       - `rig/link.py` opens the port once; a `SerialException` mid-run is the case the state machine
