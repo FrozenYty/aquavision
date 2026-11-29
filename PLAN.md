@@ -1210,6 +1210,13 @@ minute rather than a meeting:
 - [ ] **P4-16** Marking-scheme self-audit · @IkeaFyj · done when every graded criterion of the course
       rubric has a row naming its evidence — a document section, a test file, or a minute of the demo — and
       a row without evidence becomes a defect rather than an argument
+      - **blocked 11-29: the course rubric has not been supplied.** It is not in the repository and not
+        in `local/aquavision/reference/` (that folder holds the design samples, datasheets and the
+        camera facts, no grading scheme), so the audit has no criteria to audit against. The lead is
+        asking the course for it. If the course genuinely has no rubric, the fallback - to be confirmed
+        by the lead, not assumed - is to use the SRS Table 8-1 acceptance items plus the deliverables
+        list as the written basis, and to say in the audit that this is what was used. Either way the
+        rule stands: a criterion without evidence is a defect.
 - [x] **P4-17** Backup and restore drill · @FrozenYty · **delivered 11-27**: `scripts/drill_restore.py` takes
       the runbook §5 `VACUUM INTO` copy into a scratch file, opens both sides read-only, and compares the
       `sys_user`/`detect_object`/`detect_task` counts and the `/api/stats` totals that the route functions
