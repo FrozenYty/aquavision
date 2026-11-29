@@ -10,6 +10,7 @@ over the id on screen and the log line is one search away.
 from __future__ import annotations
 
 import logging
+import threading
 import uuid
 from collections.abc import Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -41,7 +42,7 @@ from app.envelope import (
 from app.envelope import (
     envelope as build,
 )
-from app.rig.wiring import build_link
+from app.rig.wiring import build_link, warm_verdict_camera
 from app.routers import (
     auth,
     capture,
@@ -160,6 +161,15 @@ async def lifespan(app: FastAPI):
     app.state.rig_link = link
     if link is not None:
         link.start()
+        # Warm the verdict camera off the link's thread: opening and pinning it costs several seconds,
+        # longer than the rig's four-second verdict timeout, so the first trigger should not pay it.
+        factory = app.state.session_factory
+        threading.Thread(
+            target=warm_verdict_camera,
+            args=(lambda: params.effective(factory, "camera_index", get_settings()),),
+            name="rig-camera-warm",
+            daemon=True,
+        ).start()
 
     try:
         yield
