@@ -33,6 +33,10 @@ NO_RENDER = ".av-stage-blank, .av-state.is-error"
 MOCK = ".av-proto-badge, #demo-note:not([hidden])"
 
 
+class BrowserUnavailable(RuntimeError):
+    """Chromium never opened a debugging port."""
+
+
 def browser_binary() -> str | None:
     for name in ("msedge", "microsoft-edge", "google-chrome", "chromium", "chromium-browser"):
         if binary := shutil.which(name):
@@ -118,12 +122,24 @@ def browser(binary, work, width=1920, height=1080):
     )
     resolver = "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"
     command = [binary, *flags.split(), resolver, f"--user-data-dir={profile}", "about:blank"]
-    with process(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL):
+    startup_log = work / "browser-startup.log"
+    with (
+        startup_log.open("wb") as error_out,
+        process(command, stdout=subprocess.DEVNULL, stderr=error_out) as child,
+    ):
         marker = profile / "DevToolsActivePort"
-        port = wait_for(
-            lambda: marker.read_text().splitlines() if marker.exists() else None,
-            step="browser startup",
-        )[0]
+
+        def debug_port():
+            if child.poll() is not None:
+                raise BrowserUnavailable(f"Chromium exited with status {child.returncode}")
+            return marker.read_text().splitlines() if marker.exists() else None
+
+        try:
+            port = wait_for(debug_port, step="browser startup")[0]
+        except (BrowserUnavailable, TimeoutError) as exc:
+            lines = startup_log.read_text(encoding="utf-8", errors="replace").splitlines()
+            reason = " / ".join(lines[-3:]) if lines else "no CDP port or browser diagnostics"
+            raise BrowserUnavailable(f"{exc}: {reason}") from exc
         targets = httpx.get(f"http://127.0.0.1:{port}/json/list", timeout=3, trust_env=False).json()
         target = next(t for t in targets if t["type"] == "page")
         with connect(target["webSocketDebuggerUrl"], proxy=None, open_timeout=5) as ws:
@@ -416,12 +432,17 @@ def main():
             if os.environ.get("CI")
             else write_report(args.output, [], error=reason)
         )
-    rows, error = [], None
+    rows, error, skipped = [], None, None
     with TemporaryDirectory(prefix="aquavision-drill-") as scratch:
         work = Path(scratch)
         log = work / "server.log"
         try:
             run(binary, work, args, rows, log)
+        except BrowserUnavailable as exc:
+            if os.environ.get("CI"):
+                skipped = str(exc)
+            else:
+                error = str(exc)
         except (RuntimeError, OSError, httpx.HTTPError, subprocess.SubprocessError) as exc:
             error = (
                 f"Setup or browser failed after {len(rows)} screens ({type(exc).__name__}): {exc}"
@@ -429,7 +450,9 @@ def main():
         server_errors = (
             log_errors(log.read_text(encoding="utf-8", errors="replace")) if log.exists() else []
         )
-    return write_report(args.output, rows, error=error, server_errors=server_errors)
+    return write_report(
+        args.output, rows, error=error, skipped=skipped, server_errors=server_errors
+    )
 
 
 if __name__ == "__main__":

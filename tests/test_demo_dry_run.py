@@ -43,6 +43,10 @@ def test_a_broken_page_fails_the_browser_drill(tmp_path):
             assert good["clicks"] == bad["clicks"] == 1
             assert bad["failures"] == ["required content not rendered: #content"]
             assert module.write_report(tmp_path, [good, bad]) == 1
+        except module.BrowserUnavailable as exc:
+            if os.environ.get("CI"):
+                pytest.skip(f"P4-20 browser cannot launch on this runner: {exc}")
+            raise
         finally:
             server.shutdown()
             thread.join()
