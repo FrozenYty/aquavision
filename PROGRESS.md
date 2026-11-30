@@ -12,6 +12,14 @@
   seconds each, machine-readable report, and a negative fixture proving it can go red). Both are delivery
   scaffolding, not new product scope: they turn two manual checks into commands the rehearsals can cite.
 
+- **P4-20: the demo now has a browser command that can fail.** The checker initializes a temporary
+  SQLite database, starts FastAPI with its worker disabled, and uses headless Chromium to measure
+  all five demo screens and observe console, server and network errors. It writes JSON and a Markdown
+  table and records Tab reachability and focus. The real-browser fixture accepts a working page and
+  rejects one missing required content. On local Edge, the recorded-frame preflight returned 1:
+  capture had no live frame, detail and review showed image placeholders, and statistics and reports
+  rendered in under one second. The checker makes those defects visible for P4-14 and P4-19.
+
 ## 2026-11-29
 
 - **P3-12: the three failures an operator must be able to act on - two already were, one was not.** The

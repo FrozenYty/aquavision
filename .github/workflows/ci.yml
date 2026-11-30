@@ -78,7 +78,7 @@ jobs:
       - name: Tests
         run: |
           if compgen -G "tests/test_*.py" > /dev/null; then
-            pytest -q
+            pytest -q -rs
           else
             echo "no tests yet"
           fi
