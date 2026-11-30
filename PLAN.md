@@ -1238,7 +1238,7 @@ minute rather than a meeting:
       at 100 % zoom on the demo resolution with the radio off, and every asset loads from the repository —
       no CDN, no network font — proven by one rehearsal with Wi-Fi disabled
 
-- [ ] **P4-20** Demo dry-run harness · @chemflowers · added 11-30 · the five demo screens are drilled by a
+- [x] **P4-20** Demo dry-run harness · @chemflowers · added 11-30 · the five demo screens are drilled by a
       person in `P4-14` and by the presenter in `P4-07`; this task makes the drill a command that can fail;
       done when `scripts/demo_dry_run.py` starts a throwaway server and one headless browser from a cold
       state, walks the demo's five screens (capture, result detail, review, statistics, reports) in order,
@@ -1249,6 +1249,11 @@ minute rather than a meeting:
       The check must be able to go red: a deliberately broken fixture page (missing element or a CDN
       reference) fails the harness, and that negative case is a test. This is the command `P4-14` and
       `P4-19` cite instead of a stopwatch alone.
+      - Evidence: `python -m pytest tests/test_demo_dry_run.py -q -rs` drives a real browser through a
+        working page and a page missing its required element. Run
+        `python scripts/demo_dry_run.py --camera-index N --frame path/to/recorded.jpg` for the live drill.
+        The recorded-frame preflight returned 1 with three image checks failing. Its statistics and report
+        screens both rendered in under one second. P4-14 and P4-19 own the rehearsal verdicts.
 - [ ] **P4-21** Metric table generator · @Gtechson · added 11-30 · the seven metrics, the ablation deltas and
       the reproducibility comparison are currently to be typed by hand after the runs, which is how a
       table and its evidence drift apart; done when `scripts/report_metrics.py` reads the recorded runs
