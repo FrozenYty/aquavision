@@ -1247,6 +1247,12 @@ minute rather than a meeting:
 - [ ] **P4-19** Demo browser profile · @chemflowers · done when the rehearsal laptop opens the thirteen pages
       at 100 % zoom on the demo resolution with the radio off, and every asset loads from the repository —
       no CDN, no network font — proven by one rehearsal with Wi-Fi disabled
+      - **11-30 connected preflight:** a fresh Edge profile at default zoom with a 1920 x 1080
+        emulated viewport opened all thirteen pages. Every request came from the local application
+        origin, including the four font files. The first pass caught a missing favicon on sign-in.
+        The local icon and `python -m pytest tests/test_pages_served.py -q -k browser_tab_icon`
+        cover that failure; the browser recheck recorded zero request and console errors.
+        The rehearsal laptop, its intended display resolution, and the radio-off run are pending.
 
 - [x] **P4-20** Demo dry-run harness · @chemflowers · added 11-30 · the five demo screens are drilled by a
       person in `P4-14` and by the presenter in `P4-07`; this task makes the drill a command that can fail;
