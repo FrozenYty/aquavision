@@ -1,3 +1,17 @@
+## 2026-11-30
+
+- **The repository is down to `main` on both sides, and two final-delivery tasks were added.** Every merged
+  head branch was deleted: 9 on origin, 144 stale `refs/remotes/pr/*` refs left by a removed remote, and
+  5 local branches; `main` is the only branch locally and remotely. P4-16's redefined self-audit (#253)
+  merged, so the open set is P4's remaining work plus the gate. From the plan review, lane B
+  (@Gtechson, Gao Tianxiang) keeps P4-01..P4-04/P4-08 and gains **P4-21**, a metric/ablation/
+  reproducibility table generator that refuses a missing column, a duplicate run and a >1% reproducibility
+  drift, driven by committed fixture runs so it needs no GPU; lane C (@chemflowers, Sun Jianheng) keeps
+  P4-13/P4-14/P4-19 and gains **P4-20**, a headless demo dry-run harness over the five demo screens
+  (at most two clicks, no mock data on the real server, no console error, local assets only, under twenty
+  seconds each, machine-readable report, and a negative fixture proving it can go red). Both are delivery
+  scaffolding, not new product scope: they turn two manual checks into commands the rehearsals can cite.
+
 ## 2026-11-29
 
 - **P3-12: the three failures an operator must be able to act on - two already were, one was not.** The

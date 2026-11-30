@@ -1238,6 +1238,27 @@ minute rather than a meeting:
       at 100 % zoom on the demo resolution with the radio off, and every asset loads from the repository —
       no CDN, no network font — proven by one rehearsal with Wi-Fi disabled
 
+- [ ] **P4-20** Demo dry-run harness · @chemflowers · added 11-30 · the five demo screens are drilled by a
+      person in `P4-14` and by the presenter in `P4-07`; this task makes the drill a command that can fail;
+      done when `scripts/demo_dry_run.py` starts a throwaway server and one headless browser from a cold
+      state, walks the demo's five screens (capture, result detail, review, statistics, reports) in order,
+      and asserts per screen: reachable from the overview in at most two clicks, no mock data on the real
+      server, no console error, no error-level server log, every asset served from the repository (no
+      CDN/network font), and the screen rendered in under twenty seconds; it writes a machine-readable
+      report (per screen: clicks, seconds, errors, asset origins) and exits non-zero if any assertion fails.
+      The check must be able to go red: a deliberately broken fixture page (missing element or a CDN
+      reference) fails the harness, and that negative case is a test. This is the command `P4-14` and
+      `P4-19` cite instead of a stopwatch alone.
+- [ ] **P4-21** Metric table generator · @Gtechson · added 11-30 · the seven metrics, the ablation deltas and
+      the reproducibility comparison are currently to be typed by hand after the runs, which is how a
+      table and its evidence drift apart; done when `scripts/report_metrics.py` reads the recorded runs
+      (run manifests or the experiment table) and emits: AL-01..AL-07 per class, the ablation table with
+      each improvement's delta against E0, and the reproducibility pair with per-metric differences; it
+      refuses (non-zero exit) when a metric column is missing, a run is duplicated, an ablation row has no
+      baseline, or a reproducibility pair differs by 1% or more, and it works on committed fixture runs so
+      the check needs no GPU. Tests fail on a missing column, a duplicated run and an over-tolerance pair.
+      The generated tables are what `P4-04` and `P4-08` paste into their PRs.
+
 - [ ] **GATE P4** — seven metric rows per class, the ablation table with each delta, and the reproducibility
       table; blocker and major defects at zero, each closed with a named test; three rehearsals under eight
       minutes including the injected failure; the submission archived with per-file hashes on the tagged
