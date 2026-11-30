@@ -1207,16 +1207,17 @@ minute rather than a meeting:
 - [ ] **P4-15** Release freeze · @FrozenYty · done when `main` carries the tag `v1.0.0-demo`, that tree is
       the submission commit of `P4-09`, a clean virtual environment installs `requirements-server.txt` and
       passes `pytest -q`, and a one-line rollback is written in `runbook`
-- [ ] **P4-16** Marking-scheme self-audit · @IkeaFyj · done when every graded criterion of the course
-      rubric has a row naming its evidence — a document section, a test file, or a minute of the demo — and
-      a row without evidence becomes a defect rather than an argument
-      - **blocked 11-29: the course rubric has not been supplied.** It is not in the repository and not
-        in `local/aquavision/reference/` (that folder holds the design samples, datasheets and the
-        camera facts, no grading scheme), so the audit has no criteria to audit against. The lead is
-        asking the course for it. If the course genuinely has no rubric, the fallback - to be confirmed
-        by the lead, not assumed - is to use the SRS Table 8-1 acceptance items plus the deliverables
-        list as the written basis, and to say in the audit that this is what was used. Either way the
-        rule stands: a criterion without evidence is a defect.
+- [x] **P4-16** Submission self-audit · @IkeaFyj · **delivered 11-29, against a written basis instead of a
+      rubric**: the course supplies no grading scheme - the lead confirmed it on 11-29 and none is in the
+      repository or `local/aquavision/reference/` - so the task was redefined on the lead's instruction to
+      audit against **SRS Table 8-1's 36 acceptance items plus the submission deliverables**.
+      `docs/self-audit-en/zh.md` records the basis, the 36-item state (22 closed, 13 manual, 1 open), the
+      deliverable table with its evidence, and the three defects the audit found: the retake-marking item
+      is open and owned, the submission package is a snapshot at `5e4ca7e` and must be rebuilt at the
+      freeze commit, and the release tag does not exist yet (P4-15). No rubric was invented and no manual item is
+      called passed · done when the written basis's every criterion has a row naming its evidence — a
+      document section, a test file, or a minute of the demo — and a row without evidence becomes a
+      defect rather than an argument
 - [x] **P4-17** Backup and restore drill · @FrozenYty · **delivered 11-27**: `scripts/drill_restore.py` takes
       the runbook §5 `VACUUM INTO` copy into a scratch file, opens both sides read-only, and compares the
       `sys_user`/`detect_object`/`detect_task` counts and the `/api/stats` totals that the route functions
@@ -1240,7 +1241,7 @@ minute rather than a meeting:
 - [ ] **GATE P4** — seven metric rows per class, the ablation table with each delta, and the reproducibility
       table; blocker and major defects at zero, each closed with a named test; three rehearsals under eight
       minutes including the injected failure; the submission archived with per-file hashes on the tagged
-      tree; the restore drill passed; the marking-scheme audit has no unexplained row · **checked by
+      tree; the restore drill passed; the submission audit has no unexplained row · **checked by
       @IkeaFyj**, not the lane owner (§5.3)
 
 ## 5. Text constraints
