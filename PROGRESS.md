@@ -20,6 +20,13 @@
   capture had no live frame, detail and review showed image placeholders, and statistics and reports
   rendered in under one second. The checker makes those defects visible for P4-14 and P4-19.
 
+- **P4-14: recorded the five-screen rehearsal and kept acceptance open.** The P4-20 command
+  and an independent visible-browser pass used a recorded JPEG submitted to the real capture API
+  on a fresh local database. All five screens opened from the overview in one click with mock
+  mode off, zero console errors, and zero server ERROR entries. The command exited 1 on the
+  capture, result detail, and review image checks; the trend and report preview passed.
+  `PLAN.md` records both timings and the follow-ups for the live camera and stored frame images.
+
 ## 2026-11-29
 
 - **P3-12: the three failures an operator must be able to act on - two already were, one was not.** The

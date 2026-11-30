@@ -1204,6 +1204,16 @@ minute rather than a meeting:
 - [ ] **P4-14** The five demo screens, drilled · @chemflowers · done when each of the five screens the demo
       touches opens from a cold start in at most two clicks, shows no mock data and no placeholder text,
       logs no console error, and is timed at under twenty seconds per screen
+      - **11-30 rehearsal: three screens failed.** From the overview, each screen took one click.
+        Run `python scripts/demo_dry_run.py --frame web/static/mock/samples/sample-01.jpg`.
+        The real capture API stored the recorded frame; mock mode was off. The checker exited 1:
+        capture waited for a live frame, and result detail and review showed image placeholders
+        at the 20-second limit. The trend and report preview rendered in 0.134 s and 0.141 s.
+        A separate visible-browser pass timed headings at 0.658, 0.811, 0.742, 0.858 and 0.861 s
+        in demo order; the actual trend and preview took 0.965 and 0.984 s. Both passes had zero
+        browser console errors and zero server ERROR entries. Retest capture with the demo camera.
+        For detail and review, lane B needs to agree on how authenticated pages obtain a stored
+        frame image under the API contract's Frame object; lane C can then verify both canvases.
 - [ ] **P4-15** Release freeze · @FrozenYty · done when `main` carries the tag `v1.0.0-demo`, that tree is
       the submission commit of `P4-09`, a clean virtual environment installs `requirements-server.txt` and
       passes `pytest -q`, and a one-line rollback is written in `runbook`
