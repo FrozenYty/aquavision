@@ -1214,6 +1214,15 @@ minute rather than a meeting:
         browser console errors and zero server ERROR entries. Retest capture with the demo camera.
         For detail and review, lane B needs to agree on how authenticated pages obtain a stored
         frame image under the API contract's Frame object; lane C can then verify both canvases.
+      - **12-01: the image half is fixed and verified.** The Frame object now carries `image_url` and
+        `GET /api/frames/{frame_id}/image` serves the stored JPEG (contract 49 -> 50; permission matrix
+        and every count/prose site moved). Because an `<img src>` cannot send the Authorization header,
+        login also sets an HttpOnly `av_token` cookie that only `GET`/`HEAD` may use; state-changing
+        requests still need the header. Re-running `scripts/demo_dry_run.py --frame
+        web/static/mock/samples/sample-01.jpg` now passes result-detail, review, statistics and reports
+        (0.297 s, 0.234 s, 0.218 s, 0.219 s) with zero console errors; capture still needs the live
+        camera, and that run is the remaining drill. `tests/test_frame_image.py` holds the route, the
+        cookie rule and the refusal cases (9 tests).
 - [ ] **P4-15** Release freeze · @FrozenYty · done when `main` carries the tag `v1.0.0-demo`, that tree is
       the submission commit of `P4-09`, a clean virtual environment installs `requirements-server.txt` and
       passes `pytest -q`, and a one-line rollback is written in `runbook`

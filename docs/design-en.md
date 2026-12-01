@@ -12,13 +12,13 @@ endpoint shapes (`api-contract-en.md`) or the columns (`data-model-en.md`); it s
 ## 1. The eight modules
 
 The 16 router modules are one API surface, but the design, the test plan and the course deliverable all
-speak of eight business modules. The mapping below is the single place it is written down: 49 REST
+speak of eight business modules. The mapping below is the single place it is written down: 50 REST
 endpoints in total, plus `/ws/capture` and `/api/health`.
 
 | # | Module | Routers | REST endpoints | Responsibility |
 |---|---|---|---|---|
 | 1 | Users and authentication | `auth`, `users` | 6 | Login, tokens, accounts and roles; the entry point of every other call |
-| 2 | Capture and live preview | `capture`, `live` | 8 + socket | Camera enumeration, capture sessions, frames and their quality verdict; the live socket |
+| 2 | Capture and live preview | `capture`, `live` | 9 + socket | Camera enumeration, capture sessions, frames and their quality verdict; the live socket |
 | 3 | Detection and batch tasks | `detect`, `tasks` | 6 | One-frame detection, batch task creation, progress, cancel and retry |
 | 4 | Review and hard samples | `review`, `hard_samples` | 5 | Correcting detections with a version history, rollback, the hard-sample pool |
 | 5 | Datasets and experiments | `datasets`, `experiments` | 4 | Reproducible dataset snapshots and the training-experiment record |

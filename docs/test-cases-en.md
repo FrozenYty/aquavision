@@ -100,7 +100,7 @@ checked.
 - Precondition: at least one log row exists.
 - Steps: exercise every endpoint in the contract that could plausibly remove data.
 - Expected: no route deletes a log row; the row count never decreases outside retention.
-- Where: manual — walk the 45 operations in `docs/api-contract-en.md`. No test asserts the absence of a
+- Where: manual — walk the 50 operations in `docs/api-contract-en.md`. No test asserts the absence of a
   deleting route, and `/api/demo/reset` does clear `sys_log` by design (a rehearsal, not retention).
 
 ### 3.2 Capture

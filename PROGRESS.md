@@ -1,5 +1,18 @@
 ## 2026-12-01
 
+- **The demo's stored-frame image gap is closed, and the 401 it exposed is closed with it.** The P4-20
+  harness had found result-detail and review rendering placeholders: `serializers.frame()` carried no
+  `image_url` and no route served the stored JPEG. The payload now names
+  `/api/frames/{frame_id}/image`, the route resolves the asset path under the data root (containment
+  checked, unknown frame 40401, missing file actionable) and returns `image/jpeg`; the contract grows to
+  50 operations with the permission matrix, route counts and prose moved together. The first harness run
+  after the route returned **HTTP 401** because an `<img src>` cannot send the Authorization header: login
+  now also sets an HttpOnly `av_token` cookie that **only GET/HEAD** may present, while state-changing
+  requests still require the header. Re-running the harness with a recorded frame passes result-detail,
+  review, statistics and reports in 0.297/0.234/0.218/0.219 s with zero console errors; capture still
+  needs the live camera and is P4-14's remaining drill. `tests/test_frame_image.py` (9 tests) holds the
+  route, the cookie rule and the refusals.
+
 - **P4-21: the metric tables are generated, not typed.** Lane B had not started this task, so the lead
   executed it to unblock the metric chain: `scripts/report_metrics.py` reads `train_experiment` rows (the
   repo's own DSN helpers) or a JSON export and emits Markdown + JSON with the AL-01..AL-07 table, a

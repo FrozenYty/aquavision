@@ -32,12 +32,21 @@ def get_db(request: Request) -> Iterator[Session]:
 SessionDep = Annotated[Session, Depends(get_db)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
+#: The cookie login sets so a page's own GETs for pictures can be authorised; see `get_current_user`.
+COOKIE_NAME = "av_token"
+
 
 def get_current_user(request: Request, db: SessionDep, settings: SettingsDep) -> SysUser:
     header = request.headers.get("Authorization", "")
     scheme, _, token = header.partition(" ")
     if scheme.lower() != "bearer" or not token:
-        raise ApiError(UNAUTHENTICATED, "请先登录")
+        # A browser cannot put an Authorization header on an `<img src>` or a CSS background. Login
+        # therefore also sets an HttpOnly cookie, and a safe method may present it; a state-changing
+        # request never does, so a cross-site form post cannot ride the cookie.
+        if request.method in ("GET", "HEAD"):
+            token = request.cookies.get(COOKIE_NAME, "")
+        if not token:
+            raise ApiError(UNAUTHENTICATED, "请先登录")
     return load_user(db, token, settings)
 
 

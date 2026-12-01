@@ -29,6 +29,7 @@ def iso(value: Any) -> str | None:
 def frame(asset: MediaAsset) -> dict[str, object]:
     return {
         "frame_id": asset.frame_id,
+        "image_url": f"/api/frames/{asset.frame_id}/image",
         "session_id": asset.session_id,
         "point_code": asset.point_code,
         "captured_at": iso(asset.captured_at),

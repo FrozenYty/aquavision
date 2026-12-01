@@ -38,7 +38,7 @@ GPU and rehearsal items; the rehearsal-facing ones are demonstrated at GATE P3/P
 |---|---|---|
 | Requirements baseline | `docs/srs-en/zh.md`; the acceptance table is the basis above | complete |
 | Design and architecture | `docs/design-en/zh.md`, `docs/architecture-en/zh.md`, `docs/data-model-en/zh.md` | complete |
-| Interface contract | `docs/api-contract-en/zh.md`; `tests/test_api_skeleton.py` ties the mounted operations to the table | complete (49 operations) |
+| Interface contract | `docs/api-contract-en/zh.md`; `tests/test_api_skeleton.py` ties the mounted operations to the table | complete (50 operations) |
 | Traceability matrix | `docs/traceability-en/zh.md`; the thirteen figures are current (revision 1.6) | complete; `tests/test_traceability.py` holds the row rules |
 | Test documentation | `docs/test-plan-en/zh.md`, `docs/test-cases-en/zh.md`, `docs/test-report-en/zh.md` | complete; the report names what ran, what skipped and what is manual |
 | Demo materials | `docs/demo-script-en/zh.md`, `docs/demo-kit-card-en/zh.md`, the print-ready card in `local/aquavision/deliverables/` | complete; the rehearsal is `P4-07`'s |
