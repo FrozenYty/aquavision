@@ -1,3 +1,17 @@
+## 2026-12-01
+
+- **P4-21: the metric tables are generated, not typed.** Lane B had not started this task, so the lead
+  executed it to unblock the metric chain: `scripts/report_metrics.py` reads `train_experiment` rows (the
+  repo's own DSN helpers) or a JSON export and emits Markdown + JSON with the AL-01..AL-07 table, a
+  per-class AL-03 table that says the split is missing (only `recall_avg` is stored, so the average is
+  printed once), AL-07 as `not recorded` (no column), the ablation table with delta mAP@0.5, delta
+  mAP@0.5:0.95, FPS ratio and parameters ratio against E0, and the E0/repeat comparison with absolute and
+  percentage differences. It refuses with a row-and-column sentence when a metric is missing, an
+  `exp_name` is duplicated, no baseline exists, or a reproducibility pair differs by 1% or more; a run
+  without a repeat is `not_measured`, never PASS. `tests/test_report_metrics.py` has 19 tests on
+  `tests/fixtures/experiments.json` (E0, E1, E2, E3, E0-repeat, deliberately out of order); 19 passed,
+  ruff clean. `P4-04` and `P4-08` paste its tables.
+
 ## 2026-11-30
 
 - **The repository is down to `main` on both sides, and two final-delivery tasks were added.** Every merged

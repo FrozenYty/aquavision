@@ -1264,7 +1264,20 @@ minute rather than a meeting:
         `python scripts/demo_dry_run.py --camera-index N --frame path/to/recorded.jpg` for the live drill.
         The recorded-frame preflight returned 1 with three image checks failing. Its statistics and report
         screens both rendered in under one second. P4-14 and P4-19 own the rehearsal verdicts.
-- [ ] **P4-21** Metric table generator · @Gtechson · added 11-30 · the seven metrics, the ablation deltas and
+- [x] **P4-21** Metric table generator · @Gtechson · **delivered 12-01 by the lead**: lane B had not
+      started this task, so the lead executed it to unblock the metric chain - the tool is
+      `scripts/report_metrics.py`, with `tests/test_report_metrics.py` (19 tests) and
+      `tests/fixtures/experiments.json` (E0, E1, E2, E3 and an E0 repeat, deliberately out of order).
+      It reads `train_experiment` rows through the repo's own DSN helpers or a JSON export, and emits
+      Markdown + JSON: the AL-01..AL-07 table with targets, an AL-03 per-class table that says the
+      per-class split is missing because the table records only `recall_avg` (the average is printed
+      once, never copied four times), AL-07 `not recorded` because no column exists, the ablation table
+      with delta map50 / delta map50:0.95 / FPS ratio / params ratio against E0, and the E0/repeat
+      comparison with absolute and percentage differences. It exits non-zero with a sentence naming the
+      row and column for: a missing metric, a duplicate `exp_name`, no baseline row, and a
+      reproducibility pair differing by 1% or more; a run with no repeat is `not_measured`, never PASS.
+      A CRLF checkout keeps CRLF; a second `--apply` does nothing. `P4-04` and `P4-08` paste its tables
+      instead of typing them · added 11-30 · the seven metrics, the ablation deltas and
       the reproducibility comparison are currently to be typed by hand after the runs, which is how a
       table and its evidence drift apart; done when `scripts/report_metrics.py` reads the recorded runs
       (run manifests or the experiment table) and emits: AL-01..AL-07 per class, the ablation table with
