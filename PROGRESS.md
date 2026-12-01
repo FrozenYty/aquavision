@@ -1,5 +1,11 @@
 ## 2026-12-01
 
+- **Project-private material moved out of the workspace.** On 12-01 the workspace's project-local area was
+  retired; AquaVision's submissions, deliverables, build products and course reference now live in the
+  project's own private companion repository (outside this checkout, and deliberately not pointed at from
+  this repository). Historical entries below still name the retired workspace folder; that path no longer
+  exists and points at nothing current.
+
 - **The demo's stored-frame image gap is closed, and the 401 it exposed is closed with it.** The P4-20
   harness had found result-detail and review rendering placeholders: `serializers.frame()` carried no
   `image_url` and no route served the stored JPEG. The payload now names

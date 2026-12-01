@@ -4,7 +4,7 @@
 > 维护人：@IkeaFyj · 重审时机：验收基准或交付物清单变化时
 
 **课程没有评分表。** 2026-11-29 项目负责人确认课程不提供评分标准，仓库与
-`local/aquavision/reference/` 里也没有（该目录只有设计样例、数据手册和相机笔记）。因此
+项目私有参考材料里也没有（那里只有设计样例、数据手册和相机笔记）。因此
 `PLAN.md` P4-16 被重新定义：自审对着一份写明的基准进行，而不是对一份不存在的评分表；并把这个事实
 写下来，而不是编一张表。
 
@@ -39,10 +39,10 @@ GATE P3/P4 和 `P4-07` 中现场演示。
 | 接口契约 | `docs/api-contract-en/zh.md`；`tests/test_api_skeleton.py` 把挂载的操作与表绑定 | 完整（50 个操作） |
 | 追溯矩阵 | `docs/traceability-en/zh.md`；十三张图是当前构建（修订 1.6） | 完整；`tests/test_traceability.py` 守行规则 |
 | 测试文档 | `docs/test-plan-en/zh.md`、`docs/test-cases-en/zh.md`、`docs/test-report-en/zh.md` | 完整；报告写明跑了什么、跳过了什么、哪些是人工 |
-| 演示材料 | `docs/demo-script-en/zh.md`、`docs/demo-kit-card-en/zh.md`、`local/aquavision/deliverables/` 里的打印卡片 | 完整；彩排是 `P4-07` 的事 |
+| 演示材料 | `docs/demo-script-en/zh.md`、`docs/demo-kit-card-en/zh.md`、项目私有交付物目录里的打印卡片 | 完整；彩排是 `P4-07` 的事 |
 | 运维 | `docs/runbook-en/zh.md`；`scripts/drill_restore.py` 与 `tests/test_drill_restore.py` | 完整；PostgreSQL 部分声明不在范围内，而不是假装通过 |
 | 计划与进度 | `PLAN.md`、`PROGRESS.md`；`scripts/check-plan.py` 与 `check-progress.py` 守其形状 | 完整 |
-| 提交包 | `local/aquavision/submissions/2026-11-29-final/`，含 `MANIFEST.md`、哈希与 `checks.txt` | **缺陷：构建于 `5e4ca7e`，必须在冻结提交上重建（`P4-15`）** |
+| 提交包 | 项目私有伴生仓库的 `submissions/2026-11-29-final/`，含 `MANIFEST.md`、哈希与 `checks.txt` | **缺陷：构建于 `5e4ca7e`，必须在冻结提交上重建（`P4-15`）** |
 | 源码归档 | 该包内的 `git archive` | 随提交包的缺陷 |
 | 发布标签 | `v1.0.0-demo` | **尚无：`P4-15`，按设计在彩排之后** |
 
