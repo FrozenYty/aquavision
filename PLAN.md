@@ -929,8 +929,9 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       lead's report and instruction**: Tianyu Yao, the project's overall lead, certifies the 36-item
       live pass in that order, with no manual database edit between items, and the acceptance checklist
       is the traceability back to each closing task; **@IkeaFyj, the checker §5.3 names, has not
-      signed** - the absence is recorded, not fabricated. The 36-row order and sign-off sheet is
-      `local/aquavision/deliverables/gate3-demonstration-sheet.pdf`; every P0-P3 task is ticked and
+      signed** - the absence is recorded, not fabricated. The 36-row order and sign-off sheet is in the
+      project's private companion repository (`deliverables/gate3-demonstration-sheet.pdf`); every P0-P3
+      task is ticked and
       every acceptance item is owned with a test behind every closed one
 
 ### P4 — close
@@ -1133,9 +1134,9 @@ minute rather than a meeting:
       nothing about the next one
       - the second run reuses E0's recorded configuration, so it is one repeat rather than a new
         experiment: a seed change with everything else pinned is what this measures
-- [x] **P4-09** Submission package · @FrozenYty · **delivered 11-29**: the package is at
-      `local/aquavision/submissions/2026-11-29-final/` and its `MANIFEST.md` names the commit every
-      file was built from, with each file's SHA-256 and a `manifest.sha256` to check them: `srs-en.pdf`
+- [x] **P4-09** Submission package · @FrozenYty · **delivered 11-29**: the package is in the project's
+      private companion repository, under `submissions/2026-11-29-final/`, and its `MANIFEST.md` names the
+      commit every file was built from, with each file's SHA-256 and a `manifest.sha256` to check them: `srs-en.pdf`
       (83 pages), `traceability-en.pdf` (57), `test-report-en.pdf` (13) and `plan.pdf` (30) rendered from
       the Markdown at that commit with the figures embedded, plus `aquavision-70896e3.zip`, the
       `git archive` of the same tree. `checks.txt` in the same folder records the run at that commit:
@@ -1232,7 +1233,8 @@ minute rather than a meeting:
       passes `pytest -q`, and a one-line rollback is written in `runbook`
 - [x] **P4-16** Submission self-audit · @IkeaFyj · **delivered 11-29, against a written basis instead of a
       rubric**: the course supplies no grading scheme - the lead confirmed it on 11-29 and none is in the
-      repository or `local/aquavision/reference/` - so the task was redefined on the lead's instruction to
+      repository or the project's private reference material - so the task was redefined on the lead's
+      instruction to
       audit against **SRS Table 8-1's 36 acceptance items plus the submission deliverables**.
       `docs/self-audit-en/zh.md` records the basis, the 36-item state (22 closed, 13 manual, 1 open), the
       deliverable table with its evidence, and the three defects the audit found: the retake-marking item
