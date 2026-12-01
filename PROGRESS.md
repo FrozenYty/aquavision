@@ -1,5 +1,15 @@
 ## 2026-12-01
 
+- **P4-13: the delivered DDL runs on MySQL 8.0 in CI, with no local MySQL.** The course script is a
+  deliverable kept outside the repository and nothing here has MySQL, so the script is copied
+  byte-for-byte to `tests/fixtures/` (SHA-256 `6a1937c1…aada8`, provenance note beside it) and a new
+  `mysql` CI job starts a `mysql:8.0` service container, creates the database, loads the script, runs
+  `scripts/verify_mysql_schema.py` and always prints `SHOW TABLES`, the species rows, the foreign-key rows
+  and the table-level unique rows. The green run (job/142522009296) reports: DDL exit 0; tables 14/14;
+  species_dict 4/4; foreign keys 16/16; table-level unique constraints 2/2 - all OK. The verifier's
+  arithmetic and refusals are unit-tested without MySQL (9 passed, 1 live skip). No local MySQL is needed,
+  and the acceptance stays a run, not a review.
+
 - **P4-21: the metric tables are generated, not typed.** Lane B had not started this task, so the lead
   executed it to unblock the metric chain: `scripts/report_metrics.py` reads `train_experiment` rows (the
   repo's own DSN helpers) or a JSON export and emits Markdown + JSON with the AL-01..AL-07 table, a

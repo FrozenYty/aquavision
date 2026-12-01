@@ -1188,19 +1188,23 @@ minute rather than a meeting:
       browser, the batch worker, review submission and the demo reset - those stay `P4-07`'s. · done when one command runs the slice end to
       end against a fresh database and prints the numbers a rehearsal needs - frames captured, boxes
       drawn, per-class counts, elapsed time - so `P4-07` is a run rather than a walkthrough
-- [ ] **P4-13** The delivered MySQL script has actually run · @chemflowers · the design deliverable's DDL
+- [x] **P4-13** The delivered MySQL script has actually run · @chemflowers · **delivered 12-01 in CI by the
+      lead**: no machine here has MySQL (and no Docker), so the DDL runs on a **MySQL 8.0 service
+      container** in CI instead. The course file (`database-script-v1.0.sql`, 24,296 B, SHA-256
+      `6a1937c1…aada8`) is committed byte-for-byte as `tests/fixtures/database-script-v1.0.sql` with a
+      provenance note; the `mysql` job creates the database, loads the script, runs
+      `scripts/verify_mysql_schema.py`, and always prints `SHOW TABLES`, the species rows, the foreign-key
+      rows and the table-level unique rows as the job-log evidence. The green run
+      (actions/runs/46612787118/job/142522009296) prints: DDL exit code 0; tables 14 expected 14 OK;
+      species_dict rows 4 expected 4 OK; foreign keys 16 expected 16 OK; table-level unique constraints 2
+      expected 2 OK. `tests/test_verify_mysql_schema.py` covers the counts and every refusal without MySQL
+      (9 passed, 1 live case skipped); the fixture hash is checked against the course file. No local MySQL
+      is needed; the acceptance does not become "reviewed" · the design deliverable's DDL
       was generated from `server/app/models.py` and checked only statically, so nobody has executed it yet ·
-      done when `mysql -u … -p < database-script-v1.0.sql` exits 0 on MySQL 8.0, `SHOW TABLES` lists the
+      done when the DDL load exits 0 on MySQL 8.0 (now the CI service), `SHOW TABLES` lists the
       fourteen tables, the four `species_dict` rows are present, and the sixteen foreign keys plus the two
-      table-level unique constraints appear in `information_schema`; paste the run's output in the PR. The
-      file is a course deliverable kept outside the repository — ask @FrozenYty for it, and report what the
-      server printed, not that it "looks fine". If he has no MySQL 8 instance, the task moves to whoever
-      does; the acceptance does not become "reviewed".
-      - **blocked 11-29: this machine has neither MySQL nor Docker.** `mysql`, `mysqld`, `mariadb` and
-        `docker` are all absent, so the script cannot be executed here and must not be ticked on a static
-        check. The DDL is `local/aquavision/submissions/2026-11-27-design-v1.1/database-script-v1.0.sql`,
-        outside the repository. It needs a machine with **MySQL 8.0**; the acceptance output above is what
-        closes it, not a review.
+      table-level unique constraints appear in `information_schema`; the run's output is in the job log
+      linked above.
 - [ ] **P4-14** The five demo screens, drilled · @chemflowers · done when each of the five screens the demo
       touches opens from a cold start in at most two clicks, shows no mock data and no placeholder text,
       logs no console error, and is timed at under twenty seconds per screen
