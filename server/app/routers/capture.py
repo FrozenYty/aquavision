@@ -22,6 +22,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
@@ -303,6 +304,30 @@ def list_frames(
 @router.get("/frames/{frame_id}")
 def get_frame(frame_id: str, db: SessionDep) -> dict[str, object]:
     return ok(serializers.frame(_asset(db, frame_id)))
+
+
+@router.get("/frames/{frame_id}/image")
+def get_frame_image(frame_id: str, db: SessionDep, settings: SettingsDep) -> FileResponse:
+    """The stored JPEG for one frame, as bytes rather than an envelope.
+
+    The result-detail and review pages render `frame.image_url` in an `<img>`, so this route has to
+    answer with the file itself. The stored path comes from the database, and a path is data that
+    can be wrong: it is resolved under the configured data root and refused unless it stays inside
+    it - the read-side counterpart of the upload's segment check (P3-26), and the same containment
+    `reports.download_report` applies to a report file.
+    """
+    asset = _asset(db, frame_id)
+    root = Path(settings.data_dir).resolve()
+    path = (root / asset.file_path).resolve()
+    if not path.is_relative_to(root):
+        raise ApiError(NOT_FOUND, "帧图像路径不在数据目录内，拒绝读取")
+    if not path.is_file():
+        raise ApiError(
+            NOT_FOUND,
+            f"帧图像文件已丢失（{asset.file_path}），无法显示。请确认 AV_DATA_DIR 指向的目录"
+            "完整，或重新采集这一帧。",
+        )
+    return FileResponse(path, media_type="image/jpeg")
 
 
 @router.get("/frames/{frame_id}/objects")

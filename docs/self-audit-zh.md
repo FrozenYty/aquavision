@@ -36,7 +36,7 @@ GATE P3/P4 和 `P4-07` 中现场演示。
 |---|---|---|
 | 需求基线 | `docs/srs-en/zh.md`；验收表就是上面的基准 | 完整 |
 | 设计与架构 | `docs/design-en/zh.md`、`docs/architecture-en/zh.md`、`docs/data-model-en/zh.md` | 完整 |
-| 接口契约 | `docs/api-contract-en/zh.md`；`tests/test_api_skeleton.py` 把挂载的操作与表绑定 | 完整（49 个操作） |
+| 接口契约 | `docs/api-contract-en/zh.md`；`tests/test_api_skeleton.py` 把挂载的操作与表绑定 | 完整（50 个操作） |
 | 追溯矩阵 | `docs/traceability-en/zh.md`；十三张图是当前构建（修订 1.6） | 完整；`tests/test_traceability.py` 守行规则 |
 | 测试文档 | `docs/test-plan-en/zh.md`、`docs/test-cases-en/zh.md`、`docs/test-report-en/zh.md` | 完整；报告写明跑了什么、跳过了什么、哪些是人工 |
 | 演示材料 | `docs/demo-script-en/zh.md`、`docs/demo-kit-card-en/zh.md`、`local/aquavision/deliverables/` 里的打印卡片 | 完整；彩排是 `P4-07` 的事 |

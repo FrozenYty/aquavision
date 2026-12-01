@@ -104,9 +104,9 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 直接说，并指到行：重拍标记（AC-07）；同帧基线与改进模型对比已经建好（P4-10），结果详情页可运行，但八分钟的演示流程不打开那张卡片；七项指标和大规模 GPU 数字还没记录（P4-04），交付的 MySQL 脚本还没实际执行（P4-13）。每个剩下的缺口都在 `docs/acceptance-checklist-zh.md` 第四节有一行；同帧对比由测试覆盖。依据：`docs/acceptance-checklist-zh.md` 第三、四节；`PLAN.md` P3-13、P4-10、P4-13；`tests/test_compare_frames.py`。
 
-### 问题九——49 条路由和 ADR 怎么核？
+### 问题九——50 条路由和 ADR 怎么核？
 
-契约列出 49 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 49`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 17 在 11-27 取代了 ADR 16 的两条规则，所以评委可能读到的是 16——`scripts/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
+契约列出 50 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 50`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 17 在 11-27 取代了 ADR 16 的两条规则，所以评委可能读到的是 16——`scripts/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
 
 ### 问题十——现场摄像头或装置坏了怎么办？
 

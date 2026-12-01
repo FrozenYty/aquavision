@@ -42,6 +42,8 @@ Never return a bare HTTP 500 with a stack trace. Wrap it as `50001` and log the 
 
 `POST /api/auth/login` returns a JWT. Send it as `Authorization: Bearer <token>`.
 
+The login response also sets an **HttpOnly `av_token` cookie**. A safe method (`GET`, `HEAD`) may present the token through that cookie, which is how a page's own `<img src>` and CSS backgrounds - requests the browser makes without a way to add a header - are authorised for `GET /api/frames/{frame_id}/image`. A state-changing request is never satisfied by the cookie alone: it still needs the header, so a cross-site form post cannot ride it. The token never travels in a query string.
+
 - Token lifetime: 8 hours; no refresh token for this project.
 - Roles: `observer`, `analyst`, `algo`, `admin`.
 - Permissions are enforced server-side; hiding a menu item is presentation only.
@@ -89,6 +91,7 @@ the number of routes is a consequence, not a target.
 | POST | `/api/tasks/{id}/cancel` | Cancel a task | FR-M3-02 | P0 |
 | POST | `/api/tasks/{id}/retry` | Retry a failed task | FR-M3-02 | P0 |
 | GET | `/api/frames/{frame_id}` | Frame detail | FR-M3-04 | P0 |
+| GET | `/api/frames/{frame_id}/image` | The stored JPEG for one frame | FR-M3-04 | P0 |
 | GET | `/api/frames/{frame_id}/objects` | Detection boxes | FR-M3-04 | P0 |
 | POST | `/api/review/frames/{frame_id}` | Submit a review | FR-M4-01 | P0 |
 | GET | `/api/review/frames/{frame_id}/versions` | Review version history | FR-M4-02 | P1 |
@@ -131,6 +134,7 @@ state rather than a blank chart.
 ```json
 {
   "frame_id": "20261103T193012-0042",
+  "image_url": "/api/frames/20261103T193012-0042/image",
   "session_id": "s-a3-001",
   "point_code": "A3",
   "captured_at": "2026-11-03T19:30:12.418+08:00",
@@ -139,6 +143,11 @@ state rather than a blank chart.
   "width": 1920, "height": 1080
 }
 ```
+
+`image_url` is the path of the stored JPEG, not an absolute host: `GET /api/frames/{frame_id}/image`
+serves those bytes with `Content-Type: image/jpeg`. The Frame object is what both `GET /api/frames`
+(the list) and `GET /api/frames/{frame_id}` (the detail) return, so both payloads carry the field,
+and a page works on whatever host answers it.
 
 The three components behind the score — sharpness, brightness, colour cast — are returned by
 `POST /api/capture/sessions/{id}/frames` in `quality_components` and are **not stored**: the frame table

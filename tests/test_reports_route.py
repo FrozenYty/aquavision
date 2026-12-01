@@ -251,6 +251,8 @@ def test_download_requires_a_signed_in_caller(tmp_path, monkeypatch):
             period_end="2026-11-02",
             basis="raw",
         )
+        # Sign-in also sets the GET-only cookie; this case is about a caller with neither credential.
+        client.cookies.clear()
         response = client.get(f"/api/reports/{report['report_code']}/file")
         assert response.status_code == 401
         assert response.json()["code"] == 40102

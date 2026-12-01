@@ -8,12 +8,12 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import or_, select
 
 from app import timebase
-from app.deps import SessionDep, SettingsDep, UserDep
+from app.deps import COOKIE_NAME, SessionDep, SettingsDep, UserDep
 from app.envelope import CONFLICT, UNAUTHENTICATED, ApiError, ok
 from app.models import SysLog, SysUser
 from app.security import issue_token, verify_password
@@ -39,7 +39,9 @@ def public_user(user: SysUser) -> dict[str, object]:
 
 
 @router.post("/login")
-def login(body: LoginBody, db: SessionDep, settings: SettingsDep) -> dict[str, object]:
+def login(
+    body: LoginBody, response: Response, db: SessionDep, settings: SettingsDep
+) -> dict[str, object]:
     user = db.scalar(
         select(SysUser).where(
             or_(
@@ -90,6 +92,18 @@ def login(body: LoginBody, db: SessionDep, settings: SettingsDep) -> dict[str, o
         )
     )
     db.commit()
+    # A page's `<img src>` and CSS backgrounds cannot send an Authorization header, so the token is
+    # also set as an HttpOnly cookie: safe methods may use it, state-changing ones still need the
+    # header (deps.get_current_user). Not `Secure` because the demo server is plain HTTP on loopback;
+    # SameSite=lax keeps it off cross-site form posts.
+    response.set_cookie(
+        COOKIE_NAME,
+        token,
+        max_age=settings.jwt_hours * 3600,
+        httponly=True,
+        samesite="lax",
+        path="/",
+    )
     return ok(
         {
             "token": token,

@@ -43,6 +43,8 @@
 
 `POST /api/auth/login` 返回 JWT，后续请求带 `Authorization: Bearer <token>`。
 
+登录响应同时设置 **HttpOnly 的 `av_token` cookie**。安全方法（`GET`、`HEAD`）可以通过该 cookie 出示 token，页面自己的 `<img src>` 和 CSS 背景图无法加请求头，正是靠它获得 `GET /api/frames/{frame_id}/image` 的授权。会改变状态的请求不能只靠 cookie 通过，仍须带请求头，因此跨站表单提交无法借 cookie 生效。token 从不出现在查询字符串里。
+
 - 令牌有效期 8 小时，本项目不做刷新令牌。
 - 角色：`observer`、`analyst`、`algo`、`admin`。
 - 权限在服务端校验，前端隐藏菜单只是展示层。
@@ -89,6 +91,7 @@ GET /api/frames?page=1&size=24&site=A3&start=2026-11-01&end=2026-11-03
 | POST | `/api/tasks/{id}/cancel` | 取消任务 | FR-M3-02 | P0 |
 | POST | `/api/tasks/{id}/retry` | 重试失败任务 | FR-M3-02 | P0 |
 | GET | `/api/frames/{frame_id}` | 帧详情 | FR-M3-04 | P0 |
+| GET | `/api/frames/{frame_id}/image` | 单帧的存量 JPEG | FR-M3-04 | P0 |
 | GET | `/api/frames/{frame_id}/objects` | 检测框 | FR-M3-04 | P0 |
 | POST | `/api/review/frames/{frame_id}` | 提交复核 | FR-M4-01 | P0 |
 | GET | `/api/review/frames/{frame_id}/versions` | 复核版本历史 | FR-M4-02 | P1 |
@@ -129,6 +132,7 @@ GET /api/frames?page=1&size=24&site=A3&start=2026-11-01&end=2026-11-03
 ```json
 {
   "frame_id": "20261103T193012-0042",
+  "image_url": "/api/frames/20261103T193012-0042/image",
   "session_id": "s-a3-001",
   "point_code": "A3",
   "captured_at": "2026-11-03T19:30:12.418+08:00",
@@ -137,6 +141,10 @@ GET /api/frames?page=1&size=24&site=A3&start=2026-11-01&end=2026-11-03
   "width": 1920, "height": 1080
 }
 ```
+
+`image_url` 是存量 JPEG 的路径，不是完整主机地址：`GET /api/frames/{frame_id}/image` 以
+`Content-Type: image/jpeg` 返回这些字节。`GET /api/frames`（列表）与 `GET /api/frames/{frame_id}`
+（详情）返回同一个帧对象，因此两处载荷都带这个字段，页面无论由哪个主机提供都能渲染出图片。
 
 总分背后的三个分项——清晰度、亮度、色偏——由
 `POST /api/capture/sessions/{id}/frames` 放在 `quality_components` 里返回，**不入库**：帧表只留总分与判定，

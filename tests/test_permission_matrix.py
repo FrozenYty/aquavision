@@ -77,6 +77,7 @@ MATRIX: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("GET", "/api/experiments", ALL_ROLES),
     ("GET", "/api/frames", ALL_ROLES),
     ("GET", "/api/frames/{frame_id}", ALL_ROLES),
+    ("GET", "/api/frames/{frame_id}/image", ALL_ROLES),
     ("GET", "/api/frames/{frame_id}/objects", ALL_ROLES),
     ("GET", "/api/hard-samples", ALL_ROLES),
     ("GET", "/api/messages", ALL_ROLES),
