@@ -213,11 +213,10 @@ def test_the_route_is_in_the_contract_and_the_permission_matrix():
     assert '"image_url": "/api/frames/20261103T193012-0042/image",' in contract
     assert '("GET", "/api/frames/{frame_id}/image", ALL_ROLES)' in matrix
 
+
 def test_login_sets_a_cookie_that_safe_gets_accept_and_writes_do_not(client):
     """A page's <img> cannot send the header; the cookie carries the token for GET only."""
-    login = client.post(
-        "/api/auth/login", json={"username": "admin", "password": "password123"}
-    )
+    login = client.post("/api/auth/login", json={"username": "admin", "password": "password123"})
     assert login.json()["code"] == 0
     cookie = login.headers["set-cookie"]
     assert "av_token=" in cookie
