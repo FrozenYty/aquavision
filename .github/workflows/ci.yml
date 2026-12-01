@@ -106,3 +106,95 @@ jobs:
         working-directory: firmware/main
         run: pio run
 
+  # P4-13: the delivered database script has to run, not only be reviewed. A MySQL service
+  # container makes that check reproducible on a machine with no MySQL installed; the script is a
+  # checked-in byte-for-byte copy under tests/fixtures (see its provenance note) because the course
+  # deliverable itself lives outside the repository.
+  mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: aquavision
+        ports:
+          - 3306:3306
+        # The container starts in parallel with the job; this health check is what the wait step reads.
+        options: >-
+          --health-cmd="mysqladmin ping --host=127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+          --health-start-period=20s
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_DATABASE: aquavision
+      # The throwaway service credential defined above; no other secret is involved.
+      MYSQL_PWD: root
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the MySQL client
+        run: |
+          # The server is in a container; the host still needs a client to load and inspect it.
+          # apt mirrors occasionally return 5xx, so retry instead of failing a schema check on one.
+          for attempt in 1 2 3; do
+            if sudo apt-get update && sudo apt-get install -y mysql-client; then
+              break
+            fi
+            echo "apt attempt ${attempt} failed; retrying in 10s" >&2
+            sleep 10
+          done
+          mysql --version
+
+      - name: Wait for the MySQL service
+        run: |
+          for attempt in $(seq 1 60); do
+            if mysqladmin --host=127.0.0.1 --port=3306 --user=root --silent ping; then
+              echo "MySQL answered after ${attempt} attempt(s)."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MySQL did not answer within 120 seconds." >&2
+          exit 1
+
+      - name: Create the aquavision database
+        run: |
+          mysql --host=127.0.0.1 --port=3306 --user=root --execute="CREATE DATABASE IF NOT EXISTS aquavision CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci"
+
+      - name: Load tests/fixtures/database-script-v1.0.sql
+        run: |
+          # The exit code is the evidence P4-13 asks for, so capture and print it before failing.
+          set +e
+          mysql --host=127.0.0.1 --port=3306 --user=root aquavision < tests/fixtures/database-script-v1.0.sql
+          status=$?
+          set -e
+          echo "database-script-v1.0.sql exit code: ${status}"
+          exit "${status}"
+
+      - name: Verify the schema (P4-13)
+        run: python scripts/verify_mysql_schema.py
+
+      - name: Print the schema evidence
+        if: always()
+        run: |
+          echo "::group::SHOW TABLES"
+          mysql --host=127.0.0.1 --port=3306 --user=root aquavision --execute="SHOW TABLES"
+          echo "::endgroup::"
+          echo "::group::species_dict rows"
+          mysql --host=127.0.0.1 --port=3306 --user=root aquavision --execute="SELECT species_id, class_code, cn_name FROM species_dict ORDER BY species_id"
+          echo "::endgroup::"
+          echo "::group::Foreign keys"
+          mysql --host=127.0.0.1 --port=3306 --user=root aquavision --execute="SELECT CONSTRAINT_NAME, TABLE_NAME, REFERENCED_TABLE_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = 'aquavision' ORDER BY TABLE_NAME, CONSTRAINT_NAME"
+          echo "::endgroup::"
+          echo "::group::Table-level unique constraints"
+          mysql --host=127.0.0.1 --port=3306 --user=root aquavision --execute="SELECT TABLE_NAME, INDEX_NAME, COUNT(*) AS column_count FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = 'aquavision' AND NON_UNIQUE = 0 GROUP BY TABLE_NAME, INDEX_NAME HAVING COUNT(*) > 1 ORDER BY TABLE_NAME"
+          echo "::endgroup::"
