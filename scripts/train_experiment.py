@@ -16,6 +16,7 @@ import json
 import platform
 import subprocess
 import sys
+from importlib import metadata
 from pathlib import Path
 
 import yaml
@@ -81,22 +82,25 @@ def config_hash(config: dict) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def env_versions() -> dict:
-    """The interpreter and the inference stack, read where it exists."""
+def env_versions(*, read_torch: bool = True) -> dict:
+    """The stack; a dry run reads metadata only, so it never imports torch or ultralytics."""
     versions = {"python": platform.python_version(), "platform": platform.platform()}
-    try:
-        import torch
-        import ultralytics
+    for name in ("torch", "ultralytics"):
+        try:
+            versions[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            versions[name] = "not installed"
+    if read_torch:
+        try:
+            import torch
 
-        versions.update(
-            torch=torch.__version__,
-            cuda=torch.version.cuda,
-            ultralytics=ultralytics.__version__,
-            cuda_available=bool(torch.cuda.is_available()),
-            gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
-        )
-    except ImportError as error:
-        versions[error.name] = "not installed"
+            versions.update(
+                cuda=torch.version.cuda,
+                cuda_available=bool(torch.cuda.is_available()),
+                gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+            )
+        except ImportError:
+            versions["torch"] = "not installed"
     return versions
 
 
@@ -110,9 +114,6 @@ def run_manifest(config: dict, *, git_commit: str, env: dict) -> dict:
             "snapshot": summary.get("snapshot", config["snapshot"]),
             "sha256": summary["manifest"]["sha256"],
             "lines": summary["manifest"]["lines"],
-            "splits": {
-                split: details["images"] for split, details in summary.get("splits", {}).items()
-            },
             "status": "frozen",
         }
     return {
@@ -262,13 +263,16 @@ def main() -> int:
         ).strip()
     except (OSError, subprocess.CalledProcessError):
         commit = "unknown"
-    manifest = run_manifest(config, git_commit=commit, env=env_versions())
+    manifest = run_manifest(
+        config, git_commit=commit, env=env_versions(read_torch=not args.dry_run)
+    )
     if args.dry_run:
         print(json.dumps(manifest, indent=2))
         return 0
 
     run_dir, metrics = train(config)
     metrics.update(config_sha256=manifest["config_sha256"], git_commit=manifest["git_commit"])
+    (run_dir / "run.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     metrics["exp_id"] = record_run(args.dsn or dsn_from_env(), config, metrics, manifest)
     print(json.dumps(metrics, indent=2))

@@ -1,8 +1,8 @@
 """Tests for scripts/train_experiment.py (P4-01b).
 
 The GPU parts are exercised by the runs; these tests pin what must not drift: the config digest, the
-run manifest's pins, the parser that turns the ultralytics result into the per-class table, the row
-that becomes the experiment table, and the dry run that must not import torch.
+run manifest's pins, the parser that turns the ultralytics result into the per-class table, and the
+dry run that must not import torch.
 """
 
 from __future__ import annotations
