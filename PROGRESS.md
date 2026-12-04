@@ -1,5 +1,22 @@
 ## 2026-12-04
 
+- **P4-02 E1: the colour-correction operator and its dataset copy are ready.** `scripts/color_correct.py`
+  implements AR-01's three operators deterministically; a first version (full grey-world, red
+  compensation 0.5) turned algae-covered rock magenta on a sample pair, so the operator blends
+  grey-world at 0.5 and compensates red at 0.2, with CLAHE 2.0/8 on the LAB lightness - channel means
+  move from 89/171/82 to 93/133/97 without the cast. `scripts/prepare_color_dataset.py` applies it
+  once to the frozen lists and the unchanged test split, producing `data/dataset-e1`
+  (5639/990/1111); `configs/experiments/E1.yaml` is E0's configuration with only the identity fields
+  and the data path changed (`labels` points at E0's byte-identical file). Four tests pin
+  determinism, the channel-mean move, shape and the copy's byte-identical
+  labels. The official E1 run (100 epochs, same seed and schedule, best epoch 72 by val at 0.8221)
+  was evaluated on test **once**: mAP@0.5 **0.8347**, mAP@0.5:0.95 **0.6308**, mean recall 0.7564,
+  471.8 fps, 3.139 M params - against E0's 0.8400 / 0.6400 / 0.7747, i.e. **-0.0053, -0.0092 and
+  -0.0183**. The correction as implemented does not help; AL-04's +0.03 is not met and the run is
+  recorded as a negative instead of retuned. Per class on test: holothurian recall 0.787,
+  strongylocentrotus 0.827, chlamys 0.571, asterias 0.840 - chlamys still misses AL-03. Row
+  `exp_id 3` carries the run; the improvement claim must come from E2/E3 and the ablation.
+
 - **P4-01c: the official E0 is trained on the frozen snapshot, evaluated once and registered.**
   `scripts/train_experiment.py --config configs/experiments/E0.yaml --deliver` trained YOLOv8n for 100
   epochs (SGD, lr0 0.01, batch 16, 640, seed 42) on the frozen 5639/990 split (dataset digest
