@@ -1,5 +1,14 @@
 ## 2026-12-04
 
+- **P4-01b: one configuration becomes one run and one row.** `scripts/train_experiment.py` reads
+  `configs/experiments/E0.yaml`, hashes it into a run manifest with the frozen snapshot's digest, the
+  git commit and the environment, trains, evaluates the test split once, writes `metrics.json`
+  (totals plus per-class recall) into the run directory and inserts the `train_experiment` row; a
+  baseline run clears the flag on older rows, so the metric tables have one control. `--dry-run`
+  prints the manifest without torch. Three tests pin the digest, the manifest pins and the per-class
+  parser; before the script existed they failed at collection. Delivery, `--evaluate-only` and the
+  row-level test are the immediately following PR, so this one stays under the 400-line cap.
+
 - **P4-01a: the snapshot is frozen on a dataset the documented command reproduces.** The first freeze
   ran on the 11-04 produce; G2 caught that `--seed` entered `prepare_dataset.py` on 11-10, and seed 42
   reproduces only 322 of its 1000 val images. The dataset was regenerated with the current script
