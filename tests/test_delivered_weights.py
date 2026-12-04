@@ -53,21 +53,20 @@ def _relative(version: Path, name: str) -> str:
     return f"models/{version.name}/{name}"
 
 
-def test_the_delivered_version_holds_exactly_three_tracked_files() -> None:
+def test_each_delivered_version_tracks_exactly_three_files() -> None:
     versions = _versions()
     assert versions, "models/ holds no delivered version, so a clean clone has nothing to register"
 
-    tracked = _tracked("models")
     for version in versions:
-        names = sorted(entry.name for entry in version.iterdir())
-        assert names == sorted(DELIVERED_FILES), (
-            f"{version.name} holds {names}; ADR 13 tracks exactly {sorted(DELIVERED_FILES)}"
+        # The directory may hold the delivery's local pieces (ONNX, log, report); git tracks only
+        # the three ADR 13 names, which is what a clone receives.
+        tracked = _tracked(f"models/{version.name}")
+        expected = {_relative(version, name) for name in DELIVERED_FILES}
+        assert tracked == expected, (
+            f"{version.name} tracks {sorted(tracked)}; ADR 13 tracks exactly {sorted(expected)}"
         )
         for name in DELIVERED_FILES:
             assert (version / name).stat().st_size > 0, f"{_relative(version, name)} is empty"
-            assert _relative(version, name) in tracked, (
-                f"{_relative(version, name)} is not tracked, so a clone does not have it"
-            )
 
 
 def test_the_labels_follow_the_species_dictionary_order() -> None:
@@ -120,23 +119,29 @@ def test_a_fresh_database_registers_the_delivered_version_with_a_portable_path(
     engine = engine_from_dsn(dsn)
     try:
         with Session(engine) as session:
-            online = list(session.scalars(select(ModelVersion).where(ModelVersion.is_online == 1)))
-            assert len(online) == 1, f"a fresh database has {len(online)} online versions"
-            row = online[0]
-            assert row.weight_path == f"models/{row.version_name}/best.pt"
-            assert row.labels_path == f"models/{row.version_name}/labels.txt"
-            # Activation refuses a row without metrics (P3-03); a delivered one has all of them.
-            for column in ("map50", "map50_95", "recall_avg", "fps", "params_m"):
-                assert getattr(row, column) is not None, f"{column} is empty on an online version"
+            rows = list(session.scalars(select(ModelVersion).order_by(ModelVersion.model_id)))
     finally:
         engine.dispose()
 
-    # The stored path must survive the move to another machine: the app resolves it against the
-    # repository root, and what it resolves to is a file git carries.
-    resolved = resolve_weight_path(row.weight_path)
-    assert resolved.is_relative_to(REPO)
-    assert resolved.is_file(), f"{row.weight_path} does not resolve to a file: {resolved}"
-    assert row.weight_path in _tracked("models")
+    assert {row.version_name for row in rows} == {version.name for version in versions}
+    online = [row for row in rows if row.is_online == 1]
+    # One delivered version goes online on a fresh database; with several, `init_db.py` registers
+    # all of them as candidates and the operator activates the one to serve.
+    assert [row.version_name for row in online] == (
+        [versions[0].name] if len(versions) == 1 else []
+    ), f"a fresh database has online {[row.version_name for row in online]}"
+
+    for row in rows:
+        assert row.weight_path == f"models/{row.version_name}/best.pt"
+        assert row.labels_path == f"models/{row.version_name}/labels.txt"
+        # Activation refuses a row without metrics (P3-03); a delivered one has all of them.
+        for column in ("map50", "map50_95", "recall_avg", "fps", "params_m"):
+            assert getattr(row, column) is not None, f"{column} is empty on {row.version_name}"
+        # The stored path must survive the move to another machine.
+        resolved = resolve_weight_path(row.weight_path)
+        assert resolved.is_relative_to(REPO)
+        assert resolved.is_file(), f"{row.weight_path} does not resolve to a file: {resolved}"
+        assert row.weight_path in _tracked("models")
 
 
 def test_the_development_database_online_version_points_at_the_delivered_weight() -> None:
