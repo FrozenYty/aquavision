@@ -1,16 +1,21 @@
 ## 2026-12-04
 
-- **P4-01a: the training snapshot is frozen, and the freeze caught a real test leak.** `scripts/freeze_dataset.py`
-  recomputed a 64-bit difference hash for all 7782 prepared images and found **37 groups with members on
-  both sides of the official test boundary** - the same pictures stored twice with different bytes, so
-  the md5 manifest could never see them. Dropping the test copies would move the frozen 1111-image set;
-  the snapshot drops the 40 train/val copies instead (`train.txt` 5641, `val.txt` 990), keeps the test
-  split byte-identical to `test-manifest.txt` (sha-256
-  `0b27919dbc6ded194420eb0f3ef7b8cade9e27089c71885eecd9c8c993f954d1`) and re-checks that no dhash
-  group crosses a split (0 groups, largest 5). The frozen manifest pins all 7742 kept files - sha-256
-  `16a6504851a6565e8f8cfd7bbed5b4136c7da855d9848c6a8a82a4bb0049aa05` - and `--check` recomputes it,
-  refusing a changed byte by name; the red proof switches the leak filter off and the build refuses
-  the group. The 85:15 ratio survives (5641/6631 = 85.07 %); per-class counts and the 40 names are in
+- **P4-01a: the training snapshot is frozen on a dataset the documented command reproduces.** The first
+  freeze ran on the 11-04 `data/dataset` produce, and the G2 review caught the provenance gap: `--seed`
+  entered `prepare_dataset.py` on 11-10, six days after that split was dealt, so `--seed 42` reproduced
+  a different val set (322 of 1000 images in common - the reviewer searched seeds 0..20000 and found no
+  match). The dataset was regenerated with the current script (`python scripts/prepare_dataset.py
+  --seed 42`: 5671 / 1000 / 1111, test split byte-identical to the committed `test-manifest.txt`,
+  sha-256 `0b27919d...`) and frozen.
+- **The freeze found a real test leak, twice.** A dhash64 pass over all 7782 images found **37 groups
+  with members on both sides of the official test boundary** - the same pictures stored twice with
+  different bytes, so the md5 manifest could never see them. Dropping the test copies would move the
+  frozen 1111; the snapshot drops the 40 train/val copies instead (`train.txt` 5641, `val.txt` 990;
+  37 direct, 3 transitive members of a cross group), keeps the test split byte-identical, and re-checks
+  that no group crosses a split (0 groups, largest 5). The frozen manifest pins all 7742 kept files:
+  sha-256 `d8070d40da7290787ac21440a0815cda55fac1c04ac0cc911d8888e770a9575e`; `--check` recomputes it,
+  refusing a changed byte by name, and the red proof switches the leak filter off so the build refuses
+  the group. The 85:15 ratio survives (5641/6631 = 85.07 %); per-class counts and the drop list are in
   `data/frozen/snapshot.json`, which stays out of git with the dataset.
 
 ## 2026-12-01
