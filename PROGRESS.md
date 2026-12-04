@@ -1,3 +1,18 @@
+## 2026-12-04
+
+- **P4-01a: the training snapshot is frozen, and the freeze caught a real test leak.** `scripts/freeze_dataset.py`
+  recomputed a 64-bit difference hash for all 7782 prepared images and found **37 groups with members on
+  both sides of the official test boundary** - the same pictures stored twice with different bytes, so
+  the md5 manifest could never see them. Dropping the test copies would move the frozen 1111-image set;
+  the snapshot drops the 40 train/val copies instead (`train.txt` 5641, `val.txt` 990), keeps the test
+  split byte-identical to `test-manifest.txt` (sha-256
+  `0b27919dbc6ded194420eb0f3ef7b8cade9e27089c71885eecd9c8c993f954d1`) and re-checks that no dhash
+  group crosses a split (0 groups, largest 5). The frozen manifest pins all 7742 kept files - sha-256
+  `16a6504851a6565e8f8cfd7bbed5b4136c7da855d9848c6a8a82a4bb0049aa05` - and `--check` recomputes it,
+  refusing a changed byte by name; the red proof switches the leak filter off and the build refuses
+  the group. The 85:15 ratio survives (5641/6631 = 85.07 %); per-class counts and the 40 names are in
+  `data/frozen/snapshot.json`, which stays out of git with the dataset.
+
 ## 2026-12-01
 
 - **Project-private material moved out of the workspace.** On 12-01 the workspace's project-local area was
