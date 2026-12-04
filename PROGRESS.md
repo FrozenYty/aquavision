@@ -8,7 +8,13 @@
   once to the frozen lists and the unchanged test split, producing `data/dataset-e1`
   (5639/990/1111); `configs/experiments/E1.yaml` is E0's configuration with only the data path
   changed. Four tests pin determinism, the channel-mean move, shape and the copy's byte-identical
-  labels. The E1 run and its delta against E0 follow in this PR.
+  labels. The official E1 run (100 epochs, same seed and schedule, best epoch 72 by val at 0.8221)
+  was evaluated on test **once**: mAP@0.5 **0.8347**, mAP@0.5:0.95 **0.6308**, mean recall 0.7564,
+  471.8 fps, 3.139 M params - against E0's 0.8400 / 0.6400 / 0.7747, i.e. **-0.0053, -0.0092 and
+  -0.0183**. The correction as implemented does not help; AL-04's +0.03 is not met and the run is
+  recorded as a negative instead of retuned. Per class on test: holothurian recall 0.787,
+  strongylocentrotus 0.827, chlamys 0.571, asterias 0.840 - chlamys still misses AL-03. Row
+  `exp_id 3` carries the run; the improvement claim must come from E2/E3 and the ablation.
 
 - **P4-01c: the official E0 is trained on the frozen snapshot, evaluated once and registered.**
   `scripts/train_experiment.py --config configs/experiments/E0.yaml --deliver` trained YOLOv8n for 100
