@@ -117,13 +117,24 @@ def test_script_creates_the_missing_database_directory(tmp_path: Path):
     assert result.returncode == 0, result.stderr
     assert db.is_file()
 
+    delivered = [
+        entry
+        for entry in (ROOT / "models").iterdir()
+        if entry.is_dir() and (entry / "best.pt").is_file()
+    ]
     eng = create_engine(f"sqlite:///{db}")
     try:
         with Session(eng) as session:
-            online = list(session.scalars(select(ModelVersion).where(ModelVersion.is_online == 1)))
+            rows = list(session.scalars(select(ModelVersion)))
     finally:
         eng.dispose()
-    assert len(online) == 1, "the delivered model version must be registered as the online one"
+    assert {row.version_name for row in rows} == {entry.name for entry in delivered}
+    online = [row for row in rows if row.is_online == 1]
+    # One delivered version goes online on a fresh database; with several, init_db registers all of
+    # them as candidates and the operator activates the one to serve.
+    assert [row.version_name for row in online] == (
+        [delivered[0].name] if len(delivered) == 1 else []
+    )
 
 
 def test_the_hard_sample_pool_index_is_part_of_the_schema(engine: Engine):
