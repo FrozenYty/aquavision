@@ -8,8 +8,8 @@
   tracked files, the report and a missing weight. Six tests pass; the core landed in #264.
 
 - **T1 label review: three confirmed defects, one label corrected and two frames excluded.** Two
-  independent reviewers inspected the 200-image sample (one covered all 200, the other 80 and is
-  completing the rest); their seven disagreements were adjudicated at full zoom. Confirmed:
+  independent reviewers inspected the 200-image sample (both covered all 200; the second pass added
+  no further defects); their seven disagreements were adjudicated at full zoom. Confirmed:
   `train-1508` had a holothurian box on sand with no cucumber (box removed), `train-1213` had a large
   unlabelled urchin at the centre (frame excluded), `train-1639` is too dark to judge (frame
   excluded); the other four claims did not survive scrutiny. The frames are in
