@@ -4,8 +4,8 @@
   `scripts/train_experiment.py --config configs/experiments/E0.yaml --deliver` trained YOLOv8n for 100
   epochs (SGD, lr0 0.01, batch 16, 640, seed 42) on the frozen 5639/990 split (dataset digest
   `fdef4650...`) and evaluated the test split **once**: mAP@0.5 **0.8400**, mAP@0.5:0.95 **0.6400**,
-  mean recall 0.7747, 472 fps, 3.139 M params. Row `exp_id 2` carries every column with
-  `is_baseline=1`, and the exploratory row's flag was cleared. Per class on test: holothurian 0.795
+  mean recall 0.7747, 472 fps, 3.139 M params. Row `exp_id 2` fills every metric and hyperparameter column, has
+  `is_baseline=1` and links `model_version_id 2` after registration; the exploratory row's flag was cleared. Per class on test: holothurian 0.795
   recall, strongylocentrotus 0.854, **chlamys 0.590**, asterias 0.859 - AL-01/AL-02 pass, **AL-03
   misses on chlamys** (217 test boxes against 7201 urchin boxes), recorded rather than averaged away.
   `models/v8n-E0/` holds best.pt, best.onnx (12.8 MB), labels.txt, metrics.json, the training log and
