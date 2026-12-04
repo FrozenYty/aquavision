@@ -1,3 +1,17 @@
+## 2026-12-04
+
+- **P4-01a: the snapshot is frozen on a dataset the documented command reproduces.** The first freeze
+  ran on the 11-04 produce; G2 caught that `--seed` entered `prepare_dataset.py` on 11-10, and seed 42
+  reproduces only 322 of its 1000 val images. The dataset was regenerated with the current script
+  (5671/1000/1111, test split byte-identical to `test-manifest.txt`) and frozen.
+- **The freeze found a real test leak.** A dhash64 pass over all 7782 images found 37 groups with
+  members on both sides of the test boundary - the same pictures stored twice with different bytes.
+  The snapshot drops the 40 train/val copies (`train.txt` 5641, `val.txt` 990), keeps the test split
+  byte-identical, and re-checks that no group crosses a split (0, largest 5). The frozen manifest pins
+  7742 files, sha-256 `d8070d40da7290787ac21440a0815cda55fac1c04ac0cc911d8888e770a9575e`;
+  `--check` refuses a changed byte by name. 85:15 survives (85.07 %); per-class counts and the drop
+  list are in `data/frozen/snapshot.json` (not committed).
+
 ## 2026-12-01
 
 - **Project-private material moved out of the workspace.** On 12-01 the workspace's project-local area was
