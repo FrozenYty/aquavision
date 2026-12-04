@@ -16,6 +16,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 import yaml
+from app.db import engine_from_dsn
+from app.models import TrainExperiment
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
@@ -84,3 +88,49 @@ def test_a_dry_run_needs_no_torch(tmp_path: Path) -> None:
     )
     assert completed.returncode == 0, completed.stderr
     assert "config_sha256" in completed.stdout
+
+
+def test_the_row_is_recorded_and_a_baseline_clears_the_old_flag(tmp_path: Path) -> None:
+    dsn = f"sqlite:///{(tmp_path / 'runs.db').as_posix()}"
+    manifest = {
+        "config_sha256": "b" * 64,
+        "git_commit": "c" * 40,
+        "dataset": {"snapshot": "S", "sha256": "d" * 64},
+    }
+    metrics = {"map50": 0.7, "map50_95": 0.5, "recall_avg": 0.66, "fps": 400.0, "params_m": 3.14}
+    harness.record_run(dsn, {**CONFIG, "experiment": "OLD", "baseline": True}, metrics, manifest)
+    exp_id = harness.record_run(
+        dsn, {**CONFIG, "experiment": "E0", "baseline": True}, metrics, manifest
+    )
+    engine = engine_from_dsn(dsn)
+    with Session(engine) as session:
+        rows = session.scalars(select(TrainExperiment).order_by(TrainExperiment.exp_id)).all()
+        assert session.get(TrainExperiment, exp_id).exp_name == "E0"
+        assert [row.is_baseline for row in rows] == [0, 1]
+        assert rows[-1].dataset_snapshot == "S"
+
+
+def test_delivery_writes_the_tracked_files_and_the_local_report(tmp_path: Path) -> None:
+    run = tmp_path / "runs" / "E-test"
+    (run / "weights").mkdir(parents=True)
+    (run / "weights" / "best.pt").write_bytes(b"weights")
+    (run / "results.csv").write_text("epoch,map50\n1,0.7\n", encoding="utf-8")
+    labels = tmp_path / "labels.txt"
+    labels.write_text("holothurian\nstrongylocentrotus\nchlamys\nasterias\n", encoding="utf-8")
+    metrics = {"map50": 0.7, "map50_95": 0.5, "recall_avg": 0.66, "fps": 400.0, "params_m": 3.14}
+    version_dir = tmp_path / "models" / "v8n-E-test"
+
+    paths = harness.deliver(run, version_dir, labels, metrics, export=False)
+
+    assert {path.name for path in paths} >= {"best.pt", "labels.txt", "metrics.json", "report.md"}
+    assert (version_dir / "best.pt").read_bytes() == b"weights"
+    assert json.loads((version_dir / "metrics.json").read_text(encoding="utf-8"))["map50"] == 0.7
+    assert "# Evaluation report" in (version_dir / "report.md").read_text(encoding="utf-8")
+
+
+def test_delivery_refuses_a_missing_weight(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as exc:
+        harness.deliver(
+            tmp_path / "run", tmp_path / "models" / "v", tmp_path / "labels.txt", {}, export=False
+        )
+    assert "best.pt" in str(exc.value)

@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import platform
+import shutil
 import subprocess
 import sys
 from importlib import metadata
@@ -195,6 +196,57 @@ def record_run(dsn: str, config: dict, metrics: dict, manifest: dict) -> int:
         return row.exp_id
 
 
+def render_report(metrics: dict) -> str:
+    """The evaluation report: totals, then one row per class from the same evaluation."""
+    lines = [
+        "# Evaluation report",
+        "",
+        "| Metric | Value |",
+        "|---|---|",
+        f"| mAP@0.5 | {metrics['map50']:.4f} |",
+        f"| mAP@0.5:0.95 | {metrics['map50_95']:.4f} |",
+        f"| Recall (average) | {metrics['recall_avg']:.4f} |",
+        f"| FPS | {metrics['fps']:.2f} |",
+        f"| Parameters (M) | {metrics['params_m']:.3f} |",
+        "",
+        "| Class | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |",
+        "|---|---|---|---|---|",
+    ]
+    for code, row in metrics.get("per_class", {}).items():
+        lines.append(
+            f"| {code} | {row['precision']:.4f} | {row['recall']:.4f} | "
+            f"{row['map50']:.4f} | {row['map50_95']:.4f} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def deliver(run_dir: Path, version_dir: Path, labels: Path, metrics: dict, *, export: bool) -> list:
+    """Copy the delivered set into `models/<version>/`; three files are tracked, the rest are local."""
+    best = run_dir / "weights" / "best.pt"
+    if not best.is_file():
+        raise SystemExit(f"{run_dir}: best.pt is missing, so there is nothing to deliver")
+    version_dir.mkdir(parents=True, exist_ok=True)
+    written = [version_dir / "best.pt", version_dir / "labels.txt"]
+    shutil.copy2(best, written[0])
+    shutil.copy2(labels, written[1])
+    if (log := run_dir / "results.csv").is_file():
+        shutil.copy2(log, version_dir / "results.csv")
+        written.append(version_dir / "results.csv")
+    (version_dir / "metrics.json").write_text(
+        json.dumps(metrics, indent=2) + "\n", encoding="utf-8"
+    )
+    written.append(version_dir / "metrics.json")
+    (version_dir / "report.md").write_text(render_report(metrics), encoding="utf-8")
+    written.append(version_dir / "report.md")
+    if export:
+        from ultralytics import YOLO
+
+        onnx = Path(YOLO(str(best)).export(format="onnx", imgsz=metrics.get("imgsz", 640)))
+        shutil.copy2(onnx, version_dir / onnx.name)
+        written.append(version_dir / onnx.name)
+    return written
+
+
 def evaluate(model_path: Path, config: dict) -> dict:
     """Run the model on the frozen test split once; return the parsed metrics."""
     from ultralytics import YOLO
@@ -253,6 +305,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--evaluate-only", action="store_true")
+    parser.add_argument("--weights", type=Path, default=None)
+    parser.add_argument("--deliver", action="store_true")
     parser.add_argument("--dsn", default=None)
     args = parser.parse_args()
 
@@ -270,12 +325,30 @@ def main() -> int:
         print(json.dumps(manifest, indent=2))
         return 0
 
+    if args.evaluate_only:
+        weights = args.weights or (REPO / "models" / config["version"] / "best.pt")
+        metrics = evaluate(weights, config)
+        metrics.update(config_sha256=manifest["config_sha256"], git_commit=manifest["git_commit"])
+        (weights.parent / "metrics.json").write_text(
+            json.dumps(metrics, indent=2) + "\n", encoding="utf-8"
+        )
+        (weights.parent / "report.md").write_text(render_report(metrics), encoding="utf-8")
+        print(json.dumps(metrics, indent=2))
+        return 0
+
     run_dir, metrics = train(config)
     metrics.update(config_sha256=manifest["config_sha256"], git_commit=manifest["git_commit"])
     (run_dir / "run.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     metrics["exp_id"] = record_run(args.dsn or dsn_from_env(), config, metrics, manifest)
     print(json.dumps(metrics, indent=2))
+    if args.deliver:
+        labels = REPO / config.get("labels", "models/v8n-E0-exploratory/labels.txt")
+        written = deliver(
+            run_dir, REPO / "models" / config["version"], labels, metrics, export=True
+        )
+        for path in written:
+            print(f"delivered: {path.relative_to(REPO).as_posix()}")
     return 0
 
 
