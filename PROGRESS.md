@@ -1,5 +1,23 @@
 ## 2026-12-04
 
+- **P4-01b (companion): delivery, re-runnable evaluation and the row test.** `--deliver` copies
+  best.pt, labels, the training log, `metrics.json` and a per-class `report.md` into
+  `models/<version>/` and exports ONNX; `--evaluate-only --weights ...` regenerates the evaluation
+  and its report from a saved weight without retraining; `record_run` inserts the row and a baseline
+  run clears older flags, asserted on a temp SQLite database, and delivery is asserted for the three
+  tracked files, the report and a missing weight. Six tests pass; the core landed in #264.
+
+- **T1 label review: three confirmed defects, one label corrected and two frames excluded.** Two
+  independent reviewers inspected the 200-image sample (both covered all 200; the second pass added
+  no further defects); their seven disagreements were adjudicated at full zoom. Confirmed:
+  `train-1508` had a holothurian box on sand with no cucumber (box removed), `train-1213` had a large
+  unlabelled urchin at the centre (frame excluded), `train-1639` is too dark to judge (frame
+  excluded); the other four claims did not survive scrutiny. The frames are in
+  `data/dataset-excluded/`, and the snapshot was re-frozen before any official run: train 5639 /
+  val 990 / test 1111, manifest 7740 lines, SHA-256
+  `fdef46508546b42cffd7d724e336f0dc3fe2f336078a69771001c636a8c91668`; the test split still matches
+  `test-manifest.txt`, 0 groups cross splits. D2's merged entry is history, not rewritten.
+
 - **P4-01b: one configuration becomes one run and one row.** `scripts/train_experiment.py` reads
   `configs/experiments/E0.yaml`, hashes it into a run manifest with the frozen snapshot's digest, the
   commit and a metadata-only environment, trains, evaluates once, writes `metrics.json` and
