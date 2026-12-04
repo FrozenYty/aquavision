@@ -1,5 +1,15 @@
 ## 2026-12-04
 
+- **P4-02 E1: the colour-correction operator and its dataset copy are ready.** `scripts/color_correct.py`
+  implements AR-01's three operators deterministically; a first version (full grey-world, red
+  compensation 0.5) turned algae-covered rock magenta on a sample pair, so the operator blends
+  grey-world at 0.5 and compensates red at 0.2, with CLAHE 2.0/8 on the LAB lightness - channel means
+  move from 89/171/82 to 93/133/97 without the cast. `scripts/prepare_color_dataset.py` applies it
+  once to the frozen lists and the unchanged test split, producing `data/dataset-e1`
+  (5639/990/1111); `configs/experiments/E1.yaml` is E0's configuration with only the data path
+  changed. Four tests pin determinism, the channel-mean move, shape and the copy's byte-identical
+  labels. The E1 run and its delta against E0 follow in this PR.
+
 - **P4-01c: the official E0 is trained on the frozen snapshot, evaluated once and registered.**
   `scripts/train_experiment.py --config configs/experiments/E0.yaml --deliver` trained YOLOv8n for 100
   epochs (SGD, lr0 0.01, batch 16, 640, seed 42) on the frozen 5639/990 split (dataset digest
