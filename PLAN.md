@@ -966,8 +966,8 @@ minute rather than a meeting:
       the snapshot was frozen before the run (seed-42 produce, 5639/990/1111, manifest
       `fdef4650...`, 7740 lines), and E0 was trained for 100 epochs and evaluated once on the test
       split — mAP@0.5 0.8400, mAP@0.5:0.95 0.6400 (AC-30 passes), mean recall 0.7747 with chlamys
-      0.590 (the AL-03/AC-31 miss is recorded for P4-04, not averaged away); row `exp_id 2` with
-      `is_baseline=1`, `models/v8n-E0/` delivered and registered as a candidate · done when the snapshot is
+      0.590 (the AL-03 miss is recorded for P4-04, not averaged away); row `exp_id 2` with
+      `is_baseline=1`, `models/v8n-E0/` delivered and registered as a candidate; evidence: `tests/test_e0_acceptance.py` · done when the snapshot is
       frozen **before** the first official run — name, split, seed and manifest written down — and E0
       is recorded with every metric column filled
       - freezing first is the point: a baseline trained on a moving dataset cannot be compared to
