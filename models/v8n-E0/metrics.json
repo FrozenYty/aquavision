@@ -1,0 +1,44 @@
+{
+  "map50": 0.840007533011804,
+  "map50_95": 0.6399754958315622,
+  "recall_avg": 0.774651035992202,
+  "fps": 472.08817944579425,
+  "params_m": 3.138732,
+  "inference_ms": 2.1182483348215695,
+  "per_class": {
+    "holothurian": {
+      "precision": 0.8346843631951409,
+      "recall": 0.7954922073825352,
+      "map50": 0.8607919057205216,
+      "map50_95": 0.6225470098891848
+    },
+    "strongylocentrotus": {
+      "precision": 0.8889405772718659,
+      "recall": 0.8537703096792112,
+      "map50": 0.9159086107587598,
+      "map50_95": 0.7232728027731734
+    },
+    "chlamys": {
+      "precision": 0.7574193456709635,
+      "recall": 0.5899356863130021,
+      "map50": 0.6616025245911981,
+      "map50_95": 0.4844052464659053
+    },
+    "asterias": {
+      "precision": 0.8816292560025062,
+      "recall": 0.8594059405940594,
+      "map50": 0.9217270909767362,
+      "map50_95": 0.7296769241979855
+    }
+  },
+  "imgsz": 640,
+  "epochs": 100,
+  "batch_size": 16,
+  "seed": 42,
+  "dataset_ref": "DUO-85:15-frozen",
+  "weights": "models/v8n-E0/best.pt",
+  "config_sha256": "d342f5e81b7dc95bfacdff2d295dc656e85c41f084ed923dcd5e1b89f5535cbe",
+  "git_commit": "0de6300e6b1ea399b17d43e1b1c32f7b1f536143",
+  "exp_id": 2,
+  "onnx": "models/v8n-E0/best.onnx"
+}

@@ -1,5 +1,19 @@
 ## 2026-12-04
 
+- **P4-01c: the official E0 is trained on the frozen snapshot, evaluated once and registered.**
+  `scripts/train_experiment.py --config configs/experiments/E0.yaml --deliver` trained YOLOv8n for 100
+  epochs (SGD, lr0 0.01, batch 16, 640, seed 42) on the frozen 5639/990 split (dataset digest
+  `fdef4650...`) and evaluated the test split **once**: mAP@0.5 **0.8400**, mAP@0.5:0.95 **0.6400**,
+  mean recall 0.7747, 472 fps, 3.139 M params. Row `exp_id 2` carries every column with
+  `is_baseline=1`, and the exploratory row's flag was cleared. Per class on test: holothurian 0.795
+  recall, strongylocentrotus 0.854, **chlamys 0.590**, asterias 0.859 - AL-01/AL-02 pass, **AL-03
+  misses on chlamys** (217 test boxes against 7201 urchin boxes), recorded rather than averaged away.
+  `models/v8n-E0/` holds best.pt, best.onnx (12.8 MB), labels.txt, metrics.json, the training log and
+  the evaluation report; `scripts/register_model.py models/v8n-E0 --no-activate` registered it as a
+  candidate. The ONNX export failed inside the run because the environment's onnx/ml_dtypes were
+  ABI-mismatched against numpy; it was exported after repairing the environment (numpy 2.4.6, cv2 5.1.0,
+  onnx 1.23.2) and the export is recorded here rather than hidden.
+
 - **P4-01b (companion): delivery, re-runnable evaluation and the row test.** `--deliver` copies
   best.pt, labels, the training log, `metrics.json` and a per-class `report.md` into
   `models/<version>/` and exports ONNX; `--evaluate-only --weights ...` regenerates the evaluation
