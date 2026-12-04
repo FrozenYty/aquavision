@@ -122,6 +122,12 @@
   capture, result detail, and review image checks; the trend and report preview passed.
   `PLAN.md` records both timings and the follow-ups for the live camera and stored frame images.
 
+- **P4-19: connected preflight and local favicon.** A clean Edge profile requested
+  `/favicon.ico` on sign-in and received 404. The icon uses the existing brand colors; the
+  regression test failed before adding it and passed afterward. The 13-page browser rerun
+  observed only the local app origin and zero resource or console errors at a 1920 x 1080
+  viewport. The physical radio-off rehearsal remains open.
+
 ## 2026-11-29
 
 - **P3-12: the three failures an operator must be able to act on - two already were, one was not.** The

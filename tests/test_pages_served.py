@@ -56,6 +56,12 @@ def test_static_assets_are_served(client):
         assert len(response.text) > 500, path
 
 
+def test_the_browser_tab_icon_is_served_on_the_application_origin(client):
+    response = client.get("/favicon.ico")
+    assert response.status_code == 200
+    assert response.content.startswith(b"\x00\x00\x01\x00")
+
+
 def test_the_api_still_wins_over_the_catch_all_mount(client):
     """The static mount is registered last, so every /api route must answer before it."""
     response = client.get("/api/health")
