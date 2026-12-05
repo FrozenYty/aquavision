@@ -32,6 +32,15 @@
   override (`scripts/ema.py: trainer_class`), after the rebuild and the weight transfer; the harness
   passes that trainer class to `YOLO.train`. E2 is re-run from this branch; its row and delta follow.
 
+- **P4-02 E2: the attention block also loses to E0, by a little.** The clean re-run (100 epochs, same
+  data, seed and schedule as E1; the checkpoint verifies `EMADetect` with three EMA blocks and 3.152 M
+  parameters) selected epoch 81 by validation (mAP@0.5 0.8232) and was evaluated on test **once**:
+  mAP@0.5 **0.8331**, mAP@0.5:0.95 **0.6362**, mean recall 0.7432, 489.2 fps, 3.152 M parameters -
+  against E0's 0.8400 / 0.6400 / 0.7747, i.e. **-0.0069, -0.0038 and -0.0315**. Precision rises on
+  every class (strongylocentrotus 0.889 -> 0.928) while recall falls on every class; chlamys recall
+  0.571 still misses AL-03 and AL-04's +0.03 is not met. The run is a measured negative, not retuned;
+  the campaign's improvement claim now rests on E3 and the ablation. Row `exp_id 4` carries it.
+
 ## 2026-12-04
 
 - **P4-02 E1: the colour-correction operator and its dataset copy are ready.** `scripts/color_correct.py`
