@@ -1,3 +1,24 @@
+## 2026-12-05
+
+- **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
+  is Ouyang et al.'s efficient multi-scale attention: channels are split into groups, a shared 1x1
+  conv builds horizontal and vertical attention maps, GroupNorm and a 3x3 conv give two tensors whose
+  cross-attention weights rescale the input. It preserves the channel count, so it wraps the three
+  feature maps the detection head consumes without touching the backbone or the head's weights;
+  `EMADetect` runs one EMA per level before the original head, and `train_experiment.py` installs it
+  when the config says `attention: ema`, recording the choice in the run manifest.
+  `configs/experiments/E2.yaml` is E1's configuration with the identity fields changed and that one
+  key added. Tests pin the block's shape and determinism, the wrapper's stride/class/output contract
+  (torch environment) and the harness manifest key plus its no-op path.
+
+- **A wrapped checkpoint only loads where `ema` is importable.** `torch.save` pickles
+  `ema.EMADetect` into `best.pt`; loading it from the repository root without `scripts/` on the path
+  fails with `ModuleNotFoundError: No module named 'ema'` (reproduced on a toy save/load). Training
+  and `--evaluate-only` are unaffected because the harness puts `scripts/` on the path. If an
+  attention model is ever the delivered version, the class must move to an importable package (for
+  example `server/app/ema.py`, pickled as `app.ema.EMADetect`) or the delivered version must not
+  depend on it. Recorded now; decided at D11.
+
 ## 2026-12-04
 
 - **P4-02 E1: the colour-correction operator and its dataset copy are ready.** `scripts/color_correct.py`

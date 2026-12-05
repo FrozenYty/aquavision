@@ -128,6 +128,7 @@ def run_manifest(config: dict, *, git_commit: str, env: dict) -> dict:
         "optimizer": config["optimizer"],
         "imgsz": config["imgsz"],
         "augment": config.get("augment", {}),
+        "attention": config.get("attention", "none"),
         "dataset": dataset,
         "git_commit": git_commit,
         "env": env,
@@ -276,11 +277,20 @@ def evaluate(model_path: Path, config: dict) -> dict:
     return metrics
 
 
+def apply_attention(model, config: dict):
+    """Wrap the detection head when the config names an attention block (P4-02 E2)."""
+    if config.get("attention") == "ema":
+        from ema import wrap_detect
+
+        model.model.model[-1] = wrap_detect(model.model.model[-1])
+    return model
+
+
 def train(config: dict) -> tuple[Path, dict]:
     """Train, then evaluate once on the test split; return the run directory and the metrics."""
     from ultralytics import YOLO
 
-    model = YOLO(config["model"])
+    model = apply_attention(YOLO(config["model"]), config)
     train_args = {key: config[key] for key in TRAIN_KEYS if key in config}
     train_args.update(
         data=config["data"],
