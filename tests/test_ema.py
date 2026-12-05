@@ -28,6 +28,18 @@ def test_the_block_preserves_shape_and_is_deterministic() -> None:
     assert torch.equal(first, second)
 
 
+def test_the_trainer_wraps_the_model_after_the_rebuild() -> None:
+    from ultralytics.models.yolo.detect import DetectionTrainer
+    from ultralytics.nn.tasks import DetectionModel
+
+    trainer_cls = ema.trainer_class()
+    assert issubclass(trainer_cls, DetectionTrainer)
+
+    model = ema.wrap_model(DetectionModel("yolov8n.yaml", nc=4))
+    assert type(model.model[-1]).__name__ == "EMADetect"
+    assert model.model[-1].nc == 4
+
+
 def test_the_wrapper_keeps_the_head_attributes_and_output() -> None:
     from ultralytics.nn.modules import Detect
 

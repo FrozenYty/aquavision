@@ -19,6 +19,19 @@
   example `server/app/ema.py`, pickled as `app.ema.EMADetect`) or the delivered version must not
   depend on it. Recorded now; decided at D11.
 
+- **The first E2 attempt is invalid and is recorded, not reported.** The run finished 100 epochs and
+  wrote row `exp_id 4`, but its checkpoint holds a plain `Detect` head: `YOLO.train` does not train
+  the in-memory model - it rebuilds one through the trainer's `get_model` and transfers the checkpoint
+  into it - so the wrapper installed before `train()` was discarded. Worse, the wrapped source head
+  hid the pretrained class branch from that transfer, which rebuilt it at the YAML width (64) instead
+  of the checkpoint's (80), so the run is not even a clean no-attention control: its test mAP@0.5
+  0.8310 / mAP@0.5:0.95 0.6258 is **not** E2 and is excluded from the experiment tables. The run
+  directory is `runs/detect/runs/E2-invalid-2026-12-05`, its row was deleted so the table cannot show
+  a non-EMA run under the E2 name, and its single test-set evaluation is counted (campaign total so
+  far: E0 one, E1 one, this attempt one). The fix installs the wrapper in a `DetectionTrainer.get_model`
+  override (`scripts/ema.py: trainer_class`), after the rebuild and the weight transfer; the harness
+  passes that trainer class to `YOLO.train`. E2 is re-run from this branch; its row and delta follow.
+
 ## 2026-12-04
 
 - **P4-02 E1: the colour-correction operator and its dataset copy are ready.** `scripts/color_correct.py`

@@ -53,13 +53,6 @@ def test_the_manifest_records_the_attention_block(tmp_path: Path) -> None:
     assert harness.run_manifest(ema, git_commit="0" * 40, env={})["attention"] == "ema"
 
 
-def test_attention_without_a_request_leaves_the_model_alone() -> None:
-    model = SimpleNamespace(model=SimpleNamespace(model=[object()]))
-    head = model.model.model[-1]
-    assert harness.apply_attention(model, {}) is model
-    assert model.model.model[-1] is head
-
-
 def test_metrics_carry_per_class_recall_in_the_dictionary_order() -> None:
     names = {0: "holothurian", 1: "strongylocentrotus", 2: "chlamys", 3: "asterias"}
     box = SimpleNamespace(

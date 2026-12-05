@@ -277,20 +277,16 @@ def evaluate(model_path: Path, config: dict) -> dict:
     return metrics
 
 
-def apply_attention(model, config: dict):
-    """Wrap the detection head when the config names an attention block (P4-02 E2)."""
-    if config.get("attention") == "ema":
-        from ema import wrap_detect
-
-        model.model.model[-1] = wrap_detect(model.model.model[-1])
-    return model
-
-
 def train(config: dict) -> tuple[Path, dict]:
     """Train, then evaluate once on the test split; return the run directory and the metrics."""
     from ultralytics import YOLO
 
-    model = apply_attention(YOLO(config["model"]), config)
+    model = YOLO(config["model"])
+    trainer = None
+    if config.get("attention") == "ema":
+        from ema import trainer_class
+
+        trainer = trainer_class()
     train_args = {key: config[key] for key in TRAIN_KEYS if key in config}
     train_args.update(
         data=config["data"],
@@ -302,7 +298,7 @@ def train(config: dict) -> tuple[Path, dict]:
     )
     for key, value in config.get("augment", {}).items():
         train_args.setdefault(key, value)
-    model.train(**train_args)
+    model.train(trainer=trainer, **train_args)
     trainer = getattr(model, "trainer", None)
     run_dir = Path(trainer.save_dir) if trainer else Path(config["project"]) / config["name"]
     best = run_dir / "weights" / "best.pt"

@@ -85,3 +85,26 @@ class EMADetect(nn.Module):
 def wrap_detect(detect: nn.Module) -> EMADetect:
     """Wrap a loaded detection head; returns the wrapper that owns it."""
     return EMADetect(detect)
+
+
+def wrap_model(model: nn.Module) -> nn.Module:
+    """Wrap a built detection model's head; returns the model for chaining."""
+    model.model[-1] = wrap_detect(model.model[-1])
+    return model
+
+
+def trainer_class():
+    """A DetectionTrainer that installs the wrapper after the rebuild and the weight transfer.
+
+    `YOLO.train` does not train the in-memory model: it rebuilds one through `get_model` and
+    transfers the checkpoint into it. Wrapping before `train()` would hide the source Detect from
+    that transfer - the head's class branch is then rebuilt at the YAML width instead of the
+    checkpoint's, and the wrapper is discarded. `get_model` is the seam.
+    """
+    from ultralytics.models.yolo.detect import DetectionTrainer
+
+    class EMATrainer(DetectionTrainer):
+        def get_model(self, cfg=None, weights=None, verbose=True):
+            return wrap_model(super().get_model(cfg=cfg, weights=weights, verbose=verbose))
+
+    return EMATrainer
