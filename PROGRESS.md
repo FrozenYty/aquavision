@@ -1,3 +1,46 @@
+## 2026-12-05
+
+- **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
+  is Ouyang et al.'s efficient multi-scale attention: channels are split into groups, a shared 1x1
+  conv builds horizontal and vertical attention maps, GroupNorm and a 3x3 conv give two tensors whose
+  cross-attention weights rescale the input. It preserves the channel count, so it wraps the three
+  feature maps the detection head consumes without touching the backbone or the head's weights;
+  `EMADetect` runs one EMA per level before the original head, and `train_experiment.py` installs it
+  when the config says `attention: ema`, recording the choice in the run manifest.
+  `configs/experiments/E2.yaml` is E1's configuration with the identity fields changed and that one
+  key added. Tests pin the block's shape and determinism, the wrapper's stride/class/output contract
+  (torch environment) and the harness manifest key plus its no-op path.
+
+- **A wrapped checkpoint only loads where `ema` is importable.** `torch.save` pickles
+  `ema.EMADetect` into `best.pt`; loading it from the repository root without `scripts/` on the path
+  fails with `ModuleNotFoundError: No module named 'ema'` (reproduced on a toy save/load). Training
+  and `--evaluate-only` are unaffected because the harness puts `scripts/` on the path. If an
+  attention model is ever the delivered version, the class must move to an importable package (for
+  example `server/app/ema.py`, pickled as `app.ema.EMADetect`) or the delivered version must not
+  depend on it. Recorded now; decided at D11.
+
+- **The first E2 attempt is invalid and is recorded, not reported.** The run finished 100 epochs and
+  wrote row `exp_id 4`, but its checkpoint holds a plain `Detect` head: `YOLO.train` does not train
+  the in-memory model - it rebuilds one through the trainer's `get_model` and transfers the checkpoint
+  into it - so the wrapper installed before `train()` was discarded. Worse, the wrapped source head
+  hid the pretrained class branch from that transfer, which rebuilt it at the YAML width (64) instead
+  of the checkpoint's (80), so the run is not even a clean no-attention control: its test mAP@0.5
+  0.8310 / mAP@0.5:0.95 0.6260 is **not** E2 and is excluded from the experiment tables. The run
+  directory is `runs/detect/runs/E2-invalid-2026-12-05`, its row was deleted so the table cannot show
+  a non-EMA run under the E2 name, and its single test-set evaluation is counted (campaign total so
+  far: E0 one, E1 one, this attempt one). The fix installs the wrapper in a `DetectionTrainer.get_model`
+  override (`scripts/ema.py: trainer_class`), after the rebuild and the weight transfer; the harness
+  passes that trainer class to `YOLO.train`. E2 is re-run from this branch; its row and delta follow.
+
+- **P4-02 E2: the attention block also loses to E0, by a little.** The clean re-run (100 epochs, same
+  data, seed and schedule as E1; the checkpoint verifies `EMADetect` with three EMA blocks and 3.152 M
+  parameters) selected epoch 81 by validation (mAP@0.5 0.8232) and was evaluated on test **once**:
+  mAP@0.5 **0.8331**, mAP@0.5:0.95 **0.6362**, mean recall 0.7432, 489.2 fps, 3.152 M parameters -
+  against E0's 0.8400 / 0.6400 / 0.7747, i.e. **-0.0069, -0.0038 and -0.0315**. Precision rises on
+  every class (strongylocentrotus 0.889 -> 0.928) while recall falls on every class; chlamys recall
+  0.571 still misses AL-03 and AL-04's +0.03 is not met. The run is a measured negative, not retuned;
+  the campaign's improvement claim now rests on E3 and the ablation. Row `exp_id 4` carries it.
+
 ## 2026-12-04
 
 - **P4-02 E1: the colour-correction operator and its dataset copy are ready.** `scripts/color_correct.py`

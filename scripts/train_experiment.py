@@ -128,6 +128,7 @@ def run_manifest(config: dict, *, git_commit: str, env: dict) -> dict:
         "optimizer": config["optimizer"],
         "imgsz": config["imgsz"],
         "augment": config.get("augment", {}),
+        "attention": config.get("attention", "none"),
         "dataset": dataset,
         "git_commit": git_commit,
         "env": env,
@@ -281,6 +282,11 @@ def train(config: dict) -> tuple[Path, dict]:
     from ultralytics import YOLO
 
     model = YOLO(config["model"])
+    trainer = None
+    if config.get("attention") == "ema":
+        from ema import trainer_class
+
+        trainer = trainer_class()
     train_args = {key: config[key] for key in TRAIN_KEYS if key in config}
     train_args.update(
         data=config["data"],
@@ -292,7 +298,7 @@ def train(config: dict) -> tuple[Path, dict]:
     )
     for key, value in config.get("augment", {}).items():
         train_args.setdefault(key, value)
-    model.train(**train_args)
+    model.train(trainer=trainer, **train_args)
     trainer = getattr(model, "trainer", None)
     run_dir = Path(trainer.save_dir) if trainer else Path(config["project"]) / config["name"]
     best = run_dir / "weights" / "best.pt"
