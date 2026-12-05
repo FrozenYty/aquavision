@@ -6,13 +6,15 @@ grouped feature tensors, and their cross-attention weights rescale the input. It
 channel count, so it can wrap the three feature maps the detection head consumes without touching the
 backbone or the head's own weights.
 
-`wrap_detect` replaces the loaded model's head with `EMADetect`, which applies one EMA per level and
-then calls the original head. Wrapping after `YOLO("yolov8n.pt")` keeps every pretrained weight; the
-three EMA blocks are the only new parameters.
+`wrap_detect` wraps a detection head with `EMADetect`, which applies one EMA per level and then calls
+the original head. The wrapper keeps the head's pretrained weights; the three EMA blocks are the only
+new parameters. It must be installed after `YOLO.train`'s rebuild - see `trainer_class`, which wraps
+inside `DetectionTrainer.get_model`; wrapping the in-memory YOLO before `train()` is discarded by the
+rebuild and also hides the source Detect from the weight transfer.
 
 Usage (inside training):
-    from ema import wrap_detect
-    model.model.model[-1] = wrap_detect(model.model.model[-1])
+    from ema import trainer_class
+    model.train(trainer=trainer_class(), ...)
 """
 
 from __future__ import annotations

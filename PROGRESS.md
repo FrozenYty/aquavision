@@ -25,7 +25,7 @@
   into it - so the wrapper installed before `train()` was discarded. Worse, the wrapped source head
   hid the pretrained class branch from that transfer, which rebuilt it at the YAML width (64) instead
   of the checkpoint's (80), so the run is not even a clean no-attention control: its test mAP@0.5
-  0.8310 / mAP@0.5:0.95 0.6258 is **not** E2 and is excluded from the experiment tables. The run
+  0.8310 / mAP@0.5:0.95 0.6260 is **not** E2 and is excluded from the experiment tables. The run
   directory is `runs/detect/runs/E2-invalid-2026-12-05`, its row was deleted so the table cannot show
   a non-EMA run under the E2 name, and its single test-set evaluation is counted (campaign total so
   far: E0 one, E1 one, this attempt one). The fix installs the wrapper in a `DetectionTrainer.get_model`
