@@ -59,6 +59,15 @@
   0.8648 from 0.8608 and the other three fall slightly; chlamys recall 0.541. Row `exp_id 5`. All
   three improvement directions are negative on their own; the ablation decides the delivery.
 
+- **P4-03 ablation: two one-factor runs are queued to separate the components.**
+  `configs/experiments/A2.yaml` is E0's data and schedule with the EMA attention only; `A3.yaml`
+  the same with the published WIoU v3 loss only. E2 and E3 were stacks (colour correction + EMA,
+  then + WIoU), so neither isolates its component; with E1's row (colour correction alone) these
+  give the one-factor-at-a-time table the delivery decision needs. Both run 100 epochs, seed 42,
+  and each evaluates the frozen test split once (campaign evaluation count: 6 before, 8 after).
+  The tank fine-tune half of P4-03 remains **blocked**: the snapshot holds no tank images, and the
+  frozen test split must not be used as a substitute.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
