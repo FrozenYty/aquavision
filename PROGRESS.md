@@ -20,6 +20,16 @@
   loss against the untouched CIoU forward on synthetic boxes (ratio about 0.28, within [0.05, 2]);
   without the fix the same test sees the N-fold inflation. E3 is re-run; its row and delta follow.
 
+- **P4-02 E3: WIoU v3 also loses to E0, and the three-component stack is negative overall.** The
+  clean re-run (100 epochs, E2's data and schedule with the WIoU v3 box loss; the checkpoint verifies
+  the same `EMADetect` head and 3.152 M parameters) selected epoch 77 by validation (mAP@0.5 0.8279)
+  and was evaluated on test **once**: mAP@0.5 **0.8298**, mAP@0.5:0.95 **0.6178**, mean recall
+  0.7382, 434.9 fps, 3.152 M parameters - against E0's 0.8400 / 0.6400 / 0.7747, i.e. **-0.0102,
+  -0.0222 and -0.0365**. AL-05 still holds (92.1% of E0's FPS) but AL-04's +0.03 is not met.
+  Precision rises on every class again while recall falls; chlamys recall 0.539 is the weakest it has
+  been. As run, none of the three stacked components improves the baseline; the ablation (E0+E2,
+  E0+E3) must show whether any carries signal alone before the delivery decision. Row `exp_id 5`.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
