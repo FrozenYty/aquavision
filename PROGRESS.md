@@ -50,6 +50,15 @@
   outside the block and a test now asserts the mean moves under gradients (1.0 -> 0.9953 on the
   synthetic batch) and stays put under `no_grad`. No run was spent on it.
 
+- **P4-02 E3 (published WIoU v3): negative too, the smallest regression of the three.** The
+  corrected run (100 epochs, E2's data and schedule; the checkpoint verifies `EMADetect` and 3.152 M
+  parameters) selected epoch 77 by validation (mAP@0.5 0.8232) and was evaluated on test **once**:
+  mAP@0.5 **0.8358**, mAP@0.5:0.95 **0.6344**, mean recall 0.7507, 448.9 fps, 3.152 M parameters -
+  against E0's 0.8400 / 0.6400 / 0.7747, i.e. **-0.0042, -0.0055 and -0.0240**. AL-05 holds at 95.1%
+  of E0's FPS and AL-06 at +0.44%; AL-04's +0.03 is not met. Per class, holothurian mAP@0.5 rises to
+  0.8648 from 0.8608 and the other three fall slightly; chlamys recall 0.541. Row `exp_id 5`. All
+  three improvement directions are negative on their own; the ablation decides the delivery.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
