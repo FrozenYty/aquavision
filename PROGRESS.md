@@ -1,3 +1,16 @@
+## 2026-12-06
+
+- **P4-02 E3: the WIoU v3 box loss and its guard are ready; the run follows.** `scripts/wiou.py`
+  replaces the CIoU term of ultralytics' `BboxLoss` with Wise-IoU v3: the IoU loss is weighted by a
+  dynamic focusing factor built from the distance between the prediction and target centres relative
+  to the enclosing box, normalised by a running mean; DFL is untouched. `train_experiment.py` patches
+  the loss before training when the config says `loss: wiou`, records the choice in the run manifest,
+  and registers a callback that aborts the run after the first epoch if the patched forward never ran
+  - the E2 incident's lesson: a config key is not evidence that the code took effect.
+  `configs/experiments/E3.yaml` is E2's configuration with the identity fields changed and
+  `loss: wiou` added. Tests pin the focusing factor's growth, the installed forward, finite terms and
+  the call count. The E3 run and its delta against E0 follow in this PR.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
