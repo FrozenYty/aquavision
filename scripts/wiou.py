@@ -1,14 +1,19 @@
 """WIoU v3 box loss (P4-02 E3, SRS AR-03).
 
-Replaces the CIoU term of ultralytics' `BboxLoss` with Wise-IoU v3: the IoU loss of a prediction is
-weighted by a dynamic focusing factor built from the distance between the prediction and target
-centres relative to the enclosing box, normalised by a running mean of that ratio. Low-quality
-predictions are focused on without a hand-set threshold; the DFL term is untouched.
+Replaces the CIoU term of ultralytics' `BboxLoss` with Wise-IoU v3 (arXiv:2301.10051, eq. 17-22).
+For xyxy boxes L = r * R_WIoU * (1 - IoU), where
 
-The patch is process-wide and is installed by `train_experiment.py` before training when the config
-says `loss: wiou`. `call_count()` lets the harness prove the patched forward actually ran: it is
-checked after the first epoch, and a run whose patch never took effect is aborted instead of being
-reported as a WIoU result.
+- R_WIoU = exp(d^2 / (W_g^2 + H_g^2)): squared centre distance over the smallest **enclosing** box
+  (the box term is detached, as in the reference implementation);
+- beta is the detached IoU loss over its running mean, and r = beta / (delta * alpha ** (beta - delta))
+  is non-monotonic, so neither the highest- nor the lowest-quality boxes dominate the gradient.
+
+The DFL term is untouched. Constants are the paper's (alpha 1.9, delta 3); the running mean uses the
+reference implementation's momentum 0.01 (that repository's newer defaults are alpha 1.7 / delta 2.7).
+The mean is updated only when gradients are enabled, so validation passes do not move it.
+
+`call_count()` lets the harness prove the patched forward actually ran: it is checked after the first
+epoch, and a run whose patch never took effect is aborted instead of being reported as a WIoU result.
 
 Usage:
     from wiou import patch
@@ -22,32 +27,37 @@ from ultralytics.utils.loss import BboxLoss, bbox2dist
 from ultralytics.utils.metrics import bbox_iou
 
 ALPHA = 1.9
-MOMENTUM = 0.9
+DELTA = 3.0
+MOMENTUM = 0.01
 
 #: The CIoU forward this module replaces; kept so tests can compare against the untouched loss.
 _ORIGINAL_FORWARD = BboxLoss.forward
 
 
 class _State:
-    """The running mean of the distance ratio and the call count; one per process."""
+    """The running mean of the IoU loss and the call count; one per process (one training run)."""
 
-    delta = 1.0
+    iou_mean = 1.0
     calls = 0
 
 
-def focusing_factor(
-    pred: torch.Tensor, target: torch.Tensor, state: _State = _State
-) -> torch.Tensor:
-    """WIoU v3's r: beta / (delta * alpha), with beta in [0, 1] and delta a running mean."""
-    pred_cx, pred_cy = (pred[:, 0] + pred[:, 2]) / 2, (pred[:, 1] + pred[:, 3]) / 2
-    target_cx, target_cy = (target[:, 0] + target[:, 2]) / 2, (target[:, 1] + target[:, 3]) / 2
-    distance = (pred_cx - target_cx) ** 2 + (pred_cy - target_cy) ** 2
-    width = (torch.max(pred[:, 0], target[:, 0]) - torch.min(pred[:, 2], target[:, 2])).abs()
-    height = (torch.max(pred[:, 1], target[:, 1]) - torch.min(pred[:, 3], target[:, 3])).abs()
-    beta = (distance / (width**2 + height**2 + 1e-7)).clamp(0.0, 1.0)
-    with torch.no_grad():
-        state.delta = (1.0 - MOMENTUM) * state.delta + MOMENTUM * float(beta.mean())
-    return beta.detach() / (state.delta * ALPHA)
+def ratio(pred: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """R_WIoU = exp(d^2 / (W_g^2 + H_g^2)) for xyxy boxes; the enclosing box term is detached."""
+    pred_xy = (pred[..., :2] + pred[..., 2:4]) / 2
+    target_xy = (target[..., :2] + target[..., 2:4]) / 2
+    min_coord = torch.minimum(pred[..., :4], target[..., :4])
+    max_coord = torch.maximum(pred[..., :4], target[..., :4])
+    wh_box = max_coord[..., 2:4] - min_coord[..., :2]
+    l2_box = (wh_box**2).sum(-1, keepdim=True)
+    d_center = pred_xy - target_xy
+    l2_center = (d_center**2).sum(-1, keepdim=True)
+    return torch.exp(l2_center / (l2_box.detach() + 1e-7))
+
+
+def focusing_factor(loss_iou: torch.Tensor, state: _State = _State) -> torch.Tensor:
+    """r = beta / (delta * alpha ** (beta - delta)) with beta the detached loss over its mean."""
+    beta = loss_iou.detach() / state.iou_mean
+    return beta / (DELTA * torch.pow(ALPHA, beta - DELTA))
 
 
 def patched_forward(
@@ -66,10 +76,13 @@ def patched_forward(
     _State.calls += 1
     fg_mask = fg_mask.nonzero(as_tuple=True)
     weight = target_scores[fg_mask].sum(-1, keepdim=True)
-    iou = bbox_iou(pred_bboxes[fg_mask], target_bboxes[fg_mask], xywh=False, CIoU=False)
-    # bbox_iou returns (N, 1); a (N,) factor would broadcast to (N, N) and inflate the sum by N.
-    factor = focusing_factor(pred_bboxes[fg_mask], target_bboxes[fg_mask]).unsqueeze(-1)
-    loss_iou = (factor * (1.0 - iou) * weight).sum() / target_scores_sum
+    pred, target = pred_bboxes[fg_mask], target_bboxes[fg_mask]
+    loss_iou = 1.0 - bbox_iou(pred, target, xywh=False, CIoU=False)
+    with torch.no_grad():
+        if torch.is_grad_enabled():
+            _State.iou_mean = (1.0 - MOMENTUM) * _State.iou_mean + MOMENTUM * float(loss_iou.mean())
+    loss_iou = focusing_factor(loss_iou) * ratio(pred, target) * loss_iou
+    loss_iou = (loss_iou * weight).sum() / target_scores_sum
 
     if self.dfl_loss:
         target_ltrb = bbox2dist(anchor_points, target_bboxes, self.dfl_loss.reg_max - 1)

@@ -29,6 +29,21 @@
   Precision rises on every class again while recall falls; chlamys recall 0.539 is the weakest it has
   been. As run, none of the three stacked components improves the baseline; the ablation (E0+E2,
   E0+E3) must show whether any carries signal alone before the delivery decision. Row `exp_id 5`.
+  **Superseded by the entry below: that run was not WIoU v3 and its numbers are not E3.**
+
+- **G2 caught that the "WIoU v3" loss was not WIoU v3; the run is invalidated and the loss is
+  re-implemented.** The review compared the module with arXiv:2301.10051 (eq. 17-22) and the
+  reference implementation: our beta was a clamped centre-distance ratio, not the detached IoU loss
+  over its mean; r was monotonic instead of beta/(delta*alpha**(beta-delta)); R_WIoU was absent; and
+  the "enclosing box" width was computed as max(x1)-min(x2), the intersection or gap. So that run
+  measured a custom distance-weighted IoU loss, not AR-03. The 0.8298 test row is not E3: its run
+  directory is renamed `runs/detect/runs/E3-wrong-loss-2026-12-06`, row `exp_id 5` is deleted, and
+  its single test-set evaluation is counted (campaign total becomes 6 after the new E3).
+  `scripts/wiou.py` now follows the paper: beta = detached IoU loss over its running mean (momentum
+  0.01, updated only with gradients on), r = beta/(3*1.9**(beta-3)), R_WIoU =
+  exp(d_center^2/(W_g^2+H_g^2)) with the enclosing box and the box term detached; DFL unchanged.
+  Tests pin the paper's non-monotonic r values, the enclosing-box ratio and the loss magnitude
+  (patched/original 0.894), and reset the process state per test. E3 is re-run from this branch.
 
 ## 2026-12-05
 
