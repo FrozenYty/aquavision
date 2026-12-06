@@ -1,3 +1,64 @@
+## 2026-12-06
+
+- **P4-02 E3: the WIoU v3 box loss and its guard are ready; the run follows.** `scripts/wiou.py`
+  replaces the CIoU term of ultralytics' `BboxLoss` with Wise-IoU v3: the IoU loss is weighted by a
+  dynamic focusing factor built from the distance between the prediction and target centres relative
+  to the enclosing box, normalised by a running mean; DFL is untouched. `train_experiment.py` patches
+  the loss before training when the config says `loss: wiou`, records the choice in the run manifest,
+  and registers a callback that aborts the run after the first epoch if the patched forward never ran
+  - the E2 incident's lesson: a config key is not evidence that the code took effect.
+  `configs/experiments/E3.yaml` is E2's configuration with the identity fields changed and
+  `loss: wiou` added. Tests pin the focusing factor's growth, the installed forward, finite terms and
+  the call count. The E3 run and its delta against E0 follow in this PR.
+
+- **The first E3 attempt is invalid and is recorded, not reported.** Its first epoch's box loss was
+  1913.55 against a normal ~1.5 - a factor of a thousand. The cause: the focusing factor is (N,)
+  while `bbox_iou` returns (N, 1), so `factor * (1 - iou)` broadcast to an (N, N) matrix and the sum
+  was inflated by N. No test evaluation ran; the run was stopped after epoch 1 and its directory
+  renamed to `runs/detect/runs/E3-invalid-2026-12-06` (no row was inserted - `record_run` runs after
+  training). The fix unsqueezes the factor to (N, 1), and a regression test compares the patched
+  loss against the untouched CIoU forward on synthetic boxes (ratio about 0.28, within [0.05, 2]);
+  without the fix the same test sees the N-fold inflation. E3 is re-run; its row and delta follow.
+
+- **P4-02 E3: WIoU v3 also loses to E0, and the three-component stack is negative overall.** The
+  clean re-run (100 epochs, E2's data and schedule with the WIoU v3 box loss; the checkpoint verifies
+  the same `EMADetect` head and 3.152 M parameters) selected epoch 77 by validation (mAP@0.5 0.8279)
+  and was evaluated on test **once**: mAP@0.5 **0.8298**, mAP@0.5:0.95 **0.6178**, mean recall
+  0.7382, 434.9 fps, 3.152 M parameters - against E0's 0.8400 / 0.6400 / 0.7747, i.e. **-0.0102,
+  -0.0222 and -0.0365**. AL-05 still holds (92.1% of E0's FPS) but AL-04's +0.03 is not met.
+  Precision rises on every class again while recall falls; chlamys recall 0.539 is the weakest it has
+  been. As run, none of the three stacked components improves the baseline; the ablation (E0+E2,
+  E0+E3) must show whether any carries signal alone before the delivery decision. Row `exp_id 5`.
+  **Superseded by the entry below: that run was not WIoU v3 and its numbers are not E3.**
+
+- **G2 caught that the "WIoU v3" loss was not WIoU v3; the run is invalidated and the loss is
+  re-implemented.** The review compared the module with arXiv:2301.10051 (eq. 17-22) and the
+  reference implementation: our beta was a clamped centre-distance ratio, not the detached IoU loss
+  over its mean; r was monotonic instead of beta/(delta*alpha**(beta-delta)); R_WIoU was absent; and
+  the "enclosing box" width was computed as max(x1)-min(x2), the intersection or gap. So that run
+  measured a custom distance-weighted IoU loss, not AR-03. The 0.8298 test row is not E3: its run
+  directory is renamed `runs/detect/runs/E3-wrong-loss-2026-12-06`, row `exp_id 5` is deleted, and
+  its single test-set evaluation is counted (campaign total becomes 6 after the new E3).
+  `scripts/wiou.py` now follows the paper: beta = detached IoU loss over its running mean (momentum
+  0.01, updated only with gradients on), r = beta/(3*1.9**(beta-3)), R_WIoU =
+  exp(d_center^2/(W_g^2+H_g^2)) with the enclosing box and the box term detached; DFL unchanged.
+  Tests pin the paper's non-monotonic r values, the enclosing-box ratio and the loss magnitude
+  (patched/original 0.894), and reset the process state per test. E3 is re-run from this branch.
+
+- **The re-implementation's mean update never fired; caught before the run.** The gradient guard sat
+  inside `torch.no_grad()`, so `iou_mean` stayed 1.0 and beta was never normalised; the guard moved
+  outside the block and a test now asserts the mean moves under gradients (1.0 -> 0.9953 on the
+  synthetic batch) and stays put under `no_grad`. No run was spent on it.
+
+- **P4-02 E3 (published WIoU v3): negative too, the smallest regression of the three.** The
+  corrected run (100 epochs, E2's data and schedule; the checkpoint verifies `EMADetect` and 3.152 M
+  parameters) selected epoch 77 by validation (mAP@0.5 0.8232) and was evaluated on test **once**:
+  mAP@0.5 **0.8358**, mAP@0.5:0.95 **0.6344**, mean recall 0.7507, 448.9 fps, 3.152 M parameters -
+  against E0's 0.8400 / 0.6400 / 0.7747, i.e. **-0.0042, -0.0055 and -0.0240**. AL-05 holds at 95.1%
+  of E0's FPS and AL-06 at +0.44%; AL-04's +0.03 is not met. Per class, holothurian mAP@0.5 rises to
+  0.8648 from 0.8608 and the other three fall slightly; chlamys recall 0.541. Row `exp_id 5`. All
+  three improvement directions are negative on their own; the ablation decides the delivery.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block

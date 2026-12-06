@@ -129,6 +129,7 @@ def run_manifest(config: dict, *, git_commit: str, env: dict) -> dict:
         "imgsz": config["imgsz"],
         "augment": config.get("augment", {}),
         "attention": config.get("attention", "none"),
+        "loss": config.get("loss", "ciou"),
         "dataset": dataset,
         "git_commit": git_commit,
         "env": env,
@@ -287,6 +288,17 @@ def train(config: dict) -> tuple[Path, dict]:
         from ema import trainer_class
 
         trainer = trainer_class()
+    if config.get("loss") == "wiou":
+        from wiou import call_count
+        from wiou import patch as patch_loss
+
+        patch_loss()
+
+        def check_loss(run) -> None:
+            if call_count() == 0:
+                raise RuntimeError("wiou: the patched box loss never ran")
+
+        model.add_callback("on_train_epoch_end", check_loss)
     train_args = {key: config[key] for key in TRAIN_KEYS if key in config}
     train_args.update(
         data=config["data"],

@@ -53,6 +53,13 @@ def test_the_manifest_records_the_attention_block(tmp_path: Path) -> None:
     assert harness.run_manifest(ema, git_commit="0" * 40, env={})["attention"] == "ema"
 
 
+def test_the_manifest_records_the_box_loss(tmp_path: Path) -> None:
+    config = {**CONFIG, "snapshot_file": str(tmp_path / "missing.json")}
+    assert harness.run_manifest(config, git_commit="0" * 40, env={})["loss"] == "ciou"
+    wiou = {**config, "loss": "wiou"}
+    assert harness.run_manifest(wiou, git_commit="0" * 40, env={})["loss"] == "wiou"
+
+
 def test_metrics_carry_per_class_recall_in_the_dictionary_order() -> None:
     names = {0: "holothurian", 1: "strongylocentrotus", 2: "chlamys", 3: "asterias"}
     box = SimpleNamespace(
