@@ -24,6 +24,9 @@ from ultralytics.utils.metrics import bbox_iou
 ALPHA = 1.9
 MOMENTUM = 0.9
 
+#: The CIoU forward this module replaces; kept so tests can compare against the untouched loss.
+_ORIGINAL_FORWARD = BboxLoss.forward
+
 
 class _State:
     """The running mean of the distance ratio and the call count; one per process."""
@@ -64,7 +67,8 @@ def patched_forward(
     fg_mask = fg_mask.nonzero(as_tuple=True)
     weight = target_scores[fg_mask].sum(-1, keepdim=True)
     iou = bbox_iou(pred_bboxes[fg_mask], target_bboxes[fg_mask], xywh=False, CIoU=False)
-    factor = focusing_factor(pred_bboxes[fg_mask], target_bboxes[fg_mask])
+    # bbox_iou returns (N, 1); a (N,) factor would broadcast to (N, N) and inflate the sum by N.
+    factor = focusing_factor(pred_bboxes[fg_mask], target_bboxes[fg_mask]).unsqueeze(-1)
     loss_iou = (factor * (1.0 - iou) * weight).sum() / target_scores_sum
 
     if self.dfl_loss:

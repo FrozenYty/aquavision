@@ -66,3 +66,33 @@ def test_the_patch_replaces_the_forward_and_the_terms_are_finite() -> None:
     assert torch.isfinite(loss_iou) and float(loss_iou) >= 0
     assert torch.isfinite(loss_dfl) and float(loss_dfl) >= 0
     assert wiou.call_count() == 1
+
+
+def test_the_patched_loss_stays_in_the_original_range() -> None:
+    """A (N,) factor against a (N, 1) IoU broadcasts to (N, N) and inflates the loss by N."""
+    from ultralytics.utils.loss import BboxLoss
+
+    count = 32
+    torch.manual_seed(0)
+    corners = torch.rand(count, 2)
+    sizes = 0.05 + 0.2 * torch.rand(count, 2)
+    pred = torch.cat([corners, corners + sizes], 1).clamp(0, 1)
+    target = (pred + (torch.rand(count, 4) - 0.5) * 0.1).clamp(0, 1)
+    target[:, 2:] = torch.maximum(target[:, 2:], target[:, :2] + 0.01)
+    scores = torch.nn.functional.one_hot(torch.randint(0, 4, (count,)), 4).float()
+    args = (
+        torch.rand(count, 64),
+        pred,
+        torch.rand(count, 2),
+        target,
+        scores,
+        scores.sum(),
+        torch.ones(count, dtype=torch.bool),
+        torch.tensor([640.0, 640.0]),
+        torch.tensor([8.0, 8.0]),
+    )
+    loss = BboxLoss(reg_max=16)
+    before = float(wiou._ORIGINAL_FORWARD(loss, *args)[0])
+    wiou.patch()
+    after = float(loss.forward(*args)[0])
+    assert 0.05 * before <= after <= 2.0 * before

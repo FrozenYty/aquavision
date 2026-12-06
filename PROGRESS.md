@@ -11,6 +11,15 @@
   `loss: wiou` added. Tests pin the focusing factor's growth, the installed forward, finite terms and
   the call count. The E3 run and its delta against E0 follow in this PR.
 
+- **The first E3 attempt is invalid and is recorded, not reported.** Its first epoch's box loss was
+  1913.55 against a normal ~1.5 - a factor of a thousand. The cause: the focusing factor is (N,)
+  while `bbox_iou` returns (N, 1), so `factor * (1 - iou)` broadcast to an (N, N) matrix and the sum
+  was inflated by N. No test evaluation ran; the run was stopped after epoch 1 and its directory
+  renamed to `runs/detect/runs/E3-invalid-2026-12-06` (no row was inserted - `record_run` runs after
+  training). The fix unsqueezes the factor to (N, 1), and a regression test compares the patched
+  loss against the untouched CIoU forward on synthetic boxes (ratio about 0.28, within [0.05, 2]);
+  without the fix the same test sees the N-fold inflation. E3 is re-run; its row and delta follow.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
