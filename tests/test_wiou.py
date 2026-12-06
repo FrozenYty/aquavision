@@ -74,6 +74,22 @@ def test_the_patch_replaces_the_forward_and_the_terms_are_finite() -> None:
     assert wiou.call_count() == 1
 
 
+def test_the_running_mean_moves_only_when_gradients_are_enabled() -> None:
+    from ultralytics.utils.loss import BboxLoss
+
+    wiou.patch()
+    loss = BboxLoss(reg_max=16)
+    args = synthetic_inputs()
+    with torch.enable_grad():
+        before = float(wiou._State.iou_mean)
+        loss.forward(*args)
+        moved = float(wiou._State.iou_mean)
+    assert moved != before
+    with torch.no_grad():
+        loss.forward(*args)
+        assert float(wiou._State.iou_mean) == moved
+
+
 def test_the_patched_loss_stays_in_the_original_range() -> None:
     """Catches the (N,) factor against a (N, 1) IoU, which broadcasts to (N, N) and inflates by N."""
     from ultralytics.utils.loss import BboxLoss

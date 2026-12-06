@@ -45,6 +45,11 @@
   Tests pin the paper's non-monotonic r values, the enclosing-box ratio and the loss magnitude
   (patched/original 0.894), and reset the process state per test. E3 is re-run from this branch.
 
+- **The re-implementation's mean update never fired; caught before the run.** The gradient guard sat
+  inside `torch.no_grad()`, so `iou_mean` stayed 1.0 and beta was never normalised; the guard moved
+  outside the block and a test now asserts the mean moves under gradients (1.0 -> 0.9953 on the
+  synthetic batch) and stays put under `no_grad`. No run was spent on it.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block

@@ -78,8 +78,8 @@ def patched_forward(
     weight = target_scores[fg_mask].sum(-1, keepdim=True)
     pred, target = pred_bboxes[fg_mask], target_bboxes[fg_mask]
     loss_iou = 1.0 - bbox_iou(pred, target, xywh=False, CIoU=False)
-    with torch.no_grad():
-        if torch.is_grad_enabled():
+    if torch.is_grad_enabled():
+        with torch.no_grad():
             _State.iou_mean = (1.0 - MOMENTUM) * _State.iou_mean + MOMENTUM * float(loss_iou.mean())
     loss_iou = focusing_factor(loss_iou) * ratio(pred, target) * loss_iou
     loss_iou = (loss_iou * weight).sum() / target_scores_sum
