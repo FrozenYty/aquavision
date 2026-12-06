@@ -68,6 +68,21 @@
   The tank fine-tune half of P4-03 remains **blocked**: the snapshot holds no tank images, and the
   frozen test split must not be used as a substitute.
 
+- **A2 (EMA only, on E0's data) is the campaign's first positive result - and E2's negative was the
+  colour correction dragging the block down.** The run (100 epochs, E0's data and schedule, the EMA
+  block only; the checkpoint verifies `EMADetect`, three blocks, 3.152 M parameters) selected epoch
+  88 by validation (mAP@0.5 0.8288) and was evaluated on test **once**: mAP@0.5 **0.8425** (E0
+  0.8400, **+0.0025**), mAP@0.5:0.95 **0.6512** (E0 0.6400, **+0.0113**), mean recall 0.7616
+  (-0.0130), 466.8 fps (98.9 % of E0), 3.152 M parameters. chlamys gains most: mAP@0.5 0.6761 vs
+  0.6616 and mAP@0.5:0.95 0.5180 vs 0.4844, though its recall 0.562 still misses AL-03; asterias and
+  strongylocentrotus edge up on mAP@0.5:0.95. AL-04's +0.03 is still not met (+0.0025 on the primary
+  metric). E2, the same block on the colour-corrected data, was -0.0069 / -0.0038: the attention
+  helps on the original data and the colour correction cost more than it gained. Row `exp_id 6`.
+
+- **A3 (WIoU only) was stopped after epoch 14 at the operator's request.** Its run directory is
+  `runs/detect/runs/A3-aborted-2026-12-06`; it had not reached evaluation, so no test pass was spent
+  and no row was written. The config is committed and the run can be repeated.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
