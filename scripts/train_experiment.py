@@ -222,30 +222,45 @@ def render_report(metrics: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def portable_path(path: Path) -> str:
+    """A file inside the repository is stored relative to its root; anything else as it was given."""
+    try:
+        return path.resolve().relative_to(REPO).as_posix()
+    except ValueError:
+        return str(path)
+
+
 def deliver(run_dir: Path, version_dir: Path, labels: Path, metrics: dict, *, export: bool) -> list:
-    """Copy the delivered set into `models/<version>/`; three files are tracked, the rest are local."""
+    """Copy the delivered set into `models/<version>/`; three files are tracked, the rest are local.
+
+    The delivered `metrics.json` names the delivered weight (and the ONNX export) rather than the
+    run directory it came from, so a reader of `models/<version>/` is not sent back into `runs/`.
+    """
     best = run_dir / "weights" / "best.pt"
     if not best.is_file():
         raise SystemExit(f"{run_dir}: best.pt is missing, so there is nothing to deliver")
     version_dir.mkdir(parents=True, exist_ok=True)
+    metrics = dict(metrics)
+    metrics["weights"] = portable_path(version_dir / "best.pt")
     written = [version_dir / "best.pt", version_dir / "labels.txt"]
     shutil.copy2(best, written[0])
     shutil.copy2(labels, written[1])
     if (log := run_dir / "results.csv").is_file():
         shutil.copy2(log, version_dir / "results.csv")
         written.append(version_dir / "results.csv")
+    if export:
+        from ultralytics import YOLO
+
+        onnx = Path(YOLO(str(best)).export(format="onnx", imgsz=metrics.get("imgsz", 640)))
+        shutil.copy2(onnx, version_dir / onnx.name)
+        metrics["onnx"] = portable_path(version_dir / onnx.name)
+        written.append(version_dir / onnx.name)
     (version_dir / "metrics.json").write_text(
         json.dumps(metrics, indent=2) + "\n", encoding="utf-8"
     )
     written.append(version_dir / "metrics.json")
     (version_dir / "report.md").write_text(render_report(metrics), encoding="utf-8")
     written.append(version_dir / "report.md")
-    if export:
-        from ultralytics import YOLO
-
-        onnx = Path(YOLO(str(best)).export(format="onnx", imgsz=metrics.get("imgsz", 640)))
-        shutil.copy2(onnx, version_dir / onnx.name)
-        written.append(version_dir / onnx.name)
     return written
 
 
@@ -326,6 +341,10 @@ def main() -> int:
     parser.add_argument("--evaluate-only", action="store_true")
     parser.add_argument("--weights", type=Path, default=None)
     parser.add_argument("--deliver", action="store_true")
+    parser.add_argument("--deliver-only", action="store_true")
+    parser.add_argument("--run", type=Path, default=None)
+    parser.add_argument("--version-dir", type=Path, default=None)
+    parser.add_argument("--no-export", action="store_true")
     parser.add_argument("--dsn", default=None)
     args = parser.parse_args()
 
@@ -341,6 +360,17 @@ def main() -> int:
     )
     if args.dry_run:
         print(json.dumps(manifest, indent=2))
+        return 0
+
+    if args.deliver_only:
+        if args.run is None:
+            parser.error("--deliver-only needs --run <run directory>")
+        run_dir = args.run
+        metrics = json.loads((run_dir / "metrics.json").read_text(encoding="utf-8"))
+        version_dir = args.version_dir or REPO / "models" / config["version"]
+        labels = REPO / config.get("labels", "models/v8n-E0-exploratory/labels.txt")
+        for path in deliver(run_dir, version_dir, labels, metrics, export=not args.no_export):
+            print(f"delivered: {path}")
         return 0
 
     if args.evaluate_only:

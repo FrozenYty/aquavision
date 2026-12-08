@@ -1,3 +1,17 @@
+## 2026-12-08
+
+- **D11: the improved model is delivered as `v8n-A3` and activated.** The delivered set was copied
+  from the A3 run by `train_experiment.py --deliver-only` - a new path that copies an existing run
+  instead of re-evaluating, so the run's single test pass stands: `models/v8n-A3/` holds tracked
+  `best.pt`, `labels.txt`, `metrics.json` and the local `best.onnx` (12.8 MB), `results.csv` and
+  `report.md`. The delivered `metrics.json` names the delivered weight and the ONNX export relative
+  to the repository root; `deliver` now rewrites those fields itself, which closes the E0 follow-up.
+  `scripts/register_model.py models/v8n-A3` registered `model_version 3` and made it the only online
+  row; the exploratory version and E0 are candidates (status 2). **Choice:** A3 is the only improved
+  run that is above E0 on both mAP metrics and loads without a custom class; A2 is higher on
+  mAP@0.5:0.95 but carries the `ema` import dependency and a smaller mAP@0.5 gain. AL-04's +0.03 is
+  not met (+0.0038) and is explained in the metric report, not rounded.
+
 ## 2026-12-06
 
 - **P4-02 E3: the WIoU v3 box loss and its guard are ready; the run follows.** `scripts/wiou.py`
