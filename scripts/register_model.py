@@ -99,6 +99,8 @@ def register_model(
         row.recall_avg = float(metrics["recall_avg"])
         row.fps = float(metrics["fps"])
         row.params_m = float(metrics["params_m"])
+        if metrics.get("onnx"):
+            row.onnx_path = str(metrics["onnx"])
 
         if activate:
             session.flush()  # assign model_id for a new row before excluding it

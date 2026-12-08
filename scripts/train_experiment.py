@@ -249,10 +249,17 @@ def deliver(run_dir: Path, version_dir: Path, labels: Path, metrics: dict, *, ex
         shutil.copy2(log, version_dir / "results.csv")
         written.append(version_dir / "results.csv")
     if export:
+        import tempfile
+
         from ultralytics import YOLO
 
-        onnx = Path(YOLO(str(best)).export(format="onnx", imgsz=metrics.get("imgsz", 640)))
-        shutil.copy2(onnx, version_dir / onnx.name)
+        # Export from a temporary copy: ultralytics writes the .onnx beside the weights it is
+        # given, and the run directory must stay exactly as the run left it.
+        with tempfile.TemporaryDirectory() as workspace:
+            source = Path(workspace) / "best.pt"
+            shutil.copy2(best, source)
+            onnx = Path(YOLO(str(source)).export(format="onnx", imgsz=metrics.get("imgsz", 640)))
+            shutil.copy2(onnx, version_dir / onnx.name)
         metrics["onnx"] = portable_path(version_dir / onnx.name)
         written.append(version_dir / onnx.name)
     (version_dir / "metrics.json").write_text(
@@ -370,7 +377,7 @@ def main() -> int:
         version_dir = args.version_dir or REPO / "models" / config["version"]
         labels = REPO / config.get("labels", "models/v8n-E0-exploratory/labels.txt")
         for path in deliver(run_dir, version_dir, labels, metrics, export=not args.no_export):
-            print(f"delivered: {path}")
+            print(f"delivered: {portable_path(path)}")
         return 0
 
     if args.evaluate_only:
