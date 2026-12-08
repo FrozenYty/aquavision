@@ -3,9 +3,32 @@
 - **P4-08 reproducibility: E0 is repeated with one key changed, the seed.**
   `configs/experiments/E0-repeat.yaml` is E0's configuration with seed 42 -> 43 and everything else
   pinned (same frozen digest `fdef4650...`, schedule and augment); the pair E0 / E0-repeat is what
-  `scripts/report_metrics.py` compares against its 1 % tolerance. Both rows will have been evaluated
-  once on the frozen test split (campaign evaluation count becomes 9). The result and the comparison
-  follow in this PR.
+  `scripts/report_metrics.py` compares against its 1 % tolerance. Both rows have been evaluated once
+  on the frozen test split (campaign evaluation count 9). The result is the next entry.
+
+- **P4-08 measured: the repeat is not within 1 % on three of five metrics.** `E0-repeat` (seed 43,
+  everything else E0's; plain `Detect`, 3,138,732 parameters; best epoch 90 by validation) was
+  evaluated once on the frozen test split: mAP@0.5 **0.8454** vs E0's 0.8400 (**+0.64 %**, within),
+  mAP@0.5:0.95 **0.6481** vs 0.6400 (**+1.27 %**, outside), mean recall **0.7587** vs 0.7747
+  (**-2.07 %**, outside), FPS **519.3** vs 472.1 (**+10.0 %**, outside - a laptop measurement that
+  moves with load), parameters identical (0 %). P4-08's done-when ("less than 1 % on every metric")
+  is therefore **not met**: the seed is a real source of variation on this dataset and the FPS
+  measurement is load-sensitive. The pair is reported with an explicit `NOT MET` line
+  (`scripts/report_metrics.py --allow-reproducibility-miss`); the default stays a refusal, so no one
+  can print a pass that did not happen. No retuning follows; the delivery stands on the A3 row and
+  this miss is reported beside it.
+
+- **D11: the improved model is delivered as `v8n-A3` and activated.** The delivered set was copied
+  from the A3 run by `train_experiment.py --deliver-only` - a new path that copies an existing run
+  instead of re-evaluating, so the run's single test pass stands: `models/v8n-A3/` holds tracked
+  `best.pt`, `labels.txt`, `metrics.json` and the local `best.onnx` (12.8 MB), `results.csv` and
+  `report.md`. The delivered `metrics.json` names the delivered weight and the ONNX export relative
+  to the repository root; `deliver` now rewrites those fields itself, which closes the E0 follow-up.
+  `scripts/register_model.py models/v8n-A3` registered `model_version 3` and made it the only online
+  row; the exploratory version and E0 are candidates (status 2). **Choice:** A3 is the only improved
+  run that is above E0 on both mAP metrics and loads without a custom class; A2 is higher on
+  mAP@0.5:0.95 but carries the `ema` import dependency and a smaller mAP@0.5 gain. AL-04's +0.03 is
+  not met (+0.0038) and is explained in the metric report, not rounded.
 
 ## 2026-12-06
 

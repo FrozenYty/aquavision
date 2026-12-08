@@ -92,3 +92,33 @@ def test_registration_is_idempotent_and_can_stay_candidate(tmp_path: Path) -> No
         # AC-23's claim, as the SRS now words it: a version name always has exactly one row, and the
         # second registration updated that row instead of adding a second one.
         assert session.scalar(select(func.count()).select_from(ModelVersion)) == 1
+
+
+def test_a_delivered_onnx_path_is_recorded_and_cleared(tmp_path: Path) -> None:
+    dsn = f"sqlite:///{(tmp_path / 'onnx.db').as_posix()}"
+    register.register_model(
+        dsn,
+        version_name="v1",
+        weights=Path("models/v1/best.pt"),
+        labels=Path("models/v1/labels.txt"),
+        dataset_ref="S",
+        metrics={**METRICS, "onnx": "models/v1/best.onnx"},
+        activate=False,
+    )
+    engine = engine_from_dsn(dsn)
+    with Session(engine) as session:
+        row = session.scalar(select(ModelVersion).where(ModelVersion.version_name == "v1"))
+        assert row.onnx_path == "models/v1/best.onnx"
+
+    register.register_model(
+        dsn,
+        version_name="v1",
+        weights=Path("models/v1/best.pt"),
+        labels=Path("models/v1/labels.txt"),
+        dataset_ref="S",
+        metrics=METRICS,
+        activate=False,
+    )
+    with Session(engine) as session:
+        row = session.scalar(select(ModelVersion).where(ModelVersion.version_name == "v1"))
+        assert row.onnx_path is None

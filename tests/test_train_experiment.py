@@ -138,8 +138,74 @@ def test_delivery_writes_the_tracked_files_and_the_local_report(tmp_path: Path) 
 
     assert {path.name for path in paths} >= {"best.pt", "labels.txt", "metrics.json", "report.md"}
     assert (version_dir / "best.pt").read_bytes() == b"weights"
-    assert json.loads((version_dir / "metrics.json").read_text(encoding="utf-8"))["map50"] == 0.7
+    delivered = json.loads((version_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert delivered["map50"] == 0.7
+    assert delivered["weights"] == harness.portable_path(version_dir / "best.pt")
+    assert delivered["weights"] != str(run / "weights" / "best.pt")
     assert "# Evaluation report" in (version_dir / "report.md").read_text(encoding="utf-8")
+
+
+def test_deliver_only_copies_an_existing_run(tmp_path: Path) -> None:
+    run = tmp_path / "run"
+    (run / "weights").mkdir(parents=True)
+    (run / "weights" / "best.pt").write_bytes(b"weights")
+    (run / "metrics.json").write_text(
+        json.dumps(
+            {"map50": 0.7, "map50_95": 0.5, "recall_avg": 0.66, "fps": 400.0, "params_m": 3.14}
+        ),
+        encoding="utf-8",
+    )
+    labels = tmp_path / "labels.txt"
+    labels.write_text("holothurian\nstrongylocentrotus\nchlamys\nasterias\n", encoding="utf-8")
+    config = tmp_path / "config.yaml"
+    config.write_text(
+        yaml.safe_dump({**CONFIG, "version": "v8n-test", "labels": str(labels)}), encoding="utf-8"
+    )
+    version_dir = tmp_path / "models" / "v8n-test"
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(REPO / "scripts" / "train_experiment.py"),
+            "--config",
+            str(config),
+            "--deliver-only",
+            "--run",
+            str(run),
+            "--version-dir",
+            str(version_dir),
+            "--no-export",
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert (version_dir / "best.pt").read_bytes() == b"weights"
+    assert (version_dir / "metrics.json").is_file()
+    assert (version_dir / "report.md").is_file()
+
+
+def test_the_export_lands_beside_the_version_not_in_the_run(tmp_path: Path) -> None:
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("ultralytics")
+    from ultralytics import YOLO
+
+    run = tmp_path / "run"
+    (run / "weights").mkdir(parents=True)
+    torch.save({"model": YOLO("yolov8n.yaml").model}, run / "weights" / "best.pt")
+    labels = tmp_path / "labels.txt"
+    labels.write_text("holothurian\nstrongylocentrotus\nchlamys\nasterias\n", encoding="utf-8")
+    version_dir = tmp_path / "models" / "v8n-export-test"
+    metrics = {"map50": 0.7, "map50_95": 0.5, "recall_avg": 0.66, "fps": 400.0, "params_m": 3.14}
+
+    harness.deliver(run, version_dir, labels, metrics, export=True)
+
+    assert (version_dir / "best.onnx").is_file()
+    assert not (run / "weights" / "best.onnx").exists()
+    delivered = json.loads((version_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert delivered["onnx"] == harness.portable_path(version_dir / "best.onnx")
 
 
 def test_delivery_refuses_a_missing_weight(tmp_path: Path) -> None:
