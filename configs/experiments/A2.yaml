@@ -1,0 +1,27 @@
+# A2 - P4-03 ablation: E0's data and schedule plus the EMA attention only. Hashed into the manifest.
+experiment: A2
+version: v8n-A2
+model: yolov8n.pt
+data: data/frozen/dataset.yaml
+snapshot: DUO-85:15-frozen
+snapshot_file: data/frozen/snapshot.json
+labels: models/v8n-E0-exploratory/labels.txt
+split_ratio: "85:15"
+imgsz: 640
+epochs: 100
+batch: 16
+seed: 42
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+device: "0"
+workers: 4
+patience: 100
+project: runs
+name: A2
+baseline: false
+augment: {hsv_h: 0.015, hsv_s: 0.7, hsv_v: 0.4, degrees: 0.0, translate: 0.1, scale: 0.5, shear: 0.0, perspective: 0.0, flipud: 0.0, fliplr: 0.5, mosaic: 1.0, mixup: 0.0, copy_paste: 0.0}
+note: 'A2 ablation: E0 data plus the EMA attention, no colour correction (P4-03)'
+attention: ema

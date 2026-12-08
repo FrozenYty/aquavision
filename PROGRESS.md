@@ -59,6 +59,46 @@
   0.8648 from 0.8608 and the other three fall slightly; chlamys recall 0.541. Row `exp_id 5`. All
   three improvement directions are negative on their own; the ablation decides the delivery.
 
+- **P4-03 ablation: two one-factor runs are queued to separate the components.**
+  `configs/experiments/A2.yaml` is E0's data and schedule with the EMA attention only; `A3.yaml`
+  the same with the published WIoU v3 loss only. E2 and E3 were stacks (colour correction + EMA,
+  then + WIoU), so neither isolates its component; with E1's row (colour correction alone) these
+  give the one-factor-at-a-time table the delivery decision needs. Both run 100 epochs, seed 42,
+  and each evaluates the frozen test split once (campaign evaluation count: 6 before, 8 after).
+  The tank fine-tune half of P4-03 remains **blocked**: the snapshot holds no tank images, and the
+  frozen test split must not be used as a substitute.
+
+- **A2 (EMA only, on E0's data) is the campaign's first positive result - and E2's negative was the
+  colour correction dragging the block down.** The run (100 epochs, E0's data and schedule, the EMA
+  block only; the checkpoint verifies `EMADetect`, three blocks, 3.152 M parameters) selected epoch
+  88 by validation (mAP@0.5 0.8288) and was evaluated on test **once**: mAP@0.5 **0.8425** (E0
+  0.8400, **+0.0025**), mAP@0.5:0.95 **0.6512** (E0 0.6400, **+0.0113**), mean recall 0.7616
+  (-0.0130), 466.8 fps (98.9 % of E0), 3.152 M parameters. chlamys gains most: mAP@0.5 0.6761 vs
+  0.6616 and mAP@0.5:0.95 0.5180 vs 0.4844, though its recall 0.562 still misses AL-03; asterias and
+  strongylocentrotus edge up on mAP@0.5:0.95. AL-04's +0.03 is still not met (+0.0025 on the primary
+  metric). E2, the same block on the colour-corrected data, was -0.0069 / -0.0038: the attention
+  helps on the original data and the colour correction cost more than it gained. Row `exp_id 6`.
+
+- **A3 (WIoU only) was stopped after epoch 14 at the operator's request.** Its run directory is
+  `runs/detect/runs/A3-aborted-2026-12-06`; it had not reached evaluation, so no test pass was spent
+  and no row was written. The config is committed and the run was repeated the next day - see below.
+
+- **A3 (WIoU only, on E0's data) is positive too, and it is the portable candidate.** The repeated
+  run (100 epochs, E0's data and schedule, the published WIoU v3 loss only; plain `Detect` head,
+  3,138,732 parameters) selected epoch 83 by validation (mAP@0.5 0.8281) and was evaluated on test
+  **once**: mAP@0.5 **0.8439** (E0 0.8400, **+0.0038**), mAP@0.5:0.95 **0.6482** (E0 0.6400,
+  **+0.0082**), mean recall 0.7537 (-0.0209), 461.7 fps (97.8 % of E0), 3.139 M parameters (0 %).
+  chlamys again gains most (mAP@0.5 0.6754 vs 0.6616, mAP@0.5:0.95 0.5088 vs 0.4844); asterias
+  edges up; strongylocentrotus is flat; holothurian loses recall but gains mAP@0.5:0.95. AL-04's
+  +0.03 is not met (+0.0038) and mean recall is 2.1 points lower. Unlike A2, the loss leaves the
+  architecture untouched, so this checkpoint loads without the `ema` import dependency - the
+  delivery decision now has a positive, portable candidate. Row `exp_id 7`.
+
+- **Ablation reading: both components help on E0's data; the colour correction is what turned the
+  stacks negative.** A2 (+0.0025 / +0.0113) and A3 (+0.0038 / +0.0082) are the only runs above E0
+  on both mAP metrics; E1 (colour correction) is below, and E2/E3 (the same components on E1's data)
+  are below as well. With E1's row the one-factor table is complete.
+
 ## 2026-12-05
 
 - **P4-02 E2: the EMA attention block and its harness switch are ready; the run follows.** The block
