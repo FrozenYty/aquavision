@@ -8,11 +8,12 @@
 
 `P4-04` asks for the seven metrics of SRS Table 6-1 (AL-01..AL-07) recorded for the delivered
 version - per class where a metric is per class - with every miss explained in writing. `P4-08` asks
-whether the same configuration run twice stays within 1 % on every metric. Every table except the
-evaluation ledger is printed by `scripts/report_metrics.py` from the `train_experiment` rows and the
-delivered `models/v8n-A3/metrics.json` (the E0 column of §4 comes from a second run over
-`models/v8n-E0/metrics.json`); §8 has the commands, so a reader reproduces the numbers instead of
-trusting them. The ledger counts recorded runs rather than printing a table.
+whether the same configuration run twice stays within 1 % on every metric. The metric tables are
+drawn from `scripts/report_metrics.py`'s output and the delivered metrics files: the script prints
+AL-01..AL-07 and the per-class recall, while the per-class precision and mAP columns of §4 come
+straight from `models/v8n-A3/metrics.json` and `models/v8n-E0/metrics.json` (two invocations, §8).
+Every number reproduces from those files, so a reader checks instead of trusting. The ledger counts
+recorded runs rather than printing a table.
 
 ## 2. The delivered version
 
@@ -105,8 +106,8 @@ is visible instead of hidden or rounded.
 
 The campaign itself counts nine. Two pre-campaign evaluations used the same frozen split before the
 campaign started - the exploratory baseline (`v8n-E0-exploratory`) and `E0-pilot` - and are
-deliberately outside this ledger: they are recorded in their own rows and metrics files, not as
-campaign results. With them the frozen split has been read eleven times in total, which is why the
+deliberately outside this ledger: they are recorded in their own run directories and metrics files,
+not as campaign results. With them the frozen split has been read eleven times in total, which is why the
 ledger names its scope instead of counting every directory under `runs/`.
 
 ## 8. Reproduce these tables
@@ -130,7 +131,8 @@ drops the pre-campaign run trained on the 1800-image subset, whose numbers are n
 ## 9. What is not met, and why
 
 - **AL-03 (chlamys recall 0.5622).** The rare class has 217 test boxes against 7201 for
-  strongylocentrotus; every improvement trades recall for precision on it. Reported per class, not
+  strongylocentrotus; E1, E2, E3 and A3 trade recall for precision on it, while A2 loses both.
+  Reported per class, not
   averaged.
 - **AL-04 (+0.0039 against the required +0.03).** The best abundant-data result is A3's; the
   required margin is not reached, and the ablation shows why the stacked runs were worse.
