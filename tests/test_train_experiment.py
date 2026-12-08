@@ -187,6 +187,27 @@ def test_deliver_only_copies_an_existing_run(tmp_path: Path) -> None:
     assert (version_dir / "report.md").is_file()
 
 
+def test_the_export_lands_beside_the_version_not_in_the_run(tmp_path: Path) -> None:
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("ultralytics")
+    from ultralytics import YOLO
+
+    run = tmp_path / "run"
+    (run / "weights").mkdir(parents=True)
+    torch.save({"model": YOLO("yolov8n.pt").model}, run / "weights" / "best.pt")
+    labels = tmp_path / "labels.txt"
+    labels.write_text("holothurian\nstrongylocentrotus\nchlamys\nasterias\n", encoding="utf-8")
+    version_dir = tmp_path / "models" / "v8n-export-test"
+    metrics = {"map50": 0.7, "map50_95": 0.5, "recall_avg": 0.66, "fps": 400.0, "params_m": 3.14}
+
+    harness.deliver(run, version_dir, labels, metrics, export=True)
+
+    assert (version_dir / "best.onnx").is_file()
+    assert not (run / "weights" / "best.onnx").exists()
+    delivered = json.loads((version_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert delivered["onnx"] == harness.portable_path(version_dir / "best.onnx")
+
+
 def test_delivery_refuses_a_missing_weight(tmp_path: Path) -> None:
     with pytest.raises(SystemExit) as exc:
         harness.deliver(
