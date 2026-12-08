@@ -41,8 +41,13 @@ def fixture_rows() -> list[dict]:
     return copy.deepcopy(json.loads(FIXTURE.read_text(encoding="utf-8")))
 
 
-def build(rows: list[dict]) -> dict:
-    return report.build_report(rows, source="tests/fixtures/experiments.json")
+def build(rows: list[dict], per_class: dict | None = None, allow_miss: bool = False) -> dict:
+    return report.build_report(
+        rows,
+        source="tests/fixtures/experiments.json",
+        per_class=per_class,
+        allow_miss=allow_miss,
+    )
 
 
 def run_cli(*arguments: object) -> subprocess.CompletedProcess:
@@ -101,6 +106,64 @@ def test_al03_says_the_per_class_split_is_missing_instead_of_repeating_the_avera
     per_class = markdown.split("### 1.1 AL-03 per-class recall", 1)[1].split("## 2.", 1)[0]
     assert per_class.count("0.6920") == 1
     assert per_class.count("| missing | missing | missing | missing | missing |") == 4
+
+
+def per_class_file(tmp_path: Path) -> Path:
+    path = tmp_path / "v8n-E3" / "metrics.json"
+    path.parent.mkdir()
+    path.write_text(
+        json.dumps(
+            {
+                "map50": 0.824,
+                "map50_95": 0.61,
+                "per_class": {
+                    "holothurian": {"recall": 0.81},
+                    "strongylocentrotus": {"recall": 0.86},
+                    "chlamys": {"recall": 0.74},
+                    "asterias": {"recall": 0.79},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_per_class_supplies_al03_for_the_named_run(tmp_path: Path) -> None:
+    block = report.read_per_class(per_class_file(tmp_path), run="E3")
+    assert block["run"] == "E3"
+    assert block["values"]["chlamys"] == pytest.approx(0.74)
+    assert block["verdicts"]["chlamys"] is False
+    assert block["verdicts"]["holothurian"] is True
+
+    data = build(fixture_rows(), per_class=block)
+    al03 = next(metric for metric in data["metrics"] if metric["id"] == "AL-03")
+    assert al03["status"] == "recorded"
+
+    markdown = report.render_markdown(data)
+    per_class_table = markdown.split("### 1.1 AL-03 per-class recall", 1)[1].split("## 2.", 1)[0]
+    assert (
+        "| chlamys | missing | missing | missing | 0.7400 | missing | **miss** |" in per_class_table
+    )
+    assert "AL-03 misses on chlamys" in per_class_table
+    assert "AL-03 is judged on `E3`" in markdown
+
+
+def test_per_class_refuses_a_run_that_is_not_in_the_report(tmp_path: Path) -> None:
+    block = report.read_per_class(per_class_file(tmp_path), run="v8n-E3")
+
+    with pytest.raises(report.Refusal, match="not one of the report's runs"):
+        build(fixture_rows(), per_class=block)
+
+
+def test_per_class_refuses_a_table_missing_a_class(tmp_path: Path) -> None:
+    path = per_class_file(tmp_path)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    del payload["per_class"]["chlamys"]
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(report.Refusal, match="chlamys"):
+        report.read_per_class(path)
 
 
 def test_al07_is_reported_as_not_recorded_rather_than_invented() -> None:
@@ -350,3 +413,51 @@ def test_the_command_writes_markdown_and_json_from_any_working_directory(tmp_pat
     assert [metric["id"] for metric in data["metrics"]] == METRIC_IDS
     assert data["baseline"] == "E0"
     assert data["reproducibility"]["status"] == "pass"
+
+
+def test_a_reproducibility_miss_refuses_by_default_and_renders_when_allowed() -> None:
+    rows = fixture_rows()
+    repeat = next(row for row in rows if row["exp_name"] == "E0-repeat")
+    repeat["map50_95"] = repeat["map50_95"] * 1.02  # 2 % off, outside the 1 % tolerance
+
+    with pytest.raises(report.Refusal, match="differs by"):
+        build(rows)
+
+    data = build(rows, allow_miss=True)
+    assert data["reproducibility"]["status"] == "failed"
+    assert data["reproducibility"]["offenders"] == ["map50_95"]
+    markdown = report.render_markdown(data)
+    assert "Result: NOT MET - map50_95 differs by 1 % or more." in markdown
+
+
+def test_exclude_drops_a_row_before_the_tables() -> None:
+    result = run_cli("--runs", FIXTURE, "--exclude", "E1")
+
+    assert result.returncode == 0, result.stderr
+    assert "| E1 |" not in result.stdout
+    assert "| E2 |" in result.stdout
+
+
+def test_exclude_refuses_a_name_that_is_not_a_row() -> None:
+    result = run_cli("--runs", FIXTURE, "--exclude", "E9")
+
+    assert result.returncode == 1
+    assert "not in the report" in result.stderr
+
+
+def test_per_class_run_needs_the_file() -> None:
+    result = run_cli("--runs", FIXTURE, "--per-class-run", "E0")
+
+    assert result.returncode != 0
+    assert "needs --per-class" in result.stderr
+
+
+def test_exclude_refuses_when_every_row_is_gone() -> None:
+    arguments: list[object] = ["--runs", FIXTURE]
+    for row in fixture_rows():
+        arguments += ["--exclude", row["exp_name"]]
+
+    result = run_cli(*arguments)
+
+    assert result.returncode == 1
+    assert "removed every row" in result.stderr
