@@ -1,5 +1,13 @@
 ## 2026-12-08
 
+- **P4-14 passes all five screens once the harness stops clicking before the page is ready.** The
+  capture screen's `#btn-open` exists in the HTML before its module binds the handler, so the checker's
+  click was a no-op and its wait timed out while a live camera was available all along. Waiting for
+  `document.readyState === 'complete'` and a bound `onclick` fixed it; with the demo camera and a
+  recorded frame the harness now exits 0: capture 1.719 s (HTTP + `ws://` origins), result detail
+  0.329 s, review 0.219 s, statistics 0.203 s and reports 0.203 s, one click each, no mock, no
+  placeholder, zero browser console and zero server ERROR entries.
+
 - **P4-02 is closed on the completed experiment record, not on a gain.** E1 (#267), E2 (#269) and E3
   (#270) each have a train_experiment row and a delta against E0; `docs/training-report-en/zh.md` §5
   carries the table. All three stacked changes lose to E0 (E3: mAP@0.5 -0.0042, mAP@0.5:0.95

@@ -220,7 +220,17 @@ def inspect_screen(
         page.click(link)
         clicks = 1
         if start_capture:
-            wait_for(lambda: on_screen() and visible(page, "#btn-open"), remaining())
+            # The button exists in the HTML before the page module imports finish; clicking it too
+            # early does nothing and the live frame never arrives. Wait for the handler to be bound.
+            wait_for(
+                lambda: (
+                    on_screen()
+                    and visible(page, "#btn-open")
+                    and page.js("document.readyState === 'complete'")
+                    and page.js("typeof document.querySelector('#btn-open').onclick === 'function'")
+                ),
+                remaining(),
+            )
             page.click("#btn-open")
 
         def ready():

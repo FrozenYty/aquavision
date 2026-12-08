@@ -1226,7 +1226,14 @@ minute rather than a meeting:
       fourteen tables, the four `species_dict` rows are present, and the sixteen foreign keys plus the two
       table-level unique constraints appear in `information_schema`; the run's output is in the job log
       linked above.
-- [ ] **P4-14** The five demo screens, drilled · @chemflowers · done when each of the five screens the demo
+- [x] **P4-14** The five demo screens, drilled · @chemflowers · **delivered 12-08 by the lead**: the
+      harness's capture wait was clicking `#btn-open` before the page module had bound its handler, so a
+      live camera was available and the socket never opened. Waiting for `readyState` and the handler
+      fixed it; `scripts/demo_dry_run.py --camera-index 0 --frame web/static/mock/samples/sample-01.jpg`
+      now passes all five screens in 1.719 / 0.329 / 0.219 / 0.203 / 0.203 s, one click each, no mock,
+      no placeholder, zero browser console and zero server ERROR entries; the capture screen's origin
+      list includes `ws://127.0.0.1`. Evidence: the report at `tmp/demo-run2` and this harness change ·
+      done when each of the five screens the demo
       touches opens from a cold start in at most two clicks, shows no mock data and no placeholder text,
       logs no console error, and is timed at under twenty seconds per screen
       - **11-30 rehearsal: three screens failed.** From the overview, each screen took one click.
