@@ -32,6 +32,7 @@
 | 知道每条验收项是已闭环、待人工还是未覆盖 | `acceptance-checklist-zh.md` |
 | 按书面基准自审提交物 | `self-audit-zh.md` |
 | 复现一个测试数字 | `test-report-zh.md` |
+| 复现或核查训练指标 | `training-report-zh.md` |
 | 加表加字段 | `data-model-zh.md` |
 | 买硬件、接线 | `procurement-zh.md` |
 | 知道原型展示什么 | `prototype-zh.md` |
@@ -64,6 +65,7 @@
 | `acceptance-checklist-en/zh.md` | 每条验收项一行，旁边是证据与状态 | 验收项变化，或证据移动时 | @IkeaFyj |
 | `self-audit-en/zh.md` | 按书面基准逐条自审提交物，并列出审计发现的缺陷 | 基准或交付物变化时 | @IkeaFyj |
 | `test-report-en/zh.md` | 跑了什么、通过了什么、跳过了什么及原因、每个缺陷的级别 | 再次跑测试套件，或某条验收用例变化时 | @IkeaFyj |
+| `training-report-en/zh.md` | 七项指标的总体与逐类结果、消融、复现性未达标、评估台账 | 新增训练记录，或交付版本变化时 | @Gtechson |
 | `glossary-en-zh.md` | 每个概念的唯一叫法 | 出现新概念 | @FrozenYty |
 | `adr/01-17` | 为什么这样定、什么时候该重审 | 不改写，只被新 ADR 取代 | 该篇作者 |
 | `PLAN.md` | 阶段、任务、门禁 | 任务交付或重新划范围 | 全员 |

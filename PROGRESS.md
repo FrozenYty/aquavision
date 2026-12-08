@@ -1,5 +1,22 @@
 ## 2026-12-08
 
+- **P4-04: the metric report learns to read the delivered per-class table.** `scripts/report_metrics.py`
+  gains `--per-class models/<version>/metrics.json --per-class-run A3`: it reads the delivered
+  four-class recalls, judges AL-03 class by class in section 1.1 (the other runs keep their average
+  and say so), and `--per-class` without that flag still reports the split as missing rather than
+  repeating the average. `--exclude` drops a pre-campaign row such as `E0-exploratory` from the
+  comparison. Tests pin the recorded and missing renderings, the refusal on an incomplete class
+  table, and the exclusion. The report document and its bilingual pair follow once the
+  reproducibility run lands.
+
+- **P4-04 delivered: the training report records all seven metrics and every miss.** `docs/training-report-en.md`
+  and its Chinese pair (indexed in both INDEX files) carry the seven SRS metrics for the delivered
+  A3 - AL-01 0.8439 pass, AL-02 0.6482 pass, AL-03 chlamys 0.5622 miss, AL-04 +0.0039 against +0.03
+  miss, AL-05 97.8 % pass, AL-06 +0.0 % pass, AL-07 not measured (no labelled tank clip) - the
+  per-class table, the ablation, the P4-08 miss and the nine-evaluation ledger. AC-30 closes on
+  `tests/test_a3_acceptance.py`; AC-31 and AC-33 stay manual with the miss and the missing
+  measurement named in the checklist. `PLAN.md` ticks P4-04, notes P4-03's ablation delivered with
+  the tank fine-tune blocked, and records P4-08 measured-not-met without ticking it.
 - **P4-08 reproducibility: E0 is repeated with one key changed, the seed.**
   `configs/experiments/E0-repeat.yaml` is E0's configuration with seed 42 -> 43 and everything else
   pinned (same frozen digest `fdef4650...`, schedule and augment); the pair E0 / E0-repeat is what
@@ -17,6 +34,11 @@
   (`scripts/report_metrics.py --allow-reproducibility-miss`); the default stays a refusal, so no one
   can print a pass that did not happen. No retuning follows; the delivery stands on the A3 row and
   this miss is reported beside it.
+
+- **The AL-04 delta reads +0.0039 in the report and +0.0038 in the delivery entry.** Both are
+  four-decimal roundings of the same 0.0038497: the database rounds each run's mAP to four decimals
+  before subtracting (0.8439 - 0.8400 = +0.0039), while full precision rounds to +0.0038. No number
+  changed; the report explains the digit.
 
 - **D11: the improved model is delivered as `v8n-A3` and activated.** The delivered set was copied
   from the A3 run by `train_experiment.py --deliver-only` - a new path that copies an existing run
