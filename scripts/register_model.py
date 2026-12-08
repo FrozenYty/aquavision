@@ -99,6 +99,8 @@ def register_model(
         row.recall_avg = float(metrics["recall_avg"])
         row.fps = float(metrics["fps"])
         row.params_m = float(metrics["params_m"])
+        # A delivery without an ONNX export must not keep a path from an earlier one.
+        row.onnx_path = str(metrics["onnx"]) if metrics.get("onnx") else None
 
         if activate:
             session.flush()  # assign model_id for a new row before excluding it
