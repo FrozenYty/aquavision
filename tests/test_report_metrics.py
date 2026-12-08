@@ -41,8 +41,13 @@ def fixture_rows() -> list[dict]:
     return copy.deepcopy(json.loads(FIXTURE.read_text(encoding="utf-8")))
 
 
-def build(rows: list[dict], per_class: dict | None = None) -> dict:
-    return report.build_report(rows, source="tests/fixtures/experiments.json", per_class=per_class)
+def build(rows: list[dict], per_class: dict | None = None, allow_miss: bool = False) -> dict:
+    return report.build_report(
+        rows,
+        source="tests/fixtures/experiments.json",
+        per_class=per_class,
+        allow_miss=allow_miss,
+    )
 
 
 def run_cli(*arguments: object) -> subprocess.CompletedProcess:
@@ -401,6 +406,21 @@ def test_the_command_writes_markdown_and_json_from_any_working_directory(tmp_pat
     assert [metric["id"] for metric in data["metrics"]] == METRIC_IDS
     assert data["baseline"] == "E0"
     assert data["reproducibility"]["status"] == "pass"
+
+
+def test_a_reproducibility_miss_refuses_by_default_and_renders_when_allowed() -> None:
+    rows = fixture_rows()
+    repeat = next(row for row in rows if row["exp_name"] == "E0-repeat")
+    repeat["map50_95"] = repeat["map50_95"] * 1.02  # 2 % off, outside the 1 % tolerance
+
+    with pytest.raises(report.Refusal, match="differs by"):
+        build(rows)
+
+    data = build(rows, allow_miss=True)
+    assert data["reproducibility"]["status"] == "failed"
+    assert data["reproducibility"]["offenders"] == ["map50_95"]
+    markdown = report.render_markdown(data)
+    assert "Result: NOT MET - map50_95 differ by 1 % or more." in markdown
 
 
 def test_exclude_drops_a_row_before_the_tables() -> None:

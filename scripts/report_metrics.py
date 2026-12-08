@@ -21,7 +21,9 @@ and a number invented here is exactly the drift this script exists to stop.
 is missing or NULL, when two rows share an ``exp_name``, when there is no baseline row
 (``is_baseline=1`` or ``exp_name E0``) for the ablation table, or when the reproducibility pair
 (``E0`` and ``E0-repeat``) differs by 1 % or more on any metric. A run without its repeat is
-reported as *not measured*, never as reproducible.
+reported as *not measured*, never as reproducible. ``--allow-reproducibility-miss`` renders such a
+pair with an explicit ``NOT MET`` line instead of refusing - the numbers are still printed, so a
+measured miss can be reported honestly; without the flag the refusal stands.
 
 **Determinism.** Rows are printed baseline first, then the improvements by name, then the repeats.
 The text carries no timestamp, so a test may compare it byte for byte.
@@ -311,7 +313,7 @@ def _ratios(prepared: dict[str, Any], key: str) -> dict[str, float | None]:
     return {row["exp_name"]: (1.0 if row is base else row[key] / baseline_value) for row in rows}
 
 
-def _reproducibility(prepared: dict[str, Any]) -> dict[str, Any]:
+def _reproducibility(prepared: dict[str, Any], *, allow_miss: bool = False) -> dict[str, Any]:
     """P4-08's comparison of the baseline and its repeat, or the reason it cannot be measured."""
     baseline = prepared["baseline"]
     repeats = prepared["repeats"]
@@ -346,7 +348,7 @@ def _reproducibility(prepared: dict[str, Any]) -> dict[str, Any]:
         )
 
     offenders = [item for item in comparisons if not item["within"]]
-    if offenders:
+    if offenders and not allow_miss:
         details = "; ".join(
             f"{item['metric']} {item['baseline']:.4f} vs {item['repeat']:.4f} "
             f"({item['percent']:.2f} %)"
@@ -357,13 +359,18 @@ def _reproducibility(prepared: dict[str, Any]) -> dict[str, Any]:
             f"{TOLERANCE_PERCENT:g} % or more: {details}"
         )
 
-    result["status"] = "pass"
+    result["status"] = "failed" if offenders else "pass"
     result["metrics"] = comparisons
+    result["offenders"] = [item["metric"] for item in offenders]
     return result
 
 
 def build_report(
-    rows: list[dict[str, Any]], *, source: str, per_class: dict[str, Any] | None = None
+    rows: list[dict[str, Any]],
+    *,
+    source: str,
+    per_class: dict[str, Any] | None = None,
+    allow_miss: bool = False,
 ) -> dict[str, Any]:
     """The whole report as plain data; raises Refusal before any table is printed."""
     prepared = prepare(rows)
@@ -479,7 +486,7 @@ def build_report(
             }
         ),
         "ablation": ablation,
-        "reproducibility": _reproducibility(prepared),
+        "reproducibility": _reproducibility(prepared, allow_miss=allow_miss),
     }
 
 
@@ -633,11 +640,19 @@ def render_markdown(report: dict[str, Any]) -> str:
                 f"{item['repeat']:.{digits}f} | {item['difference']:+.{digits}f} | "
                 f"{item['percent']:.2f} % | {'yes' if item['within'] else 'no'} |"
             )
-        lines += [
-            "",
-            f"Result: PASS - every metric differs by less than "
-            f"{reproducibility['tolerance_percent']:g} %.",
-        ]
+        if reproducibility["status"] == "failed":
+            offenders = ", ".join(reproducibility["offenders"])
+            lines += [
+                "",
+                f"Result: NOT MET - {offenders} differ by "
+                f"{reproducibility['tolerance_percent']:g} % or more.",
+            ]
+        else:
+            lines += [
+                "",
+                f"Result: PASS - every metric differs by less than "
+                f"{reproducibility['tolerance_percent']:g} %.",
+            ]
     lines.append("")
     return "\n".join(lines)
 
@@ -676,6 +691,11 @@ def main(argv: list[str] | None = None) -> int:
         metavar="RUN",
         help="drop a row by exp_name (e.g. a pre-campaign run); repeatable",
     )
+    parser.add_argument(
+        "--allow-reproducibility-miss",
+        action="store_true",
+        help="render a measured reproducibility miss with a NOT MET line instead of refusing",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -695,7 +715,12 @@ def main(argv: list[str] | None = None) -> int:
             if args.per_class is not None
             else None
         )
-        report = build_report(rows, source=source_label, per_class=per_class)
+        report = build_report(
+            rows,
+            source=source_label,
+            per_class=per_class,
+            allow_miss=args.allow_reproducibility_miss,
+        )
         markdown = render_markdown(report)
     except Refusal as refusal:
         print(f"refused: {refusal}", file=sys.stderr)
