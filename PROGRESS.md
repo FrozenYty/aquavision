@@ -17,6 +17,23 @@
   `tests/test_a3_acceptance.py`; AC-31 and AC-33 stay manual with the miss and the missing
   measurement named in the checklist. `PLAN.md` ticks P4-04, notes P4-03's ablation delivered with
   the tank fine-tune blocked, and records P4-08 measured-not-met without ticking it.
+- **P4-08 reproducibility: E0 is repeated with one key changed, the seed.**
+  `configs/experiments/E0-repeat.yaml` is E0's configuration with seed 42 -> 43 and everything else
+  pinned (same frozen digest `fdef4650...`, schedule and augment); the pair E0 / E0-repeat is what
+  `scripts/report_metrics.py` compares against its 1 % tolerance. Both rows have been evaluated once
+  on the frozen test split (campaign evaluation count 9). The result is the next entry.
+
+- **P4-08 measured: the repeat is not within 1 % on three of five metrics.** `E0-repeat` (seed 43,
+  everything else E0's; plain `Detect`, 3,138,732 parameters; best epoch 90 by validation) was
+  evaluated once on the frozen test split: mAP@0.5 **0.8454** vs E0's 0.8400 (**+0.64 %**, within),
+  mAP@0.5:0.95 **0.6481** vs 0.6400 (**+1.27 %**, outside), mean recall **0.7587** vs 0.7747
+  (**-2.07 %**, outside), FPS **519.3** vs 472.1 (**+10.0 %**, outside - a laptop measurement that
+  moves with load), parameters identical (0 %). P4-08's done-when ("less than 1 % on every metric")
+  is therefore **not met**: the seed is a real source of variation on this dataset and the FPS
+  measurement is load-sensitive. The pair is reported with an explicit `NOT MET` line
+  (`scripts/report_metrics.py --allow-reproducibility-miss`); the default stays a refusal, so no one
+  can print a pass that did not happen. No retuning follows; the delivery stands on the A3 row and
+  this miss is reported beside it.
 
 - **D11: the improved model is delivered as `v8n-A3` and activated.** The delivered set was copied
   from the A3 run by `train_experiment.py --deliver-only` - a new path that copies an existing run
