@@ -102,13 +102,15 @@ is visible instead of hidden or rounded.
 | A2 | 1 | the EMA ablation |
 | A3 | 1 | the WIoU ablation, the delivered version |
 | E0-repeat | 1 | the reproducibility repeat |
-| **total** | **9** | each pass followed the validation-only checkpoint choice; no retuning followed any |
+| D12 audit recomputation | 1 | deterministic re-evaluation of the delivered weights (no `train_experiment` row) |
+| **total** | **10** | every pass followed the validation-only checkpoint choice (except the audit's own), and no retuning followed any |
 
-The campaign itself counts nine. Two pre-campaign evaluations used the same frozen split before the
-campaign started - the exploratory baseline (`v8n-E0-exploratory`) and `E0-pilot` - and are
-deliberately outside this ledger: they are recorded in their own run directories and metrics files,
-not as campaign results. With them the frozen split has been read eleven times in total, which is why the
-ledger names its scope instead of counting every directory under `runs/`.
+The campaign's training runs count nine; D12's independent audit re-evaluated the same delivered
+weights once more, so the ledger totals ten. Two pre-campaign evaluations used the same frozen split
+before the campaign started - the exploratory baseline (`v8n-E0-exploratory`) and `E0-pilot` - and
+are deliberately outside this ledger: they are recorded in their own run directories and metrics
+files, not as campaign results. With them the frozen split has been read twelve times in total, which
+is why the ledger names its scope instead of counting every directory under `runs/`.
 
 ## 8. Reproduce these tables
 
@@ -134,8 +136,14 @@ drops the pre-campaign run trained on the 1800-image subset, whose numbers are n
   strongylocentrotus; E1, E2, E3 and A3 trade recall for precision on it, while A2 loses both.
   Reported per class, not
   averaged.
-- **AL-04 (+0.0039 against the required +0.03).** The best abundant-data result is A3's; the
-  required margin is not reached, and the ablation shows why the stacked runs were worse.
+- **AL-04 (+0.0039 against the required +0.03).** The delivered result is A3's; the required margin
+  is not reached, and the ablation shows why the stacked runs were worse. A2 scores higher on
+  mAP@0.5:0.95 but its EMA head is not portable, and `E0-repeat` alone reaches a higher mAP@0.5.
+- **The delivered gain is inside the seed spread (D12 audit).** The audit re-evaluated the delivered
+  weights and reproduced every metric to the last digit; comparing with `E0-repeat` it found A3's
+  mAP@0.5 gain (+0.0038) smaller than the seed-43 E0 gain (+0.0054), and its mAP@0.5:0.95 edge over
+  the repeat at +0.00014. The audit reads A3 as equivalent to E0 with a precision/recall rebalance,
+  not as a demonstrated improvement. Recorded here so "improved" is not read as "proven better".
 - **AL-07 (not measured).** It needs a manually counted tank clip; no labelled tank footage exists
   yet, and the test split cannot substitute.
 - **P4-08 (not met).** Seed and FPS spread exceed 1 % on three of five metrics; §6 carries the table.
