@@ -82,7 +82,8 @@ component works alone and the combination was the wrong experiment to ship.
 | FPS | 472.09 | 519.32 | +47.23 | 10.00 % | no |
 | parameters | 3.14 M | 3.14 M | 0 | 0.00 % | yes |
 
-`E0-repeat` is E0 with seed 42 -> 43 and everything else pinned. Two of the three accuracy metrics
+The percentages use the displayed four-decimal values; at full precision they are 0.6398, 1.2646,
+2.0583 and 10.0043 %. `E0-repeat` is E0 with seed 42 -> 43 and everything else pinned. Two of the three accuracy metrics
 and the FPS reading fall outside the 1 % bound: the seed is a real source of variation on this
 dataset, and the FPS reading moves with machine load (other runs read 449 to 489). P4-08's done-when
 is therefore **not met**. The report script refuses to print this pair by default; the
@@ -139,11 +140,13 @@ drops the pre-campaign run trained on the 1800-image subset, whose numbers are n
 - **AL-04 (+0.0039 against the required +0.03).** The delivered result is A3's; the required margin
   is not reached, and the ablation shows why the stacked runs were worse. A2 scores higher on
   mAP@0.5:0.95 but its EMA head is not portable, and `E0-repeat` alone reaches a higher mAP@0.5.
-- **The delivered gain is inside the seed spread (D12 audit).** The audit re-evaluated the delivered
-  weights and reproduced every metric to the last digit; comparing with `E0-repeat` it found A3's
-  mAP@0.5 gain (+0.0038) smaller than the seed-43 E0 gain (+0.0054), and its mAP@0.5:0.95 edge over
-  the repeat at +0.00014. The audit reads A3 as equivalent to E0 with a precision/recall rebalance,
-  not as a demonstrated improvement. Recorded here so "improved" is not read as "proven better".
+- **The delivered gain is at the edge of the observed seed spread (D12 audit).** The audit
+  re-evaluated the delivered weights and reproduced every metric to the last digit; comparing with
+  `E0-repeat` it found A3's mAP@0.5 gain (+0.0038) smaller than the seed-43 E0 gain (+0.0054), and
+  its mAP@0.5:0.95 edge over the repeat at +0.00014 - above the repeat, but only by a fraction of
+  the observed spread. The audit reads A3 as equivalent to E0 within seed noise, with a
+  precision/recall rebalance, not as a demonstrated improvement. Recorded here so "improved" is not
+  read as "proven better".
 - **AL-07 (not measured).** It needs a manually counted tank clip; no labelled tank footage exists
   yet, and the test split cannot substitute.
 - **P4-08 (not met).** Seed and FPS spread exceed 1 % on three of five metrics; §6 carries the table.
