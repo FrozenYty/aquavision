@@ -1,3 +1,12 @@
+## 2026-12-08
+
+- **P4-08 reproducibility: E0 is repeated with one key changed, the seed.**
+  `configs/experiments/E0-repeat.yaml` is E0's configuration with seed 42 -> 43 and everything else
+  pinned (same frozen digest `fdef4650...`, schedule and augment); the pair E0 / E0-repeat is what
+  `scripts/report_metrics.py` compares against its 1 % tolerance. Both rows will have been evaluated
+  once on the frozen test split (campaign evaluation count becomes 9). The result and the comparison
+  follow in this PR.
+
 ## 2026-12-06
 
 - **P4-02 E3: the WIoU v3 box loss and its guard are ready; the run follows.** `scripts/wiou.py`
