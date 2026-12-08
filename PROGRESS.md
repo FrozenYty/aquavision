@@ -81,7 +81,23 @@
 
 - **A3 (WIoU only) was stopped after epoch 14 at the operator's request.** Its run directory is
   `runs/detect/runs/A3-aborted-2026-12-06`; it had not reached evaluation, so no test pass was spent
-  and no row was written. The config is committed and the run can be repeated.
+  and no row was written. The config is committed and the run was repeated the next day - see below.
+
+- **A3 (WIoU only, on E0's data) is positive too, and it is the portable candidate.** The repeated
+  run (100 epochs, E0's data and schedule, the published WIoU v3 loss only; plain `Detect` head,
+  3,138,732 parameters) selected epoch 83 by validation (mAP@0.5 0.8281) and was evaluated on test
+  **once**: mAP@0.5 **0.8439** (E0 0.8400, **+0.0038**), mAP@0.5:0.95 **0.6482** (E0 0.6400,
+  **+0.0082**), mean recall 0.7537 (-0.0209), 461.7 fps (97.8 % of E0), 3.139 M parameters (0 %).
+  chlamys again gains most (mAP@0.5 0.6754 vs 0.6616, mAP@0.5:0.95 0.5088 vs 0.4844); asterias
+  edges up; strongylocentrotus is flat; holothurian loses recall but gains mAP@0.5:0.95. AL-04's
+  +0.03 is not met (+0.0038) and mean recall is 2.1 points lower. Unlike A2, the loss leaves the
+  architecture untouched, so this checkpoint loads without the `ema` import dependency - the
+  delivery decision now has a positive, portable candidate. Row `exp_id 7`.
+
+- **Ablation reading: both components help on E0's data; the colour correction is what turned the
+  stacks negative.** A2 (+0.0025 / +0.0113) and A3 (+0.0038 / +0.0082) are the only runs above E0
+  on both mAP metrics; E1 (colour correction) is below, and E2/E3 (the same components on E1's data)
+  are below as well. With E1's row the one-factor table is complete.
 
 ## 2026-12-05
 
