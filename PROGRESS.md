@@ -8,6 +8,12 @@
   0.329 s, review 0.219 s, statistics 0.203 s and reports 0.203 s, one click each, no mock, no
   placeholder, zero browser console and zero server ERROR entries.
 
+- **P4-02 is closed on the completed experiment record, not on a gain.** E1 (#267), E2 (#269) and E3
+  (#270) each have a train_experiment row and a delta against E0; `docs/training-report-en/zh.md` §5
+  carries the table. All three stacked changes lose to E0 (E3: mAP@0.5 -0.0042, mAP@0.5:0.95
+  -0.0056), so AC-32's improvement claim is recorded as a measured miss, not converted into a pass.
+  The task's delivery condition - three isolated experiments, three rows, three deltas - is met.
+
 - **D12 audit: PASS, with the delivered gain at the edge of the observed seed spread and one
   cross-lane doc defect.** The
   independent audit reproduced every delivered metric to the last digit from

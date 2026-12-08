@@ -976,7 +976,12 @@ minute rather than a meeting:
         the repository (`models/v8n-E0-exploratory/`). It unblocked the slice; it is **not** the official
         E0, and the frozen-dataset run below is what the metrics table reports. The name stays as it is so
         nothing already pointing at it has to move
-- [ ] **P4-02** The three improvements · @Gtechson · closes AC-32 · done when each is isolated on top of
+- [x] **P4-02** The three improvements · @Gtechson · closes AC-32 · **delivered 12-08, with negative
+      results recorded**: E1 (#267), E2 (#269) and E3 (#270) each have a run row and a delta against E0;
+      `docs/training-report-en/zh.md` §5 carries the table. Evidence: `tests/test_ema.py`,
+      `tests/test_wiou.py` and `tests/test_e0_acceptance.py`. All three stacked components lose to E0
+      (E3: mAP@0.5 -0.0042, mAP@0.5:0.95 -0.0056), so AC-32's improvement claim is a measured miss rather
+      than a pass; the negative control is the evidence · done when each is isolated on top of
       the previous one, each has a row in the experiment table, and each reports its delta against E0
       - E1 underwater colour correction
       - E2 EMA attention
