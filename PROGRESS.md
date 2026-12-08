@@ -9,6 +9,15 @@
   table, and the exclusion. The report document and its bilingual pair follow once the
   reproducibility run lands.
 
+- **P4-04 delivered: the training report records all seven metrics and every miss.** `docs/training-report-en.md`
+  and its Chinese pair (indexed in both INDEX files) carry the seven SRS metrics for the delivered
+  A3 - AL-01 0.8439 pass, AL-02 0.6482 pass, AL-03 chlamys 0.5622 miss, AL-04 +0.0039 against +0.03
+  miss, AL-05 97.8 % pass, AL-06 +0.0 % pass, AL-07 not measured (no labelled tank clip) - the
+  per-class table, the ablation, the P4-08 miss and the nine-evaluation ledger. AC-30 closes on
+  `tests/test_a3_acceptance.py`; AC-31 and AC-33 stay manual with the miss and the missing
+  measurement named in the checklist. `PLAN.md` ticks P4-04, notes P4-03's ablation delivered with
+  the tank fine-tune blocked, and records P4-08 measured-not-met without ticking it.
+
 - **D11: the improved model is delivered as `v8n-A3` and activated.** The delivered set was copied
   from the A3 run by `train_experiment.py --deliver-only` - a new path that copies an existing run
   instead of re-evaluating, so the run's single test pass stands: `models/v8n-A3/` holds tracked

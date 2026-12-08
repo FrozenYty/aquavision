@@ -33,6 +33,7 @@ only single-language files above the line. Within `docs/`, the fastest route is 
 | know which acceptance item is closed, manual or open | `acceptance-checklist-en.md` |
 | audit the submission against its written basis | `self-audit-en.md` |
 | reproduce a test number | `test-report-en.md` |
+| reproduce or judge a training number | `training-report-en.md` |
 | add a table or a column | `data-model-en.md` |
 | buy or wire hardware | `procurement-en.md` |
 | know what the prototype shows | `prototype-en.md` |
@@ -65,6 +66,7 @@ only single-language files above the line. Within `docs/`, the fastest route is 
 | `acceptance-checklist-en/zh.md` | one row per acceptance item with its evidence and state | an acceptance item changes, or its evidence moves | @IkeaFyj |
 | `self-audit-en/zh.md` | the submission audited against its written basis, and the defects the audit found | the basis or a deliverable changes | @IkeaFyj |
 | `test-report-en/zh.md` | what was run, what passed, what is skipped and why, and every defect with its severity | a suite is run, or an acceptance case changes | @IkeaFyj |
+| `training-report-en/zh.md` | the seven metrics overall and per class, the ablation, the reproducibility miss, and the evaluation ledger | a run is recorded, or the delivered version changes | @Gtechson |
 | `glossary-en-zh.md` | the one word for each concept | a new concept appears | @FrozenYty |
 | `adr/01-17` | why a decision was taken and when to revisit it | never edited; superseded instead | the author of that ADR |
 | `PLAN.md` | phases, tasks, gates | a task is delivered or re-scoped | every lane |
