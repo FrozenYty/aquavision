@@ -11,11 +11,11 @@ fixtures without a GPU. A JSON export is either the bare list of row objects or 
 ``experiments`` key holds that list.
 
 **What the table can and cannot say.** The experiment table records one average recall per run, not
-a per-class split, and it has no count-deviation column. AL-03 is therefore reported as *missing*:
-the per-class table names the four classes and says the split is missing instead of printing the
-average four times. AL-07 is reported as not recorded. Both are facts about the recorded data, not
-errors - P4-04 is where a missing metric is explained, and a number invented here is exactly the
-drift this script exists to stop.
+a per-class split, and it has no count-deviation column. With `--per-class <delivered metrics.json>`
+the AL-03 section is judged on that delivered version's four per-class recalls; without it AL-03 is
+reported as *missing* instead of printing the average four times. AL-07 is reported as not recorded.
+Both are facts about the recorded data, not errors - P4-04 is where a missing metric is explained,
+and a number invented here is exactly the drift this script exists to stop.
 
 **Refusals.** Exit 1, with one sentence naming the row and the column, when a required metric column
 is missing or NULL, when two rows share an ``exp_name``, when there is no baseline row
@@ -29,6 +29,7 @@ The text carries no timestamp, so a test may compare it byte for byte.
 Usage:
     python scripts/report_metrics.py --runs tests/fixtures/experiments.json
     python scripts/report_metrics.py --db sqlite:///data/app.db --json data/metrics.json
+    python scripts/report_metrics.py --db sqlite:///data/app.db --per-class models/v8n-A3/metrics.json
     python scripts/report_metrics.py                      # DB_DSN, or the dev database default
 """
 
@@ -188,6 +189,43 @@ def read_database(dsn: str) -> list[dict[str, Any]]:
     return rows
 
 
+def read_per_class(path: Path, *, run: str | None = None) -> dict[str, Any]:
+    """A delivered metrics.json's per-class recall, validated against the four class codes.
+
+    `run` names the `train_experiment` row the file belongs to; the delivered directory is
+    ``v8n-A3`` while the row is ``A3``, so the caller may pass the row name.
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise Refusal(
+            f"{path}: cannot read the metrics file ({error.strerror or error})"
+        ) from error
+    except json.JSONDecodeError as error:
+        raise Refusal(f"{path}: is not valid JSON ({error.msg} at line {error.lineno})") from error
+    per_class = payload.get("per_class") if isinstance(payload, dict) else None
+    if not isinstance(per_class, dict):
+        raise Refusal(
+            f"{path}: no 'per_class' table; point --per-class at a delivered metrics.json"
+        )
+    values: dict[str, float] = {}
+    for code in CLASS_CODES:
+        entry = per_class.get(code)
+        if not isinstance(entry, dict) or "recall" not in entry:
+            raise Refusal(f"{path}: per_class is missing a recall for '{code}'")
+        recall = entry["recall"]
+        if isinstance(recall, bool) or not isinstance(recall, int | float):
+            raise Refusal(f"{path}: per_class['{code}'].recall is not a number: {recall!r}")
+        if not 0.0 <= float(recall) <= 1.0:
+            raise Refusal(f"{path}: per_class['{code}'].recall is outside 0..1: {recall!r}")
+        values[code] = float(recall)
+    return {
+        "run": run or path.parent.name,
+        "values": values,
+        "verdicts": {code: value >= 0.75 for code, value in values.items()},
+    }
+
+
 def _ordered_runs(
     baseline: dict[str, Any],
     improvements: list[dict[str, Any]],
@@ -324,7 +362,9 @@ def _reproducibility(prepared: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def build_report(rows: list[dict[str, Any]], *, source: str) -> dict[str, Any]:
+def build_report(
+    rows: list[dict[str, Any]], *, source: str, per_class: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """The whole report as plain data; raises Refusal before any table is printed."""
     prepared = prepare(rows)
     baseline = prepared["baseline"]
@@ -355,10 +395,13 @@ def build_report(rows: list[dict[str, Any]], *, source: str) -> dict[str, Any]:
             "metric": "Per-class recall",
             "target": ">= 0.75 for all four classes",
             "values": recall,
-            "status": "average_only",
+            "status": "recorded" if per_class else "average_only",
             "reason": (
-                "train_experiment records recall_avg only: the per-class split is missing for "
-                "every run, so the average cannot stand in for the four classes"
+                f"the per-class split is recorded for {per_class['run']} in section 1.1; the "
+                "other runs carry the average only"
+                if per_class
+                else "train_experiment records recall_avg only: the per-class split is missing "
+                "for every run, so the average cannot stand in for the four classes"
             ),
         },
         {
@@ -414,15 +457,27 @@ def build_report(rows: list[dict[str, Any]], *, source: str) -> dict[str, Any]:
         "baseline": baseline_name,
         "runs": prepared["names"],
         "metrics": metrics,
-        "al03_per_class": {
-            "classes": list(CLASS_CODES),
-            "runs": prepared["names"],
-            "status": "missing",
-            "reason": (
-                "train_experiment records recall_avg only: the per-class split is missing for "
-                "every run"
-            ),
-        },
+        "al03_per_class": (
+            {
+                "classes": list(CLASS_CODES),
+                "runs": prepared["names"],
+                "status": "recorded",
+                "run": per_class["run"],
+                "target": 0.75,
+                "values": per_class["values"],
+                "verdicts": per_class["verdicts"],
+            }
+            if per_class
+            else {
+                "classes": list(CLASS_CODES),
+                "runs": prepared["names"],
+                "status": "missing",
+                "reason": (
+                    "train_experiment records recall_avg only: the per-class split is missing "
+                    "for every run"
+                ),
+            }
+        ),
         "ablation": ablation,
         "reproducibility": _reproducibility(prepared),
     }
@@ -478,27 +533,66 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"{metrics['AL-06']['absolute'][name]:.2f} "
             f"({metrics['AL-06']['values'][name] * 100:.1f} %) | not recorded |"
         )
+    per_class_block = report["al03_per_class"]
+    if per_class_block["status"] == "recorded":
+        run = per_class_block["run"]
+        lines += [
+            "",
+            f"AL-03 is judged on `{run}`'s delivered `metrics.json`; the other runs record one "
+            "average. AL-07 has no column in `train_experiment`, so only the manual clip count "
+            "of AC-33 can supply it.",
+            "",
+            "### 1.1 AL-03 per-class recall",
+            "",
+            "| Class | " + " | ".join(names) + " | AL-03 (>= 0.75) |",
+            "|---" * (len(names) + 2) + "|",
+        ]
+        for code in CLASS_CODES:
+            cells = " | ".join(
+                f"{per_class_block['values'][code]:.4f}" if name == run else "missing"
+                for name in names
+            )
+            verdict = "pass" if per_class_block["verdicts"][code] else "**miss**"
+            lines.append(f"| {code} | {cells} | {verdict} |")
+        average_cells = " | ".join(f"{metrics['AL-03']['values'][name]:.4f}" for name in names)
+        lines.append(f"| Average (`recall_avg`, not per class) | {average_cells} | |")
+        misses = [code for code, ok in per_class_block["verdicts"].items() if not ok]
+        lines += [
+            "",
+            (
+                f"AL-03 misses on {', '.join(misses)}: recall below 0.75 on the frozen test split."
+                if misses
+                else "AL-03 passes on all four classes."
+            ),
+            "",
+            "## 2. Ablation against E0",
+        ]
+    else:
+        lines += [
+            "",
+            "AL-03 records one average per run; its per-class split is in section 1.1. AL-07 has "
+            "no column in `train_experiment`, so only the manual clip count of AC-33 can supply "
+            "it.",
+            "",
+            "### 1.1 AL-03 per-class recall",
+            "",
+            "| Class | " + " | ".join(names) + " |",
+            "|---" * (len(names) + 1) + "|",
+        ]
+        for code in CLASS_CODES:
+            cells = " | ".join("missing" for _ in names)
+            lines.append(f"| {code} | {cells} |")
+        average_cells = " | ".join(f"{metrics['AL-03']['values'][name]:.4f}" for name in names)
+        lines.append(f"| Average (`recall_avg`, not per class) | {average_cells} |")
+        lines += [
+            "",
+            "The per-class split is missing: `train_experiment` records `recall_avg` only, so "
+            "the average is not repeated as four class values and AL-03 cannot be judged from "
+            "these rows.",
+            "",
+            "## 2. Ablation against E0",
+        ]
     lines += [
-        "",
-        "AL-03 records one average per run; its per-class split is in section 1.1. AL-07 has no "
-        "column in `train_experiment`, so only the manual clip count of AC-33 can supply it.",
-        "",
-        "### 1.1 AL-03 per-class recall",
-        "",
-        "| Class | " + " | ".join(names) + " |",
-        "|---" * (len(names) + 1) + "|",
-    ]
-    for code in CLASS_CODES:
-        cells = " | ".join("missing" for _ in names)
-        lines.append(f"| {code} | {cells} |")
-    average_cells = " | ".join(f"{metrics['AL-03']['values'][name]:.4f}" for name in names)
-    lines.append(f"| Average (`recall_avg`, not per class) | {average_cells} |")
-    lines += [
-        "",
-        "The per-class split is missing: `train_experiment` records `recall_avg` only, so the "
-        "average is not repeated as four class values and AL-03 cannot be judged from these rows.",
-        "",
-        "## 2. Ablation against E0",
         "",
         "| Run | Change | mAP@0.5 | Delta mAP@0.5 vs E0 | mAP@0.5:0.95 | "
         "Delta mAP@0.5:0.95 vs E0 | FPS ratio | Params ratio |",
@@ -565,6 +659,23 @@ def main(argv: list[str] | None = None) -> int:
         help="write the Markdown here; without it the Markdown prints to stdout",
     )
     parser.add_argument("--json", dest="json_path", type=Path, help="write the JSON report here")
+    parser.add_argument(
+        "--per-class",
+        type=Path,
+        help="a delivered metrics.json whose per-class table supplies AL-03",
+    )
+    parser.add_argument(
+        "--per-class-run",
+        default=None,
+        help="the train_experiment row the per-class file belongs to; defaults to its directory",
+    )
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="RUN",
+        help="drop a row by exp_name (e.g. a pre-campaign run); repeatable",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -575,7 +686,16 @@ def main(argv: list[str] | None = None) -> int:
             dsn = args.db or dsn_from_env()
             rows = read_database(dsn)
             source_label = f"`train_experiment` rows from `{dsn}`"
-        report = build_report(rows, source=source_label)
+        if args.exclude:
+            rows = [row for row in rows if row.get("exp_name") not in set(args.exclude)]
+            if not rows:
+                raise Refusal(f"--exclude removed every row ({', '.join(args.exclude)})")
+        per_class = (
+            read_per_class(args.per_class, run=args.per_class_run)
+            if args.per_class is not None
+            else None
+        )
+        report = build_report(rows, source=source_label, per_class=per_class)
         markdown = render_markdown(report)
     except Refusal as refusal:
         print(f"refused: {refusal}", file=sys.stderr)

@@ -1,5 +1,14 @@
 ## 2026-12-08
 
+- **P4-04: the metric report learns to read the delivered per-class table.** `scripts/report_metrics.py`
+  gains `--per-class models/<version>/metrics.json --per-class-run A3`: it reads the delivered
+  four-class recalls, judges AL-03 class by class in section 1.1 (the other runs keep their average
+  and say so), and `--per-class` without that flag still reports the split as missing rather than
+  repeating the average. `--exclude` drops a pre-campaign row such as `E0-exploratory` from the
+  comparison. Tests pin the recorded and missing renderings, the refusal on an incomplete class
+  table, and the exclusion. The report document and its bilingual pair follow once the
+  reproducibility run lands.
+
 - **D11: the improved model is delivered as `v8n-A3` and activated.** The delivered set was copied
   from the A3 run by `train_experiment.py --deliver-only` - a new path that copies an existing run
   instead of re-evaluating, so the run's single test pass stands: `models/v8n-A3/` holds tracked
