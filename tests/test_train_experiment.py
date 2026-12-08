@@ -194,7 +194,7 @@ def test_the_export_lands_beside_the_version_not_in_the_run(tmp_path: Path) -> N
 
     run = tmp_path / "run"
     (run / "weights").mkdir(parents=True)
-    torch.save({"model": YOLO("yolov8n.pt").model}, run / "weights" / "best.pt")
+    torch.save({"model": YOLO("yolov8n.yaml").model}, run / "weights" / "best.pt")
     labels = tmp_path / "labels.txt"
     labels.write_text("holothurian\nstrongylocentrotus\nchlamys\nasterias\n", encoding="utf-8")
     version_dir = tmp_path / "models" / "v8n-export-test"
