@@ -49,15 +49,15 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 | AC-22 | Report figures equal the dashboard's; the footer carries the model version and the basis. | TC-STA-04 | `tests/test_report_dashboard_agree.py`; footer labels: `tests/test_api_skeleton.py::test_report_is_generated_from_the_same_figures_as_the_dashboard`; demo 5:25 | closed |
 | AC-23 | A version without metrics cannot go online; a version name has exactly one row. | TC-MOD-01 | `tests/test_model_activation.py::test_a_version_without_metrics_cannot_go_online`; `tests/test_register_model.py::test_registration_is_idempotent_and_can_stay_candidate` | closed |
 | AC-24 | New jobs record the version in force; a rollback restores the earlier one. | TC-MOD-02 | `tests/test_model_activation.py::test_a_task_records_the_version_that_was_online_when_it_was_created` | closed |
-| AC-25 | Baseline and improved runs compare in one table; two identical runs differ by less than 1 %. | TC-MOD-03 | experiment table: `tests/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`; the two-run reproducibility half is manual (TC-MOD-03) | manual |
+| AC-25 | Baseline and improved runs compare in one table; two identical runs differ by less than 1 %. | TC-MOD-03 | experiment table: `tests/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`; the two-run half was measured on 12-08 and misses 1 % on three metrics (`training-report-en.md` §6) | manual |
 | AC-26 | A class code the labels contradict is refused; a new class threshold binds new jobs. | TC-MOD-04 | `tests/test_class_thresholds.py` (both sentences and the labels refusal, delivered in P3-15); `tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees` | closed |
 | AC-27 | A new concurrency limit constrains later jobs, with before and after values logged. | TC-SYS-01 | `tests/test_params_live.py::test_a_limit_changed_at_the_page_binds_the_claims_that_follow` | closed |
 | AC-28 | A large batch visibly moves the queue figure; disk usage past its threshold turns red with a note. | TC-SYS-02 | `tests/test_monitoring.py::test_a_large_batch_moves_the_queue_figure`, `::test_disk_past_its_threshold_turns_the_item_red_with_a_note` (delivered in P3-09) | closed |
 | AC-29 | One unread message per offline event; repeats within the hour add nothing. | TC-SYS-03 | `tests/test_messages.py::test_repeated_failures_within_the_hour_add_nothing` | closed |
-| AC-30 | mAP@0.5 at least 0.75 and mAP@0.5:0.95 at least 0.45 on the fixed test set. | TC-ALG-01 | none automated: the fixed-set evaluation is manual (`PLAN.md` P4-01 and P4-04 are open) | manual |
-| AC-31 | Recall at least 0.75 and precision at least 0.70 for all four classes. | TC-ALG-02 | none automated: the per-class table is read from the same manual evaluation (P4-04) | manual |
-| AC-32 | At least +0.03 mAP@0.5 over the baseline and at least 90 % of its FPS. | TC-ALG-03 | none automated: two runs and their comparison are manual (P4-02, P4-03) | manual |
-| AC-33 | De-duplicated counts deviate from a hand count by at most 15 %. | TC-ALG-04 | none automated: the hand count is manual (TC-ALG-04) | manual |
+| AC-30 | mAP@0.5 at least 0.75 and mAP@0.5:0.95 at least 0.45 on the fixed test set. | TC-ALG-01 | `tests/test_a3_acceptance.py::test_the_delivered_version_meets_the_map_thresholds` (the delivered A3 metrics); the seven metrics and the per-class table are in `training-report-en.md` §3-4 | closed |
+| AC-31 | Recall at least 0.75 and precision at least 0.70 for all four classes. | TC-ALG-02 | `training-report-en.md` §4: chlamys recall 0.5622 misses the 0.75 bound; the other three classes pass | manual |
+| AC-32 | At least +0.03 mAP@0.5 over the baseline and at least 90 % of its FPS. | TC-ALG-03 | the comparison was delivered on 12-08 and its mAP half misses (`training-report-en.md` §5): +0.0039 against +0.03, while AL-05 passes at 97.8 % of E0 | manual |
+| AC-33 | De-duplicated counts deviate from a hand count by at most 15 %. | TC-ALG-04 | not measured: no labelled tank clip exists, and the test split cannot stand in (`training-report-en.md` §9) | manual |
 | AC-34 | Single frame end to end within 1.5 s on GPU; list endpoints P90 within 2 s. | TC-PERF-01, TC-PERF-02 | `python scripts/measure_performance.py --detect-only` and `--list-only` print the numbers on the deployment machine; `tests/test_measure_performance.py` holds the script's arithmetic, not the machine's speed | manual |
 | AC-35 | The matrix covers all 29 requirements, each with an acceptance item; the documents are complete. | TC-DOC-01, TC-DOC-02 | `scripts/check-ac-coverage.py` (ownership and a named test); the matrix walk and the SRS §7.3 walk are manual (TC-DOC-01, TC-DOC-02) | manual |
 | AC-36 | The capture-to-report chain runs live without interruption; the iteration loop can be described and its key steps shown. | TC-DEMO-01, TC-DEMO-02 | `docs/demo-script-en.md` §4 (0:50–6:50) and its closing paragraph on the iteration loop; the three rehearsals (`PLAN.md` P4-07) | manual |
@@ -70,7 +70,7 @@ These are listed as defects, not argued away, following `PLAN.md` P4-16.
 
 ## 5. Where the cases and this page disagree
 
-The case verdicts were established on 2026-11-12 by reading the tests. Seven rows have evidence that arrived afterwards; this page uses the evidence and keeps the cases untouched, so their owner can re-run the cases rather than trust this table. None of these is an invented claim: each names the test that now asserts the sentence.
+The case verdicts were established on 2026-11-12 by reading the tests. Eight rows have evidence that arrived afterwards; this page uses the evidence and keeps the cases untouched, so their owner can re-run the cases rather than trust this table. None of these is an invented claim: each names the test that now asserts the sentence.
 
 | AC | Case verdict on 11-12 | Evidence today | Delivered by |
 |---|---|---|---|
@@ -81,6 +81,7 @@ The case verdicts were established on 2026-11-12 by reading the tests. Seven row
 | `AC-22` | manual | `tests/test_report_dashboard_agree.py` | P3-07, 11-28 |
 | `AC-26` | manual | `tests/test_class_thresholds.py` | P3-15, 11-16 |
 | `AC-28` | manual | `tests/test_monitoring.py` | P3-09, 11-12 |
+| `AC-30` | manual | `tests/test_a3_acceptance.py` (the delivered A3 metrics) | P4-04, 12-08 |
 
 ## 6. How this page is checked
 
@@ -91,4 +92,4 @@ The case verdicts were established on 2026-11-12 by reading the tests. Seven row
 
 ## 7. What this page does not do
 
-It does not run the cases, own them, or replace the rehearsal. It does not claim a state for the metric rows that `PLAN.md` P4-04 has not recorded; those stay `manual` until the numbers and their dates exist. It is the evidence index behind `PLAN.md` P4-06, and the demo's minutes are the ones in `docs/demo-script-en.md`.
+It does not run the cases, own them, or replace the rehearsal. It does not claim a state for a metric row whose evidence does not exist: AC-30's evidence arrived on 12-08 and §5 records the change, while AC-31 and AC-33 stay `manual` with their miss and their missing measurement named. It is the evidence index behind `PLAN.md` P4-06, and the demo's minutes are the ones in `docs/demo-script-en.md`.

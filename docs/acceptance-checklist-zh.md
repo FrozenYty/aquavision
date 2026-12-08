@@ -49,15 +49,15 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | AC-22 | 报告数字等于总览；页脚带模型版本与统计口径。 | TC-STA-04 | `tests/test_report_dashboard_agree.py`；页脚标签：`tests/test_api_skeleton.py::test_report_is_generated_from_the_same_figures_as_the_dashboard`；演示 5:25 | closed |
 | AC-23 | 缺指标的版本不能上线；一个版本名恰好一行。 | TC-MOD-01 | `tests/test_model_activation.py::test_a_version_without_metrics_cannot_go_online`；`tests/test_register_model.py::test_registration_is_idempotent_and_can_stay_candidate` | closed |
 | AC-24 | 新任务记录生效版本；回滚恢复到先前版本。 | TC-MOD-02 | `tests/test_model_activation.py::test_a_task_records_the_version_that_was_online_when_it_was_created` | closed |
-| AC-25 | 基线与改进实验在一张表里对比；两次相同运行差异小于 1 %。 | TC-MOD-03 | 实验表：`tests/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`；两次运行的可复现那一半要人工（TC-MOD-03） | manual |
+| AC-25 | 基线与改进实验在一张表里对比；两次相同运行差异小于 1 %。 | TC-MOD-03 | 实验表：`tests/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`；两次运行的那一半已于 12-08 测量，三项指标超出 1 %（`training-report-en.md` §6） | manual |
 | AC-26 | 与 labels 矛盾的类别码被拒；新的分类阈值对新任务生效。 | TC-MOD-04 | `tests/test_class_thresholds.py`（两句话与 labels 拒绝都在里面，P3-15 交付）；`tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees` | closed |
 | AC-27 | 新的并发上限约束后续任务，日志带前后值。 | TC-SYS-01 | `tests/test_params_live.py::test_a_limit_changed_at_the_page_binds_the_claims_that_follow` | closed |
 | AC-28 | 大批量让队列数字明显变化；磁盘超过阈值变红并带说明。 | TC-SYS-02 | `tests/test_monitoring.py::test_a_large_batch_moves_the_queue_figure`、`::test_disk_past_its_threshold_turns_the_item_red_with_a_note`（P3-09 交付） | closed |
 | AC-29 | 一次离线事件产生一条未读消息；一小时内重复不再增加。 | TC-SYS-03 | `tests/test_messages.py::test_repeated_failures_within_the_hour_add_nothing` | closed |
-| AC-30 | 固定测试集上 mAP@0.5 不低于 0.75、mAP@0.5:0.95 不低于 0.45。 | TC-ALG-01 | 无自动化：固定集评估要人工（`PLAN.md` P4-01、P4-04 未完成） | manual |
-| AC-31 | 四类的召回不低于 0.75、精确率不低于 0.70。 | TC-ALG-02 | 无自动化：分类表来自同一次人工评估（P4-04） | manual |
-| AC-32 | 相对基线 mAP@0.5 至少 +0.03，FPS 至少保持 90 %。 | TC-ALG-03 | 无自动化：两次运行与对比要人工（P4-02、P4-03） | manual |
-| AC-33 | 去重计数与人工读数偏差不超过 15 %。 | TC-ALG-04 | 无自动化：人工计数要人做（TC-ALG-04） | manual |
+| AC-30 | 固定测试集上 mAP@0.5 不低于 0.75、mAP@0.5:0.95 不低于 0.45。 | TC-ALG-01 | `tests/test_a3_acceptance.py::test_the_delivered_version_meets_the_map_thresholds`（交付版 A3 的指标）；七项指标与逐类表见 `training-report-en.md` §3-4 | closed |
+| AC-31 | 四类的召回不低于 0.75、精确率不低于 0.70。 | TC-ALG-02 | `training-report-en.md` §4：扇贝召回 0.5622 未达 0.75，其余三类通过 | manual |
+| AC-32 | 相对基线 mAP@0.5 至少 +0.03，FPS 至少保持 90 %。 | TC-ALG-03 | 对比已于 12-08 交付，mAP 那一半未达标（`training-report-en.md` §5）：+0.0039 对 +0.03，AL-05 以 E0 的 97.8 % 通过 | manual |
+| AC-33 | 去重计数与人工读数偏差不超过 15 %。 | TC-ALG-04 | 未测量：没有带标注的水箱视频，测试集不能顶替（`training-report-en.md` §9） | manual |
 | AC-34 | 单帧端到端 GPU 上不超过 1.5 秒；列表接口 P90 不超过 2 秒。 | TC-PERF-01、TC-PERF-02 | `python scripts/measure_performance.py --detect-only` 与 `--list-only` 在部署机上打印数字；`tests/test_measure_performance.py` 守的是脚本的算术，不是机器的速度 | manual |
 | AC-35 | 矩阵覆盖全部 29 条需求，每条都有验收项；过程文档齐全。 | TC-DOC-01、TC-DOC-02 | `scripts/check-ac-coverage.py`（归属与所点测试存在）；逐行走矩阵与 SRS 第 7.3 节要人工（TC-DOC-01、TC-DOC-02） | manual |
 | AC-36 | 从采集到报告的链路不中断地现场跑通；模型迭代环能讲清并展示关键步骤。 | TC-DEMO-01、TC-DEMO-02 | `docs/demo-script-zh.md` 第 4 节（0:50–6:50）及它讲迭代环的收尾段；三次彩排（`PLAN.md` P4-07） | manual |
@@ -70,7 +70,7 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 
 ## 五、用例与本页不一致的地方
 
-用例的结论是 2026-11-12 通过读测试定下的。有七行在那之后才有了证据；本页采用证据，不动用例，让它的维护人重跑用例，而不是相信这张表。这些都不是凭空声明：每一行都点名了现在断言该句的测试。
+用例的结论是 2026-11-12 通过读测试定下的。有八行在那之后才有了证据；本页采用证据，不动用例，让它的维护人重跑用例，而不是相信这张表。这些都不是凭空声明：每一行都点名了现在断言该句的测试。
 
 | AC | 11-12 的用例结论 | 今天的证据 | 由谁交付 |
 |---|---|---|---|
@@ -81,6 +81,7 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | `AC-22` | manual | `tests/test_report_dashboard_agree.py` | P3-07，11-28 |
 | `AC-26` | manual | `tests/test_class_thresholds.py` | P3-15，11-16 |
 | `AC-28` | manual | `tests/test_monitoring.py` | P3-09，11-12 |
+| `AC-30` | manual | `tests/test_a3_acceptance.py`（交付版 A3 指标） | P4-04，12-08 |
 
 ## 六、这一页怎么自检
 
@@ -91,4 +92,4 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 
 ## 七、这一页不做什么
 
-它不跑用例，不拥有用例，也不代替彩排。它不为 `PLAN.md` P4-04 还没记录的指标行声明状态；在数字和日期存在之前，它们一直是 `manual`。它是 `PLAN.md` P4-06 背后的证据索引，演示分钟就是 `docs/demo-script-zh.md` 里的那些。
+它不跑用例，不拥有用例，也不代替彩排。它不为没有证据的指标行声明状态：AC-30 的证据在 12-08 到达，第五节记录了这一变化；AC-31 与 AC-33 保持 `manual`，各自写明未达标的项与未测量的原因。它是 `PLAN.md` P4-06 背后的证据索引，演示分钟就是 `docs/demo-script-zh.md` 里的那些。

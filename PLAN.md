@@ -986,7 +986,14 @@ minute rather than a meeting:
 - [ ] **P4-03** Ablation and tank fine-tuning · @Gtechson · closes AC-32 · done when the ablation table
       shows each improvement's own contribution, and the fine-tune on tank images is evaluated against
       the same test set
-- [ ] **P4-04** Metric acceptance, per class · @Gtechson · closes AC-30, AC-31, AC-33 · done
+      - **ablation delivered 12-08** (`A2` +0.0025 / +0.0112, `A3` +0.0039 / +0.0082; #271), **tank
+        fine-tune blocked**: the snapshot holds no tank images, and the frozen test split cannot be
+        used as a substitute - lane A has to produce labelled tank frames first
+- [x] **P4-04** Metric acceptance, per class · @Gtechson · closes AC-30, AC-31, AC-33 · **delivered
+      12-08**: `docs/training-report-en/zh.md` records all seven metrics for the delivered A3 and
+      explains every miss (chlamys recall 0.5622, AL-04 +0.0039 against +0.03, AL-07 not measured -
+      no labelled tank clip). AC-30 is closed by `tests/test_a3_acceptance.py`; AC-31 and AC-33 stay
+      manual with the miss and the missing measurement named, not reworded into a pass · done
       when all **seven** metrics of SRS Table 6-1 (AL-01..AL-07) are recorded — the count was nine
       before V1.3 deleted AL-08 and AL-09 — and any miss is explained in writing
       - it is a reporting task and can start as soon as E0 is recorded: the table fills run by run, so it
@@ -1139,6 +1146,9 @@ minute rather than a meeting:
       nothing about the next one
       - the second run reuses E0's recorded configuration, so it is one repeat rather than a new
         experiment: a seed change with everything else pinned is what this measures
+      - **measured 12-08: not met.** E0 / E0-repeat differ by 0.64 % (mAP@0.5), **1.27 %**
+        (mAP@0.5:0.95), **2.07 %** (mean recall) and **10.0 %** (FPS); `docs/training-report-en.md`
+        §6 carries the table. Both rows are recorded; the task stays open.
 - [x] **P4-09** Submission package · @FrozenYty · **delivered 11-29**: the package is in the project's
       private companion repository, under `submissions/2026-11-29-final/`, and its `MANIFEST.md` names the
       commit every file was built from, with each file's SHA-256 and a `manifest.sha256` to check them: `srs-en.pdf`
