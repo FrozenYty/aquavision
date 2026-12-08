@@ -1,5 +1,12 @@
 ## 2026-12-08
 
+- **P4-19 closed on the connected preflight; the radio-off step was dropped by the lead.** The Friday
+  inspection is a functional in-tank demonstration, not an offline-network test, so the task's
+  acceptance no longer requires Wi-Fi disabled. The 12-01 preflight in #257 had already opened all
+  thirteen pages in a fresh Edge profile at 100 % zoom/1920x1080 with every request local, zero
+  request and console errors; the only defect it found - a 404 tab icon - is fixed by the committed
+  `web/favicon.ico` and a test that fails before and passes after.
+
 - **P4-14 passes all five screens once the harness stops clicking before the page is ready.** The
   capture screen's `#btn-open` exists in the HTML before its module binds the handler, so the checker's
   click was a no-op and its wait timed out while a live camera was available all along. Waiting for

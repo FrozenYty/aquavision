@@ -1286,9 +1286,16 @@ minute rather than a meeting:
         their own tick box in both languages, and `tests/test_demo_kit_card.py` fails if one is missing,
         out of order, or the card grows past one page; the rehearsal that ticks it with a pen is the
         owner's, and that signed card is what closes this task
-- [ ] **P4-19** Demo browser profile · @chemflowers · done when the rehearsal laptop opens the thirteen pages
-      at 100 % zoom on the demo resolution with the radio off, and every asset loads from the repository —
-      no CDN, no network font — proven by one rehearsal with Wi-Fi disabled
+- [x] **P4-19** Demo browser profile · @chemflowers · **delivered 12-08, scope adjusted by the lead**:
+  the radio-off requirement was dropped on 12-08 - the Friday inspection is a functional in-tank
+  demonstration and does not require Wi-Fi disabled. Evidence: the 12-01 connected preflight in #257
+  opened all thirteen pages in a fresh headless Edge profile at default zoom and 1920x1080, every
+  request including the four font files came from the local application origin, and the run logged
+  zero request or console errors; the sign-in favicon 404 found there is fixed by `web/favicon.ico`
+  with `tests/test_pages_served.py::test_the_browser_tab_icon_is_served_on_the_application_origin`
+  (fails 404 before, passes after) · originally done when the rehearsal laptop opens the thirteen pages
+  at 100 % zoom on the demo resolution with the radio off, and every asset loads from the repository —
+  no CDN, no network font — proven by one rehearsal with Wi-Fi disabled
 
 - [x] **P4-20** Demo dry-run harness · @chemflowers · added 11-30 · the five demo screens are drilled by a
       person in `P4-14` and by the presenter in `P4-07`; this task makes the drill a command that can fail;
