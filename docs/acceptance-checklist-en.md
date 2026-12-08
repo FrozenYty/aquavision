@@ -56,7 +56,7 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 | AC-29 | One unread message per offline event; repeats within the hour add nothing. | TC-SYS-03 | `tests/test_messages.py::test_repeated_failures_within_the_hour_add_nothing` | closed |
 | AC-30 | mAP@0.5 at least 0.75 and mAP@0.5:0.95 at least 0.45 on the fixed test set. | TC-ALG-01 | `tests/test_a3_acceptance.py::test_the_delivered_version_meets_the_map_thresholds` (the delivered A3 metrics); the seven metrics and the per-class table are in `training-report-en.md` §3-4 | closed |
 | AC-31 | Recall at least 0.75 and precision at least 0.70 for all four classes. | TC-ALG-02 | `training-report-en.md` §4: chlamys recall 0.5622 misses the 0.75 bound; the other three classes pass | manual |
-| AC-32 | At least +0.03 mAP@0.5 over the baseline and at least 90 % of its FPS. | TC-ALG-03 | none automated: two runs and their comparison are manual (P4-02, P4-03) | manual |
+| AC-32 | At least +0.03 mAP@0.5 over the baseline and at least 90 % of its FPS. | TC-ALG-03 | the comparison was delivered on 12-08 and its mAP half misses (`training-report-en.md` §5): +0.0039 against +0.03, while AL-05 passes at 97.8 % of E0 | manual |
 | AC-33 | De-duplicated counts deviate from a hand count by at most 15 %. | TC-ALG-04 | not measured: no labelled tank clip exists, and the test split cannot stand in (`training-report-en.md` §9) | manual |
 | AC-34 | Single frame end to end within 1.5 s on GPU; list endpoints P90 within 2 s. | TC-PERF-01, TC-PERF-02 | `python scripts/measure_performance.py --detect-only` and `--list-only` print the numbers on the deployment machine; `tests/test_measure_performance.py` holds the script's arithmetic, not the machine's speed | manual |
 | AC-35 | The matrix covers all 29 requirements, each with an acceptance item; the documents are complete. | TC-DOC-01, TC-DOC-02 | `scripts/check-ac-coverage.py` (ownership and a named test); the matrix walk and the SRS §7.3 walk are manual (TC-DOC-01, TC-DOC-02) | manual |
@@ -70,7 +70,7 @@ These are listed as defects, not argued away, following `PLAN.md` P4-16.
 
 ## 5. Where the cases and this page disagree
 
-The case verdicts were established on 2026-11-12 by reading the tests. Seven rows have evidence that arrived afterwards; this page uses the evidence and keeps the cases untouched, so their owner can re-run the cases rather than trust this table. None of these is an invented claim: each names the test that now asserts the sentence.
+The case verdicts were established on 2026-11-12 by reading the tests. Eight rows have evidence that arrived afterwards; this page uses the evidence and keeps the cases untouched, so their owner can re-run the cases rather than trust this table. None of these is an invented claim: each names the test that now asserts the sentence.
 
 | AC | Case verdict on 11-12 | Evidence today | Delivered by |
 |---|---|---|---|
@@ -81,6 +81,7 @@ The case verdicts were established on 2026-11-12 by reading the tests. Seven row
 | `AC-22` | manual | `tests/test_report_dashboard_agree.py` | P3-07, 11-28 |
 | `AC-26` | manual | `tests/test_class_thresholds.py` | P3-15, 11-16 |
 | `AC-28` | manual | `tests/test_monitoring.py` | P3-09, 11-12 |
+| `AC-30` | manual | `tests/test_a3_acceptance.py` (the delivered A3 metrics) | P4-04, 12-08 |
 
 ## 6. How this page is checked
 
@@ -91,4 +92,4 @@ The case verdicts were established on 2026-11-12 by reading the tests. Seven row
 
 ## 7. What this page does not do
 
-It does not run the cases, own them, or replace the rehearsal. It does not claim a state for the metric rows that `PLAN.md` P4-04 has not recorded; those stay `manual` until the numbers and their dates exist. It is the evidence index behind `PLAN.md` P4-06, and the demo's minutes are the ones in `docs/demo-script-en.md`.
+It does not run the cases, own them, or replace the rehearsal. It does not claim a state for a metric row whose evidence does not exist: AC-30's evidence arrived on 12-08 and §5 records the change, while AC-31 and AC-33 stay `manual` with their miss and their missing measurement named. It is the evidence index behind `PLAN.md` P4-06, and the demo's minutes are the ones in `docs/demo-script-en.md`.

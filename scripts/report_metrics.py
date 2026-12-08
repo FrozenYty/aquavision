@@ -31,7 +31,8 @@ The text carries no timestamp, so a test may compare it byte for byte.
 Usage:
     python scripts/report_metrics.py --runs tests/fixtures/experiments.json
     python scripts/report_metrics.py --db sqlite:///data/app.db --json data/metrics.json
-    python scripts/report_metrics.py --db sqlite:///data/app.db --per-class models/v8n-A3/metrics.json
+    python scripts/report_metrics.py --db sqlite:///data/app.db \
+        --per-class models/v8n-A3/metrics.json --per-class-run A3
     python scripts/report_metrics.py                      # DB_DSN, or the dev database default
 """
 
@@ -374,6 +375,11 @@ def build_report(
 ) -> dict[str, Any]:
     """The whole report as plain data; raises Refusal before any table is printed."""
     prepared = prepare(rows)
+    if per_class and per_class["run"] not in prepared["names"]:
+        raise Refusal(
+            f"per-class run '{per_class['run']}' is not one of the report's runs "
+            f"({', '.join(prepared['names'])}); pass --per-class-run with the row name"
+        )
     baseline = prepared["baseline"]
     baseline_name = baseline["exp_name"]
 

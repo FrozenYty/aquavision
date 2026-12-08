@@ -35,6 +35,11 @@
   can print a pass that did not happen. No retuning follows; the delivery stands on the A3 row and
   this miss is reported beside it.
 
+- **The AL-04 delta reads +0.0039 in the report and +0.0038 in the delivery entry.** Both are
+  four-decimal roundings of the same 0.0038497: the database rounds each run's mAP to four decimals
+  before subtracting (0.8439 - 0.8400 = +0.0039), while full precision rounds to +0.0038. No number
+  changed; the report explains the digit.
+
 - **D11: the improved model is delivered as `v8n-A3` and activated.** The delivered set was copied
   from the A3 run by `train_experiment.py --deliver-only` - a new path that copies an existing run
   instead of re-evaluating, so the run's single test pass stands: `models/v8n-A3/` holds tracked

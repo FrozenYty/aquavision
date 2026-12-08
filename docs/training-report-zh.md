@@ -6,7 +6,7 @@
 
 ## 一、这份报告回答什么
 
-`P4-04` 要求把 SRS 表 6-1 的七项指标（AL-01..AL-07）记录在交付版本上——凡逐类指标就逐类记录——并对每一处未达标写明原因。`P4-08` 要求同一配置跑两次时每个指标的差异都小于 1%。下面每张表都由 `scripts/report_metrics.py` 从 `train_experiment` 数据行和已交付的 `models/v8n-A3/metrics.json` 打印；第八节给出命令，读者复现数字而不是相信数字。
+`P4-04` 要求把 SRS 表 6-1 的七项指标（AL-01..AL-07）记录在交付版本上——凡逐类指标就逐类记录——并对每一处未达标写明原因。`P4-08` 要求同一配置跑两次时每个指标的差异都小于 1%。除评估台账外，下面每张表都由 `scripts/report_metrics.py` 从 `train_experiment` 数据行和已交付的 `models/v8n-A3/metrics.json` 打印（第四节 E0 那一列来自对 `models/v8n-E0/metrics.json` 的第二次运行）；第八节给出命令，读者复现数字而不是相信数字。台账是对已记录运行的计数，不是脚本打印的表。
 
 ## 二、交付版本
 
@@ -23,6 +23,8 @@
 | AL-05 推理速度 | >= E0 的 90% | 97.8% | 通过 |
 | AL-06 参数量 | <= E0 的 +20% | +0.0% | 通过 |
 | AL-07 计数偏差 | <= 15% | 未记录 | **未测量** |
+
+AL-04 的差值按数据库的四位小数值计算（0.8439 - 0.8400 = +0.0039）；全精度差值是 0.0038497，四舍五入为 +0.0038，也就是交付记录里的那位数字。两者描述同一个结果，且都远低于要求的 +0.03。
 
 AL-07 是 AC-33 的人工计数：拿一段真实水箱视频，人工数一遍，再与检测器输出比较。装置目前还没有带标注的水箱素材，冻结测试集也不能拿来顶替，因此该指标记为*未测量*，绝不写成通过。后果见第九节。
 
@@ -61,7 +63,7 @@ AL-07 是 AC-33 的人工计数：拿一段真实水箱视频，人工数一遍�
 
 `E0-repeat` 是 E0 只改种子 42 -> 43、其余全部固定的一次重跑。三项精度指标中有两项和 FPS 超出 1%：换种子在本数据集上是真实的波动来源，而 FPS 读数会随机器负载漂移（其它运行在 449 到 489 之间）。因此 P4-08 的完成条件是**未达成**。报告脚本默认拒绝打印这一对；加 `--allow-reproducibility-miss` 才带显式 `NOT MET` 行输出数字，让这次未达标可见，而不是被隐藏或四舍五入。
 
-## 七、测试集评估台账
+## 七、战役测试集评估台账
 
 | 运行 | 评估次数 | 原因 |
 |---|---|---|
@@ -76,13 +78,20 @@ AL-07 是 AC-33 的人工计数：拿一段真实水箱视频，人工数一遍�
 | E0-repeat | 1 | 复现性重跑 |
 | **合计** | **9** | 每次都在仅按验证集选好权重之后；任何一次之后都没有重调 |
 
+战役本身是九次。战役开始前还有两次评估也用了同一冻结测试集——探索版基线（`v8n-E0-exploratory`）和 `E0-pilot`——它们刻意不在本台账内：各自记录在自己的数据行与指标文件里，不算战役结果。算上这两次，冻结测试集一共被读取十一次；台账写明口径，而不是把 `runs/` 下每个目录都算进来。
+
 ## 八、复现这些表
 
 ```bash
 python scripts/report_metrics.py --db sqlite:///data/app.db \
   --per-class models/v8n-A3/metrics.json --per-class-run A3 \
   --exclude E0-exploratory --allow-reproducibility-miss
+python scripts/report_metrics.py --db sqlite:///data/app.db \
+  --per-class models/v8n-E0/metrics.json --per-class-run E0 \
+  --exclude E0-exploratory --allow-reproducibility-miss
 ```
+
+第一条打印上面用到的 A3 各列；第二条打印第四节里 E0 的逐类列。
 
 每次运行的记录由它自己的配置重新生成，例如 `python scripts/train_experiment.py --config configs/experiments/A3.yaml`；交付行用 `python scripts/register_model.py models/v8n-A3` 注册。`--exclude E0-exploratory` 去掉战役前在 1800 张子集上训练的旧运行，它的数字不可比。
 

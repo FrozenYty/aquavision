@@ -149,6 +149,13 @@ def test_per_class_supplies_al03_for_the_named_run(tmp_path: Path) -> None:
     assert "AL-03 is judged on `E3`" in markdown
 
 
+def test_per_class_refuses_a_run_that_is_not_in_the_report(tmp_path: Path) -> None:
+    block = report.read_per_class(per_class_file(tmp_path), run="v8n-E3")
+
+    with pytest.raises(report.Refusal, match="not one of the report's runs"):
+        build(fixture_rows(), per_class=block)
+
+
 def test_per_class_refuses_a_table_missing_a_class(tmp_path: Path) -> None:
     path = per_class_file(tmp_path)
     payload = json.loads(path.read_text(encoding="utf-8"))
