@@ -1,5 +1,20 @@
 ## 2026-12-08
 
+- **D12 audit: PASS, with the delivered gain at the edge of the observed seed spread and one
+  cross-lane doc defect.** The
+  independent audit reproduced every delivered metric to the last digit from
+  `models/v8n-A3/best.pt` (16/16 per-class values identical), matched 67 of 67 ONNX boxes across
+  eight images (mean IoU 0.991, worst 0.934, zero class disagreements, one threshold-edge count
+  difference), and loaded the weight plus ran a detection from a fresh clone through the app's own
+  API after activating the version; the online row is `v8n-A3`. Its reading: A3's mAP@0.5 gain
+  (+0.0038) is smaller than `E0-repeat`'s seed-43 gain (+0.0054) and its mAP@0.5:0.95 edge over the
+  repeat is +0.00014, so A3 is equivalent to E0 within the seed spread - now stated in the report.
+  Its one minor finding is outside this lane: `README.md`, `README-zh.md`, `docs/handover-en.md` and
+  `docs/handover-zh.md` still describe `v8n-E0-exploratory` as the delivered and online version and
+  imply a clean clone sees boxes without the inference stack; reported to lane A, not fixed here.
+  The report's ledger
+  now counts the audit's own read (10; 12 with the two pre-campaign evaluations).
+
 - **P4-04: the metric report learns to read the delivered per-class table.** `scripts/report_metrics.py`
   gains `--per-class models/<version>/metrics.json --per-class-run A3`: it reads the delivered
   four-class recalls, judges AL-03 class by class in section 1.1 (the other runs keep their average
