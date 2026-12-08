@@ -648,9 +648,10 @@ def render_markdown(report: dict[str, Any]) -> str:
             )
         if reproducibility["status"] == "failed":
             offenders = ", ".join(reproducibility["offenders"])
+            verb = "differs" if len(reproducibility["offenders"]) == 1 else "differ"
             lines += [
                 "",
-                f"Result: NOT MET - {offenders} differ by "
+                f"Result: NOT MET - {offenders} {verb} by "
                 f"{reproducibility['tolerance_percent']:g} % or more.",
             ]
         else:
@@ -713,9 +714,17 @@ def main(argv: list[str] | None = None) -> int:
             rows = read_database(dsn)
             source_label = f"`train_experiment` rows from `{dsn}`"
         if args.exclude:
+            present = {row.get("exp_name") for row in rows}
+            unknown = set(args.exclude) - present
+            if unknown:
+                raise Refusal(
+                    f"--exclude names a run that is not in the report: {', '.join(sorted(unknown))}"
+                )
             rows = [row for row in rows if row.get("exp_name") not in set(args.exclude)]
             if not rows:
                 raise Refusal(f"--exclude removed every row ({', '.join(args.exclude)})")
+        if args.per_class is None and args.per_class_run is not None:
+            raise Refusal("--per-class-run needs --per-class; the run name alone does nothing")
         per_class = (
             read_per_class(args.per_class, run=args.per_class_run)
             if args.per_class is not None

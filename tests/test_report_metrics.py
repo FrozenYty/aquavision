@@ -427,7 +427,7 @@ def test_a_reproducibility_miss_refuses_by_default_and_renders_when_allowed() ->
     assert data["reproducibility"]["status"] == "failed"
     assert data["reproducibility"]["offenders"] == ["map50_95"]
     markdown = report.render_markdown(data)
-    assert "Result: NOT MET - map50_95 differ by 1 % or more." in markdown
+    assert "Result: NOT MET - map50_95 differs by 1 % or more." in markdown
 
 
 def test_exclude_drops_a_row_before_the_tables() -> None:
@@ -436,6 +436,20 @@ def test_exclude_drops_a_row_before_the_tables() -> None:
     assert result.returncode == 0, result.stderr
     assert "| E1 |" not in result.stdout
     assert "| E2 |" in result.stdout
+
+
+def test_exclude_refuses_a_name_that_is_not_a_row() -> None:
+    result = run_cli("--runs", FIXTURE, "--exclude", "E9")
+
+    assert result.returncode == 1
+    assert "not in the report" in result.stderr
+
+
+def test_per_class_run_needs_the_file() -> None:
+    result = run_cli("--runs", FIXTURE, "--per-class-run", "E0")
+
+    assert result.returncode != 0
+    assert "needs --per-class" in result.stderr
 
 
 def test_exclude_refuses_when_every_row_is_gone() -> None:
