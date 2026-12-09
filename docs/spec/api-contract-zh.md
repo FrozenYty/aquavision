@@ -118,6 +118,7 @@ GET /api/frames?page=1&size=24&site=A3&start=2026-11-01&end=2026-11-03
 | PATCH | `/api/params` | 修改系统参数 | FR-M7-01 | P1 |
 | POST | `/api/demo/reset` | 为演练重置业务数据 | FR-M7-01 | P1 |
 | GET | `/api/monitor` | 运行监控 | FR-M8-01 | P1 |
+| POST | `/api/rig/connect` | BLE 失败后请求重新连接装置 | FR-M2-01 | P1 |
 | GET | `/api/messages` | 站内消息 | FR-M8-02 | P2 |
 | POST | `/api/messages/{id}/read` | 标记消息已读 | FR-M8-02 | P2 |
 

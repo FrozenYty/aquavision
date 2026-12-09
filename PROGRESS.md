@@ -1,3 +1,14 @@
+## 2026-12-09
+
+- **The physical rig button now completes capture, verdict, storage and detection, and the capture page
+  shows the same frame.** `AV_RIG_TRANSPORT=ble` connects to `AQUAVISION` at startup; the page gained a
+  `Connect device` retry button and a device-trigger card that polls the fixed `s-rig` session. On `EVT TRIGGER`
+  the server captures and scores a frame, answers the panel, then stores it and queues it when the panel
+  verdict is PASS. Verified on the connected ESP32 and MF200 camera: trigger 1610757 -> PASS 44,
+  frame `20261209T175213-0002`, detect task `DT261209-001` done with one box, image/objects endpoints
+  200. The server has no separate browser-vs-rig camera conflict on this machine; the `AV_QUALITY_THRESHOLD=0`
+  demo setting is used because the external light and target are off.
+
 ## 2026-12-08
 
 - **P4-19 closed on the connected preflight; the radio-off step was dropped by the lead.** The Friday

@@ -19,6 +19,7 @@
         <button class="btn btn-primary text-nowrap" id="btn-open" type="button">开始采集</button>
         <button class="btn btn-outline-secondary text-nowrap" id="btn-close" type="button" disabled>结束采集</button>
         <button class="btn btn-outline-primary text-nowrap" id="btn-webcam" type="button">试一下本机摄像头</button>
+        <button class="btn btn-outline-secondary text-nowrap" id="btn-rig" type="button">连接装置</button>
       </div>
     </div>
 
@@ -56,6 +57,13 @@
         <section class="av-card">
           <h2 class="av-card-title">本帧计数 <small class="text-secondary fw-normal" id="count-total"></small></h2>
           <ul class="list-unstyled mb-0 d-grid gap-1" id="counts"></ul>
+        </section>
+        <section class="av-card">
+          <h2 class="av-card-title">装置触发 <small class="text-secondary fw-normal" id="rig-caption">按一下 ESP32 按钮</small></h2>
+          <div id="rig-stage" class="av-stage">
+            <div class="av-empty">按下实体按钮后，这一帧会出现在这里，随后显示识别框。</div>
+          </div>
+          <div class="small text-secondary mt-2" id="rig-meta">尚未收到装置触发</div>
         </section>
       </div>
 
@@ -251,6 +259,46 @@
     $("btn-open").onclick = () => startSession().catch((err) => { toast(err.message, "danger"); setRunning(false); });
     $("btn-close").onclick = () => stopSession();
     $("btn-webcam").onclick = () => toggleWebcam().catch(() => toast("无法打开本机摄像头，请检查浏览器权限", "danger"));
+    if (api.USE_MOCK) $("btn-rig").hidden = true;
+    $("btn-rig").onclick = async () => {
+      $("btn-rig").disabled = true;
+      try {
+        const rig = await api.connectRig();
+        toast(rig.configured
+          ? (rig.transport === "ble" ? "已请求连接装置（BLE），请等状态变为已连接" : "装置使用串口，服务端会自动重连")
+          : "服务端没有配置装置链路（AV_RIG_TRANSPORT）", rig.configured ? "success" : "info");
+      } catch (err) {
+        toast(err.message, "danger");
+      } finally {
+        $("btn-rig").disabled = false;
+        await refreshRigState();
+      }
+    };
+
+    // The physical button captures on the rig camera and the server stores that frame in the fixed
+    // `s-rig` session. Poll the newest frame and its boxes, so the page shows the same frame the
+    // panel's verdict was taken from rather than a second, unrelated browser image.
+    let rigFrameId = null;
+    async function refreshRigCapture() {
+      if (api.USE_MOCK) return;
+      try {
+        const { items } = await api.listFrames({ session: "s-rig", page: 1, size: 1 });
+        const latest = items[0];
+        if (!latest || latest.frame_id === rigFrameId) return;
+        const first = rigFrameId === null;
+        rigFrameId = latest.frame_id;
+        const { items: boxes } = await api.getObjects(latest.frame_id);
+        $("rig-stage").innerHTML = stageHtml(latest.image_url, boxes);
+        const verdict = latest.quality.verdict === "ok" ? "通过" : "需重拍";
+        $("rig-caption").textContent = `${latest.frame_id} · 质量 ${latest.quality.score}（${verdict}）`;
+        $("rig-meta").textContent = `${boxes.length} 个目标 · ${latest.point_code}`;
+        if (!first) toast(`装置触发：${latest.frame_id}，${boxes.length} 个目标`, "success");
+      } catch {
+        // A page that is signed out is redirected by api.js; a transient poll failure stays quiet.
+      }
+    }
+    refreshRigCapture();
+    setInterval(refreshRigCapture, 2000);
 
     // P3-24: the rig link reconnects on its own; the page says which of the two states it is in, so
     // an unattended bench does not look dead while the board is being replugged.

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
+from dataclasses import replace
 
 from app.rig import protocol
 from app.rig.link import RigLink
@@ -38,12 +39,16 @@ class RigService:
         capture: Callable[[], Quality],
         *,
         threshold: int | Callable[[], int] = 60,
+        on_trigger: Callable[[Quality, bytes | None], None] | None = None,
     ) -> None:
         self._link = link
         self._capture = capture
         # An int for a test or a fixed deployment; a callable when the operator can change it, so
         # the verdict uses the value in force rather than the one the process started with (ADR 0015).
         self._threshold = threshold if callable(threshold) else (lambda value=threshold: value)
+        # The hardware button also tells the web application that a frame exists. Kept after the
+        # verdict is sent, so a slow disk cannot hold the panel's answer.
+        self._after_trigger = on_trigger
 
     def handle(self, event: protocol.RigEvent) -> None:
         if event.name == "TRIGGER":
@@ -65,18 +70,35 @@ class RigService:
 
     def _on_trigger(self, event: protocol.RigEvent) -> None:
         try:
-            quality = self._capture()
+            captured = self._capture()
         except Exception:  # noqa: BLE001 - camera busy, no camera, disk full: all the same answer
             # Silence, on purpose. The rig's `cfg::CAPTURE_TIMEOUT_MS` (4 s) reports NO REPLY, which is true.
             log.exception("rig: capture failed for trigger %s; staying silent", event.arg(0))
             return
 
+        # The real camera returns a TriggerCapture carrying the JPEG as well as the score; a test or a
+        # deployment with a simpler capture source returns a bare Quality, and that is still a valid
+        # verdict. Keeping the two paths here means the button's panel answer never depends on storage.
+        quality = getattr(captured, "quality", captured)
+        jpeg = getattr(captured, "jpeg", None)
         verdict, reason = self._verdict(quality)
         line = protocol.result(quality.score, verdict, reason)
         if self._link.send(line):
             log.info("rig: trigger %s -> %s %d (%s)", event.arg(0), verdict, quality.score, reason)
         else:
             log.warning("rig: verdict dropped, the port closed before it was sent")
+
+        if self._after_trigger is not None:
+            # The service's threshold is the one the panel was just judged by; the capture source may
+            # have scored against its own default. Carry that verdict into storage, or a PASS frame
+            # would be filed as a retake and never queued for detection.
+            reported = replace(quality, verdict="ok" if verdict == VERDICT_PASS else "retake")
+            try:
+                self._after_trigger(reported, jpeg)
+            except Exception:  # noqa: BLE001 - the page must not lose the button because storage failed
+                log.exception(
+                    "rig: trigger %s could not be handed to the web application", event.arg(0)
+                )
 
     def _verdict(self, quality: Quality) -> tuple[str, str]:
         if quality.score >= self._threshold():

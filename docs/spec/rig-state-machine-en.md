@@ -204,9 +204,11 @@ The test that found it is `test_a_failed_write_takes_the_link_down_and_it_recove
 
 **The verdict path is not a separate state machine.** On `EVT TRIGGER` the server grabs a frame, scores
 it with the same quality gate the rest of the product uses, and answers `CMD RESULT <score> <verdict>
-<reason>`. If the capture fails - no camera, device busy, disk full - it answers **nothing**. The rig's
-own four-second timeout then reports `RETAKE / NO REPLY` with no score, which is exactly true, and no
-new message had to be invented for the rig to learn.
+<reason>`. A frame that passes is also written to the fixed `s-rig` capture session and queued for
+detection, so the capture page can show the same frame and its boxes after the panel has its verdict.
+If the capture fails - no camera, device busy, disk full - it answers **nothing**. The rig's own
+four-second timeout then reports `RETAKE / NO REPLY` with no score, which is exactly true, and no new
+message had to be invented for the rig to learn.
 
 The keepalive obligation of §6 is discharged here: every two seconds, from `OPEN`, for as long as the
 port is held.

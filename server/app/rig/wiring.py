@@ -13,20 +13,32 @@ from __future__ import annotations
 import logging
 import threading
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+import cv2
+import numpy as np
 from sqlalchemy.orm import sessionmaker
 
 from app.config import Settings
 from app.params import effective
 from app.rig.link import RigLink, Transport
 from app.rig.service import RigService
-from app.vision.quality import Quality
+from app.vision.quality import Quality, score_frame
 
 if TYPE_CHECKING:
     from app.rig.ble import BleClient
 
 log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class TriggerCapture:
+    """One frame read for the rig, with both its verdict and the bytes the page can persist."""
+
+    quality: Quality
+    jpeg: bytes
+
 
 #: How long `stop` waits for the BLE client's worker after the link is closed. A client inside a scan
 #: cannot be interrupted before the scan's own timeout, and the radio has to be released before the
@@ -60,8 +72,17 @@ class BleRigLink(RigLink):
         super().stop(timeout)
         self._client.stop(timeout=BLE_STOP_SECONDS)
 
+    def request_link(self) -> None:
+        """Ask the BLE client to start a fresh attempt after `Failed` (C1)."""
+        self._client.request_link()
 
-def build_link(settings: Settings, session_factory: sessionmaker | None = None) -> RigLink | None:
+
+def build_link(
+    settings: Settings,
+    session_factory: sessionmaker | None = None,
+    *,
+    on_trigger: Callable[[Quality, bytes | None], None] | None = None,
+) -> RigLink | None:
     """The link when a wire is configured, otherwise None.
 
     None is the normal answer: a developer's machine, CI, and every machine that is not at the rig run
@@ -136,6 +157,7 @@ def build_link(settings: Settings, session_factory: sessionmaker | None = None) 
         link,
         capture=lambda: _camera_capture(camera_index(), settings.camera_exposure),
         threshold=threshold,
+        on_trigger=on_trigger,
     )
     return link
 
@@ -180,21 +202,21 @@ def warm_verdict_camera(camera_index: Callable[[], int], exposure: float | None 
         )
 
 
-def _camera_capture(index: int, exposure: float | None = None) -> Quality:
-    """Grab one frame from the shared camera and score it, through the same code the capture endpoint uses.
-
-    The camera stays open and exposure-locked between triggers because pinning it costs several seconds
-    (the settle frames), and the rig waits four. A read that fails closes it, so the next trigger reopens
-    rather than trusting a dead handle; the service turns a raised exception into silence, which the rig
-    renders as NO REPLY - the honest answer when the shot failed.
-    """
-    from app.vision.quality import score_frame
-
+def _camera_capture(index: int, exposure: float | None = None) -> TriggerCapture:
+    """Grab one frame from the shared camera, encode it and score the bytes that will be stored."""
     global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
     with _VERDICT_CAMERA_LOCK:
         source = _verdict_camera(index, exposure)
         try:
-            return score_frame(source.read())  # type: ignore[attr-defined]
+            frame = source.read()  # type: ignore[attr-defined]
+            ok, buffer = cv2.imencode(".jpg", frame)
+            if not ok:
+                raise RuntimeError("JPEG encoding failed")
+            jpeg = buffer.tobytes()
+            decoded = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+            if decoded is None:
+                raise RuntimeError("encoded frame could not be decoded")
+            return TriggerCapture(score_frame(decoded), jpeg)
         except Exception:
             try:
                 source.close()  # type: ignore[attr-defined]

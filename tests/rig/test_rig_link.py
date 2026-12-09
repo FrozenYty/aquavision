@@ -244,6 +244,23 @@ def test_a_low_score_becomes_a_retake_with_the_reason() -> None:
     assert link.sent == ["CMD RESULT 45 RETAKE LOW_LIGHT\n"]
 
 
+def test_a_trigger_hands_the_frame_to_the_web_callback_with_the_panel_verdict() -> None:
+    """The page and the panel must agree about PASS, even when the camera scored at another threshold."""
+    link = StubLink()
+    seen: list[tuple[str, bytes | None]] = []
+    capture = lambda: wiring.TriggerCapture(Quality(90, 20, 80, 44, "retake"), b"jpeg")  # noqa: E731
+    service = RigService(
+        link,
+        capture,  # type: ignore[arg-type]
+        threshold=0,
+        on_trigger=lambda quality, jpeg: seen.append((quality.verdict, jpeg)),
+    )
+    service.handle(protocol.RigEvent(name="TRIGGER", args=("103",), raw="EVT TRIGGER 103"))
+
+    assert link.sent == ["CMD RESULT 44 PASS NONE\n"]
+    assert seen == [("ok", b"jpeg")]
+
+
 def test_a_failed_capture_sends_nothing_and_lets_the_rig_time_out() -> None:
     link = StubLink()
 
