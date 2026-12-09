@@ -18,7 +18,7 @@ The defect this exists for: a task added after ``GATE P4`` still reads like a ta
 the next phase does not start until the gate is ticked, so the task would be invisible to the gate
 that is supposed to wait for it. P3-37 and P3-38 sat exactly there until this check was written.
 
-Usage: python scripts/checks/check-plan.py
+Usage: python scripts/checks/check_plan.py
 Exit code: 0 when the plan's shape is sound, 1 otherwise.
 """
 

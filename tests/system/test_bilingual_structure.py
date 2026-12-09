@@ -19,11 +19,11 @@ import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-SCRIPT = REPO / "scripts" / "checks" / "check-bilingual.py"
+SCRIPT = REPO / "scripts" / "checks" / "check_bilingual.py"
 
 
 def _load_check() -> object:
-    """Import `scripts/checks/check-bilingual.py`, whose filename cannot be imported as a module."""
+    """Import `scripts/checks/check_bilingual.py`, whose filename cannot be imported as a module."""
     spec = importlib.util.spec_from_file_location("check_bilingual", SCRIPT)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

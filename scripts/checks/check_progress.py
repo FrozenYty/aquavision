@@ -10,7 +10,7 @@ Length is not a hard rule. A long day is a long day, and a cap only invites comp
 splitting a day's work across two dates. Above SOFT_LINES the log prints a note instead: a day that
 long usually means a decision belongs in an ADR, not that the writer was verbose.
 
-Usage: python scripts/checks/check-progress.py
+Usage: python scripts/checks/check_progress.py
 Exit code: 0 when the log is well formed, 1 when a hard rule is broken.
 """
 

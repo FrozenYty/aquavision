@@ -69,7 +69,7 @@ ruff check .            # lint
 ruff format --check .   # formatting
 pytest -q               # all tests
 python scripts/training/train_baseline.py   # train, then evaluate on the frozen test split
-python scripts/checks/check-bilingual.py
+python scripts/checks/check_bilingual.py
 ```
 
 Evaluation is not separated from training yet. `scripts/training/train_baseline.py` trains the baseline and

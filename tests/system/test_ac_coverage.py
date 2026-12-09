@@ -15,7 +15,7 @@ import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-SCRIPT = REPO / "scripts" / "checks" / "check-ac-coverage.py"
+SCRIPT = REPO / "scripts" / "checks" / "check_ac_coverage.py"
 
 SRS = """| ID | Module | Function | Priority | Origin |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ SRS = """| ID | Module | Function | Priority | Origin |
 
 
 def _load_check() -> object:
-    """Import `scripts/checks/check-ac-coverage.py`, whose filename cannot be imported as a module."""
+    """Import `scripts/checks/check_ac_coverage.py`, whose filename cannot be imported as a module."""
     spec = importlib.util.spec_from_file_location("check_ac_coverage", SCRIPT)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

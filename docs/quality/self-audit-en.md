@@ -25,7 +25,7 @@ kept current with the code.
 
 | State | Count on 2026-11-29 | What it means |
 |---|---|---|
-| closed | 22 | automated evidence exists; `check-ac-coverage.py` proves every closed item names a test that exists |
+| closed | 22 | automated evidence exists; `check_ac_coverage.py` proves every closed item names a test that exists |
 | manual | 13 | a person, the deployment machine or the rig must still run it; the rows name what and where the evidence lands |
 | open | **1** | **AC-07, retake marking** - `media_asset.is_retake` is written as 0 and no route ever sets it, so a retake is not its own record. A defect with an owner, not a promise |
 
@@ -43,7 +43,7 @@ GPU and rehearsal items; the rehearsal-facing ones are demonstrated at GATE P3/P
 | Test documentation | `docs/test-plan-en/zh.md`, `docs/test-cases-en/zh.md`, `docs/test-report-en/zh.md` | complete; the report names what ran, what skipped and what is manual |
 | Demo materials | `docs/demo-script-en/zh.md`, `docs/demo-kit-card-en/zh.md`, the print-ready card in the project's private deliverables folder | complete; the rehearsal is `P4-07`'s |
 | Operations | `docs/runbook-en/zh.md`; `scripts/maintenance/drill_restore.py` and `tests/system/test_drill_restore.py` | complete; the PostgreSQL side is declared out of scope rather than passed |
-| Plan and progress | `PLAN.md`, `PROGRESS.md`; `scripts/checks/check-plan.py` and `check-progress.py` enforce their shape | complete |
+| Plan and progress | `PLAN.md`, `PROGRESS.md`; `scripts/checks/check_plan.py` and `check_progress.py` enforce their shape | complete |
 | Submission package | the project's private companion repository, `submissions/2026-11-29-final/` with `MANIFEST.md`, hashes and `checks.txt` | **defect: built at `5e4ca7e`, must be rebuilt at the freeze commit (`P4-15`)** |
 | Source archive | the `git archive` inside that package | follows the package defect |
 | Release tag | `v1.0.0-demo` | **not yet: `P4-15`, after the rehearsals** |

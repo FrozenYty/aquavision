@@ -382,7 +382,7 @@
 - 前置条件：当前 SRS 与追踪矩阵。
 - 步骤：逐行读表 A-1；检查每条需求都有用例与验收项。
 - 预期：29 条需求全部覆盖，没有空行。
-- 出处：人工——读 `docs/quality/traceability-en.md`。`scripts/checks/check-ac-coverage.py` 检查的是每个验收项有人认领、
+- 出处：人工——读 `docs/quality/traceability-en.md`。`scripts/checks/check_ac_coverage.py` 检查的是每个验收项有人认领、
   已关闭的验收项点名了存在的测试；它不读矩阵。
 
 **TC-DOC-02** —— 验收项 AC-35 · 文档齐套 · manual

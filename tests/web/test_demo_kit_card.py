@@ -36,7 +36,7 @@ MAX_LINES = 60
 #: A tick box line whose item name is bold: `- [ ] **Item** - what to check`.
 TICK_BOX = re.compile(r"^\s*[-*]\s*\[ \]\s*\*\*(.+?)\*\*")
 
-#: An absolute Windows path, the shape `scripts/checks/check-paths.py` rejects in documents.
+#: An absolute Windows path, the shape `scripts/checks/check_paths.py` rejects in documents.
 WINDOWS_PATH = re.compile(r"[A-Za-z]:[\\/]|\\\\[A-Za-z0-9_.-]+\\")
 
 

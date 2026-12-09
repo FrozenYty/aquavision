@@ -93,21 +93,21 @@ verdict timer, a verdict face carries one — checked in the firmware loop rathe
 ## 6. Verify and report
 
 ```bash
-python scripts/checks/check-bilingual.py      # bilingual pairs in sync
-python scripts/checks/check-language.py       # no Chinese in English documents
-python scripts/checks/check-progress.py       # PROGRESS.md well formed
-python scripts/checks/check-paths.py          # no machine-specific paths
-python scripts/checks/check-adr-index.py      # every decision record is listed in the architecture table
-python scripts/checks/check-ac-coverage.py    # every acceptance item is owned, and a closed one names a test
-python scripts/checks/check-defect-evidence.py  # every closed defect names the test that fails if it returns
-python scripts/checks/check-index.py          # every document the index names exists
-python scripts/checks/check-commit-messages.py --range origin/main..HEAD   # no tool credited as co-author
+python scripts/checks/check_bilingual.py      # bilingual pairs in sync
+python scripts/checks/check_language.py       # no Chinese in English documents
+python scripts/checks/check_progress.py       # PROGRESS.md well formed
+python scripts/checks/check_paths.py          # no machine-specific paths
+python scripts/checks/check_adr_index.py      # every decision record is listed in the architecture table
+python scripts/checks/check_ac_coverage.py    # every acceptance item is owned, and a closed one names a test
+python scripts/checks/check_defect_evidence.py  # every closed defect names the test that fails if it returns
+python scripts/checks/check_index.py          # every document the index names exists
+python scripts/checks/check_commit_messages.py --range origin/main..HEAD   # no tool credited as co-author
 python -m ruff check .                 # lint
 python -m ruff format --check .        # format
 pytest -q                              # tests
 ```
 
-`check-paths.py` reads the repository's documents, but the rule it enforces is wider than its reach:
+`check_paths.py` reads the repository's documents, but the rule it enforces is wider than its reach:
 anything you write for someone else to read — a task brief, a message meant to be forwarded, an answer
 that will be pasted into a group chat — uses paths relative to the repository root, never an absolute
 path on the machine that wrote it. Say "the repository root" rather than where the repository is.

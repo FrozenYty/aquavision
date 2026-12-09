@@ -7,7 +7,7 @@ References resolve as repository-root files (`PLAN.md`), `docs/` files (`srs-en.
 path the index names (`api.js`); the index's `name-en/zh.md` shorthand is its description of the pair
 rule, not a file, so it is skipped by name. A pair shorthand (`srs-en/zh.md`) must resolve both halves.
 
-    python scripts/checks/check-index.py
+    python scripts/checks/check_index.py
 
 Exit codes: 0 every reference exists, 1 a reference is missing.
 """

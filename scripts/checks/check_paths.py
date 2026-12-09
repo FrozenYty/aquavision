@@ -5,7 +5,7 @@ An absolute path in a shared file is a dead link on every other machine, and it 
 person's disk happens to be arranged. Commands belong relative to the repository root, and the
 interpreter is written ``python``.
 
-Usage: python scripts/checks/check-paths.py
+Usage: python scripts/checks/check_paths.py
 Exit code: 0 when every document is portable, 1 otherwise.
 """
 
@@ -40,7 +40,7 @@ def documents() -> list[Path]:
     files = [
         path for path in ROOT.rglob("*.md") if not SKIPPED & set(path.relative_to(ROOT).parts[:-1])
     ]
-    return sorted(path for path in files if path.name != "check-paths.md")
+    return sorted(path for path in files if path.name != "check_paths.md")
 
 
 def main() -> int:

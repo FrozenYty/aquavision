@@ -62,7 +62,7 @@ ruff check .            # 静态检查
 ruff format --check .   # 格式检查
 pytest -q               # 全部测试
 python scripts/training/train_baseline.py   # 训练后在冻结测试集上评估
-python scripts/checks/check-bilingual.py
+python scripts/checks/check_bilingual.py
 ```
 
 评估目前尚未与训练分离。`scripts/training/train_baseline.py` 先训练基线，再在冻结的测试集上评估最佳权重，把 `metrics.json` 写进运行目录；`scripts/maintenance/register_model.py` 读取该文件并写入 `model_version` 行，保证“版本”与“数字”不分离。

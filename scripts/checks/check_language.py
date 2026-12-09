@@ -17,7 +17,7 @@ quoting it. Such a file declares itself on one of its first five lines:
 
 The marker is printed by this script, so an exemption is visible in the CI log rather than silent.
 
-Usage: python scripts/checks/check-language.py
+Usage: python scripts/checks/check_language.py
 Exit code: 0 when every file checked is clean, 1 otherwise.
 """
 

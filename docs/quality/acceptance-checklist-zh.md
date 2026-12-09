@@ -59,7 +59,7 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | AC-32 | 相对基线 mAP@0.5 至少 +0.03，FPS 至少保持 90 %。 | TC-ALG-03 | 对比已于 12-08 交付，mAP 那一半未达标（`../reports/training-report-en.md` §5）：+0.0039 对 +0.03，AL-05 以 E0 的 97.8 % 通过 | manual |
 | AC-33 | 去重计数与人工读数偏差不超过 15 %。 | TC-ALG-04 | 未测量：没有带标注的水箱视频，测试集不能顶替（`../reports/training-report-en.md` §9） | manual |
 | AC-34 | 单帧端到端 GPU 上不超过 1.5 秒；列表接口 P90 不超过 2 秒。 | TC-PERF-01、TC-PERF-02 | `python scripts/maintenance/measure_performance.py --detect-only` 与 `--list-only` 在部署机上打印数字；`tests/training/test_measure_performance.py` 守的是脚本的算术，不是机器的速度 | manual |
-| AC-35 | 矩阵覆盖全部 29 条需求，每条都有验收项；过程文档齐全。 | TC-DOC-01、TC-DOC-02 | `scripts/checks/check-ac-coverage.py`（归属与所点测试存在）；逐行走矩阵与 SRS 第 7.3 节要人工（TC-DOC-01、TC-DOC-02） | manual |
+| AC-35 | 矩阵覆盖全部 29 条需求，每条都有验收项；过程文档齐全。 | TC-DOC-01、TC-DOC-02 | `scripts/checks/check_ac_coverage.py`（归属与所点测试存在）；逐行走矩阵与 SRS 第 7.3 节要人工（TC-DOC-01、TC-DOC-02） | manual |
 | AC-36 | 从采集到报告的链路不中断地现场跑通；模型迭代环能讲清并展示关键步骤。 | TC-DEMO-01、TC-DEMO-02 | `docs/delivery/demo-script-zh.md` 第 4 节（0:50–6:50）及它讲迭代环的收尾段；三次彩排（`PLAN.md` P4-07） | manual |
 
 ## 四、未闭环的行
@@ -85,10 +85,10 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 
 ## 六、这一页怎么自检
 
-- `python scripts/checks/check-ac-coverage.py` 退出 0：36 条都有任务归属，且每个声称已闭环的任务都点了存在的测试。
+- `python scripts/checks/check_ac_coverage.py` 退出 0：36 条都有任务归属，且每个声称已闭环的任务都点了存在的测试。
 - 每个编号恰好出现一次为行：`grep -cE '^\| AC-[0-9]{2} \|' docs/quality/acceptance-checklist-zh.md` 打印 36，对英文文件跑同一条也打印 36。
 - 证据列点到的每个测试路径都在 `tests/` 里存在；第三节点到的演示分钟是 `docs/delivery/demo-script-zh.md` 第 4 节的刻度。
-- 这一对通过 `python scripts/checks/check-bilingual.py`，且两份文件都列在 `docs/INDEX-zh.md` 与 `docs/INDEX-en.md` 里。
+- 这一对通过 `python scripts/checks/check_bilingual.py`，且两份文件都列在 `docs/INDEX-zh.md` 与 `docs/INDEX-en.md` 里。
 
 ## 七、这一页不做什么
 

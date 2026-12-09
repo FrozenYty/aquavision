@@ -59,7 +59,7 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 | AC-32 | At least +0.03 mAP@0.5 over the baseline and at least 90 % of its FPS. | TC-ALG-03 | the comparison was delivered on 12-08 and its mAP half misses (`../reports/training-report-en.md` §5): +0.0039 against +0.03, while AL-05 passes at 97.8 % of E0 | manual |
 | AC-33 | De-duplicated counts deviate from a hand count by at most 15 %. | TC-ALG-04 | not measured: no labelled tank clip exists, and the test split cannot stand in (`../reports/training-report-en.md` §9) | manual |
 | AC-34 | Single frame end to end within 1.5 s on GPU; list endpoints P90 within 2 s. | TC-PERF-01, TC-PERF-02 | `python scripts/maintenance/measure_performance.py --detect-only` and `--list-only` print the numbers on the deployment machine; `tests/training/test_measure_performance.py` holds the script's arithmetic, not the machine's speed | manual |
-| AC-35 | The matrix covers all 29 requirements, each with an acceptance item; the documents are complete. | TC-DOC-01, TC-DOC-02 | `scripts/checks/check-ac-coverage.py` (ownership and a named test); the matrix walk and the SRS §7.3 walk are manual (TC-DOC-01, TC-DOC-02) | manual |
+| AC-35 | The matrix covers all 29 requirements, each with an acceptance item; the documents are complete. | TC-DOC-01, TC-DOC-02 | `scripts/checks/check_ac_coverage.py` (ownership and a named test); the matrix walk and the SRS §7.3 walk are manual (TC-DOC-01, TC-DOC-02) | manual |
 | AC-36 | The capture-to-report chain runs live without interruption; the iteration loop can be described and its key steps shown. | TC-DEMO-01, TC-DEMO-02 | `docs/delivery/demo-script-en.md` §4 (0:50–6:50) and its closing paragraph on the iteration loop; the three rehearsals (`PLAN.md` P4-07) | manual |
 
 ## 4. Open rows
@@ -85,10 +85,10 @@ The case verdicts were established on 2026-11-12 by reading the tests. Eight row
 
 ## 6. How this page is checked
 
-- `python scripts/checks/check-ac-coverage.py` exits 0: every one of the 36 items is owned by a task and every task that claims one names a test that exists.
+- `python scripts/checks/check_ac_coverage.py` exits 0: every one of the 36 items is owned by a task and every task that claims one names a test that exists.
 - Each id appears exactly once as a row: `grep -cE '^\| AC-[0-9]{2} \|' docs/quality/acceptance-checklist-en.md` prints 36, and the same command on the Chinese file prints 36.
 - Every test path named in the Evidence column exists in `tests/`; the demo minutes named in section 3 are marks in `docs/delivery/demo-script-en.md` §4.
-- The pair passes `python scripts/checks/check-bilingual.py`, and both files are listed in `docs/INDEX-en.md` and `docs/INDEX-zh.md`.
+- The pair passes `python scripts/checks/check_bilingual.py`, and both files are listed in `docs/INDEX-en.md` and `docs/INDEX-zh.md`.
 
 ## 7. What this page does not do
 

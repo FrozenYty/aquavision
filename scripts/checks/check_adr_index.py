@@ -9,7 +9,7 @@ It also checks the range written in the documentation index, `adr/0001-NNNN`, si
 the same way. Both directions are checked: a file missing from the table, and a table row pointing
 at a file that is not there.
 
-    python scripts/checks/check-adr-index.py
+    python scripts/checks/check_adr_index.py
 """
 
 from __future__ import annotations

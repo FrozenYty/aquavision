@@ -17,7 +17,7 @@ Phase status lives here. Why it moved lives in `PROGRESS.md`.
   is the only thing here meant to be expensive to move.
 - A task added from here on states its acceptance as something that can fail — a number, a named file, a
   command — because §5.2 makes a tick a claim until something proves it. Older tasks whose acceptance is
-  phrased otherwise are reported by `scripts/checks/check-plan.py`, not rewritten.
+  phrased otherwise are reported by `scripts/checks/check_plan.py`, not rewritten.
 
 ## 2. Lanes
 
@@ -831,7 +831,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       zoom and page survive a refresh, asserted as a pure function that serialises and restores them
       - a reviewer interrupted mid-set currently starts again from the first frame
 - [x] **P3-33** The acceptance matrix cannot go quiet · @IkeaFyj · **delivered 11-12**:
-      `scripts/checks/check-ac-coverage.py`, wired into CI and into both gate inventories, fails when an item has
+      `scripts/checks/check_ac_coverage.py`, wired into CI and into both gate inventories, fails when an item has
       no owning task, when a ticked claim names no test that exists, when a claim names a file that has
       moved, and when a claim points at an item the SRS does not define. All 36 items are owned and every
       closed one names a test that exists; `tests/system/test_ac_coverage.py` proves each failure path on
@@ -850,7 +850,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       guards it - a `tests/*.py` or `tests/*.mjs` file (optionally `::test_name`), an ADR for a
       decision-record closure, the document for a `minor, documentation` entry, or, for the firmware
       line parser which has no host harness, a written bench procedure in `firmware/README.md` with the
-      `manual:` form. `scripts/checks/check-defect-evidence.py` fails when a closed entry names nothing, names
+      `manual:` form. `scripts/checks/check_defect_evidence.py` fails when a closed entry names nothing, names
       a file that does not exist, or when the log loses its closure markers; `tests/system/test_defect_evidence.py`
       proves each failure, and CI runs the check · done when the defect log names
       the test that fails if the defect returns, and a check fails when a defect has none
@@ -1160,9 +1160,9 @@ minute rather than a meeting:
       (83 pages), `traceability-en.pdf` (57), `test-report-en.pdf` (13) and `plan.pdf` (30) rendered from
       the Markdown at that commit with the figures embedded, plus `aquavision-70896e3.zip`, the
       `git archive` of the same tree. `checks.txt` in the same folder records the run at that commit:
-      the full suite (**585 passed**), the nine document checks exiting 0, `check-defect-evidence`
+      the full suite (**585 passed**), the nine document checks exiting 0, `check_defect_evidence`
       reporting 21 entries / 16 closed, and the document index resolving (83 references, 0 missing) -
-      enforced since this delivery by `scripts/checks/check-index.py` and `tests/system/test_docs_index.py`, so a
+      enforced since this delivery by `scripts/checks/check_index.py` and `tests/system/test_docs_index.py`, so a
       renamed document now fails CI instead of leaving a dead row. `tests/system/test_ac_coverage.py` holds the
       36 acceptance items' ownership side. "The same commit" is the hash in the manifest, not a
       recollection · closes AC-35 · done when the SRS, the traceability

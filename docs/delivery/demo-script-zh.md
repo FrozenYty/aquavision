@@ -106,7 +106,7 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ### 问题九——50 条路由和 ADR 怎么核？
 
-契约列出 50 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 50`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 0017 在 11-27 取代了 ADR 0016 的两条规则，所以评委可能读到的是 16——`scripts/checks/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/api/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/api/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/checks/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
+契约列出 50 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 50`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 0017 在 11-27 取代了 ADR 0016 的两条规则，所以评委可能读到的是 16——`scripts/checks/check_adr_index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/api/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/api/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/checks/check_adr_index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
 
 ### 问题十——现场摄像头或装置坏了怎么办？
 

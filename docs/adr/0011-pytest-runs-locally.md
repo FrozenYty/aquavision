@@ -33,9 +33,9 @@ It joins the commands ADR 0007 already listed; the full set is one block:
 ```
 python -m ruff check .
 python -m ruff format --check .
-python scripts/checks/check-bilingual.py
-python scripts/checks/check-language.py
-python scripts/checks/check-progress.py
+python scripts/checks/check_bilingual.py
+python scripts/checks/check_language.py
+python scripts/checks/check_progress.py
 pytest -q
 ```
 

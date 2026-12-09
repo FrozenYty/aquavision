@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 单元 | 质量评分、坐标换算、阈值逻辑、去重、统计 | `docs/quality/test-plan-zh.md` 第一节 | `pytest`，`tests/` 下 74 个文件 |
 | 接口 | 封装、错误码、权限、分页、真实路由 | `docs/quality/test-plan-zh.md` 第一节与 `docs/spec/api-contract-zh.md` | `pytest`，用 starlette 的测试客户端 |
-| 文档 | 双语成对文档、计划的规则、进度日志、可移植路径、ADR 索引、验收覆盖、缺陷证据、前端体积预算 | `docs/quality/test-plan-zh.md` 第五节与 `CONTRIBUTING.md` | 十个 `scripts/check-*.py`，全部接进 CI |
+| 文档 | 双语成对文档、计划的规则、进度日志、可移植路径、ADR 索引、验收覆盖、缺陷证据、前端体积预算 | `docs/quality/test-plan-zh.md` 第五节与 `CONTRIBUTING.md` | 十个 `scripts/checks/check_*.py`，全部接进 CI |
 | Node 页面套件 | 纯页面函数：画布撤销、CSV、统计视图、报告预览、页面故障、键盘、选点、运行时长 | `docs/quality/test-plan-zh.md` 第一节与 `docs/spec/design-zh.md` | `node tests/*.mjs`，由 pytest 唤起 |
 | 人工 | 需要硬件、工作台、部署机、训练运行或彩排装置的用例 | `docs/quality/test-cases-zh.md` 第三节 | 由人对着已播种的数据库执行 |
 
@@ -49,8 +49,8 @@
 |---|---|---|
 | 依赖 | `python -m pip install -r requirements-server.txt` | 不需要别的；后续每一步跑的都是这份固定版本 |
 | 风格 | `ruff check .` 与 `ruff format --check .` | 同一个文件 |
-| 文档检查 | 十个 `python scripts/check-*.py`——双语、语言、进度、路径、ADR 索引、计划、Mermaid、验收覆盖、缺陷证据、前端体积预算 | 除服务器依赖之外不需要别的 |
-| 提交信息 | `python scripts/checks/check-commit-messages.py --range origin/<base>..HEAD` | 完整检出（`fetch-depth: 0`）；只在拉取请求上跑 |
+| 文档检查 | 十个 `python scripts/checks/check_*.py`——双语、语言、进度、路径、ADR 索引、计划、Mermaid、验收覆盖、缺陷证据、前端体积预算 | 除服务器依赖之外不需要别的 |
+| 提交信息 | `python scripts/checks/check_commit_messages.py --range origin/<base>..HEAD` | 完整检出（`fetch-depth: 0`）；只在拉取请求上跑 |
 | 测试 | `pytest -q` | GitHub 托管的 Ubuntu 镜像，Python 3.11，Node 与 `g++` 已装 |
 | 固件 | 在 `firmware/main` 执行 `pio run` | PlatformIO 与缓存的 ESP32 工具链，在第二个作业里 |
 
@@ -79,12 +79,12 @@
 | 检查 | 命令 | 结果 |
 |---|---|---|
 | Python 套件 | `python -m pytest -v -p no:cacheprovider -o addopts=""` | 563 条通过 |
-| 文档检查 | 十个 `scripts/check-*.py` | 十个检查，全部退出码 0 |
+| 文档检查 | 十个 `scripts/checks/check_*.py` | 十个检查，全部退出码 0 |
 | Node 页面套件 | `node tests/*.mjs` | 8 个套件，全部退出码 0 |
-| 验收覆盖 | `python scripts/checks/check-ac-coverage.py` | 36 项都有人负责；每条已闭环项都点名一条存在的测试 |
+| 验收覆盖 | `python scripts/checks/check_ac_coverage.py` | 36 项都有人负责；每条已闭环项都点名一条存在的测试 |
 | 演示驱动与测量 | `tests/web/test_demo_driver.py` 与 `tests/training/test_measure_performance.py` | 通过；数据库由测试自己播种、用完即弃 |
 
-覆盖数字是查出来的，不是声明的：`scripts/checks/check-ac-coverage.py` 在验收项没有归属任务、在已打勾的声明没有点名测试、在点名的文件已经移动时都会失败。满规模性能运行——10 万个资产与 500 万个目标——不属于本次套件，它的数字在 `PROGRESS.md`（2026-11-28），它发现的缺陷记在 6.1 节。
+覆盖数字是查出来的，不是声明的：`scripts/checks/check_ac_coverage.py` 在验收项没有归属任务、在已打勾的声明没有点名测试、在点名的文件已经移动时都会失败。满规模性能运行——10 万个资产与 500 万个目标——不属于本次套件，它的数字在 `PROGRESS.md`（2026-11-28），它发现的缺陷记在 6.1 节。
 
 ## 五、跳过了什么，为什么
 
@@ -127,7 +127,7 @@
 
 ## 六、发现的缺陷与级别
 
-`docs/quality/test-plan-zh.md` 第六节固定了级别：阻塞是系统不可用、数据丢失或指标不达标；严重是核心路径被卡住或权限被绕过；轻微是观感或非关键页面。在 `3259dfb` 上，计数是**阻塞 0 条、严重 0 条未闭环、严重 15 条已闭环**，每条闭环都点名了复发时会失败的检查。`scripts/checks/check-defect-evidence.py` 读同一份日志得到的是**21 条缺陷条目、其中 16 条已闭环**，因为若干条目合并了不止一个发现；本节数的是条目里的缺陷本身。轻微问题闭环十条、仍开放一条观感问题，在第六节允许的五条开放预算之内。
+`docs/quality/test-plan-zh.md` 第六节固定了级别：阻塞是系统不可用、数据丢失或指标不达标；严重是核心路径被卡住或权限被绕过；轻微是观感或非关键页面。在 `3259dfb` 上，计数是**阻塞 0 条、严重 0 条未闭环、严重 15 条已闭环**，每条闭环都点名了复发时会失败的检查。`scripts/checks/check_defect_evidence.py` 读同一份日志得到的是**21 条缺陷条目、其中 16 条已闭环**，因为若干条目合并了不止一个发现；本节数的是条目里的缺陷本身。轻微问题闭环十条、仍开放一条观感问题，在第六节允许的五条开放预算之内。
 
 ### 6.1 严重
 
@@ -189,16 +189,16 @@ node tests/web/species_thresholds.mjs
 node tests/web/stats_view.mjs
 
 # CI 每次推送都跑的十个文档检查
-python scripts/checks/check-ac-coverage.py
-python scripts/checks/check-adr-index.py
-python scripts/checks/check-bilingual.py
-python scripts/checks/check-defect-evidence.py
-python scripts/checks/check-frontend-budget.py
-python scripts/checks/check-language.py
-python scripts/checks/check-mermaid.py
-python scripts/checks/check-paths.py
-python scripts/checks/check-plan.py
-python scripts/checks/check-progress.py
+python scripts/checks/check_ac_coverage.py
+python scripts/checks/check_adr_index.py
+python scripts/checks/check_bilingual.py
+python scripts/checks/check_defect_evidence.py
+python scripts/checks/check_frontend_budget.py
+python scripts/checks/check_language.py
+python scripts/checks/check_mermaid.py
+python scripts/checks/check_paths.py
+python scripts/checks/check_plan.py
+python scripts/checks/check_progress.py
 
 # 套件用小输入跑过的两个脚本；完整运行才是报告的证据
 python scripts/demo/demo.py
@@ -211,7 +211,7 @@ python scripts/maintenance/measure_performance.py --detect-only
 |---|---|---|
 | 收集 563 条，563 条通过 | 在克隆里执行 `python -m pytest -v …` | `3259dfb` |
 | CI 环境下跳过 6 条 | 装好 `requirements-server.txt`、且没有 `data/` 之后跑同一套件 | `3259dfb` |
-| 8 个页面套件、十个文档检查 | `node tests/*.mjs`、`scripts/check-*.py` | `3259dfb` |
+| 8 个页面套件、十个文档检查 | `node tests/*.mjs`、`scripts/checks/check_*.py` | `3259dfb` |
 | `/api/hard-samples` 先 357,241 毫秒、后 143.8 毫秒 | `python scripts/maintenance/measure_performance.py` | 2026-11-28，记录在 `PROGRESS.md` |
 
 解释器与命令同样重要：`datetime.UTC` 需要 Python 3.11 或更新，而 CI 验证的正是 `requirements-server.txt` 里的那组固定版本。换一个环境跑出的计数可能不同，那个差异本身就是一个发现，而不是脚注。

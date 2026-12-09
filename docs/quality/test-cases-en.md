@@ -413,7 +413,7 @@ checked.
 - Precondition: the current SRS and the traceability matrix.
 - Steps: read every row of Table A-1; check each requirement has a use case and an acceptance item.
 - Expected: all 29 requirements are covered; no row is empty.
-- Where: manual — read `docs/quality/traceability-en.md`. `scripts/checks/check-ac-coverage.py` checks that every
+- Where: manual — read `docs/quality/traceability-en.md`. `scripts/checks/check_ac_coverage.py` checks that every
   acceptance item is owned and that a closed one names an existing test; it does not read the matrix.
 
 **TC-DOC-02** — AC-35 · document set · manual

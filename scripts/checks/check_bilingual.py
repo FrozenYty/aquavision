@@ -18,7 +18,7 @@ Pairs covered:
   docs/<category>/<name>-en.md  <->  docs/<category>/<name>-zh.md
   README.md          <->  README-zh.md
 
-Usage: python scripts/checks/check-bilingual.py
+Usage: python scripts/checks/check_bilingual.py
 Exit code: 0 when every pair matches, 1 otherwise.
 """
 

@@ -13,7 +13,7 @@ What is checked, and deliberately only this:
 - every other diagram type: fences balanced and the body not empty. Their grammars are larger and a
   hand-written parser would give false confidence, so this does not pretend to parse them.
 
-Usage: python scripts/checks/check-mermaid.py
+Usage: python scripts/checks/check_mermaid.py
 Exit code: 0 when every block is well formed, 1 otherwise.
 """
 

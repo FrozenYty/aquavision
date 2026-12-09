@@ -470,8 +470,8 @@
   (57), test report (13) and plan (30) rendered to PDF from the Markdown at one commit with the figures
   embedded, plus `git archive` of that commit, a `MANIFEST.md` naming the commit and each file's
   SHA-256, a `manifest.sha256` in `sha256sum -c` form, and a `checks.txt` recording the run: 585 passed,
-  the nine document checks at exit 0, `check-defect-evidence` at 21 entries / 16 closed. The index's
-  "lists nothing that does not exist" half stopped being manual in #239: `scripts/checks/check-index.py`
+  the nine document checks at exit 0, `check_defect_evidence` at 21 entries / 16 closed. The index's
+  "lists nothing that does not exist" half stopped being manual in #239: `scripts/checks/check_index.py`
   resolves every path in `docs/INDEX-en/zh.md` (83 references, 0 missing) and
   `tests/system/test_docs_index.py` proves the failure path, with CI, AGENTS §6 and CONTRIBUTING §4 listing it.
 - **P2-13: the P2 rehearsal happened with someone new to the system.** The lead reports that a person who
@@ -645,7 +645,7 @@
   `::test_name`), an ADR where a decision record is the closure, the document that corrects a
   `minor, documentation` entry, or the bench procedure in `firmware/README.md` under the `manual:` form
   for the line parser, which has no host harness (the check prints that closure as a note rather than
-  hiding it). The new `scripts/checks/check-defect-evidence.py` fails on a closed entry with no evidence, on a
+  hiding it). The new `scripts/checks/check_defect_evidence.py` fails on a closed entry with no evidence, on a
   named file that does not exist, and on a log that lost its closure markers;
   `tests/system/test_defect_evidence.py` (10 cases) proves each path, and `ci.yml`, `AGENTS.md` §6 and
   `CONTRIBUTING.md` §4 list the check. The firmware READMEs also gained the over-long-line bench
@@ -778,7 +778,7 @@
   the quality threshold's two truths, two `frame_id` formats, the protocol tail parsed as a command, and ADR 0016
   stating two rules firmware 1.24 retired (an accepted ADR is superseded, so ADR 0017 is lane A's).
 - **This audit's own entry was missing until now, and that is the defect it was auditing.** `PROGRESS.md` is
-  the repository's change log, and no check enforces that a change writes here: `check-progress.py` validates
+  the repository's change log, and no check enforces that a change writes here: `check_progress.py` validates
   the shape of the days, not whether the newest one covers the newest commit. #212 changed 23 files and
   recorded nothing - the same shape the audit's process lane found elsewhere: a rule stated, enforced by
   nothing, and therefore drifted. It is recorded rather than argued. A check comparing the newest heading with
@@ -791,7 +791,7 @@
   as an entity-attribute key because the DDL calls the constraint UNIQUE; Mermaid's entity grammar accepts
   only `PK`, `FK` and `UK`, so both files showed "Parse error on line 6 … got 'BLOCK_STOP'" in place of the
   diagram while every check stayed green — a fenced block is not a rendered diagram. All ten keys became
-  `UK`, and `scripts/checks/check-mermaid.py` now parses the `erDiagram` subset (entity headers, `<type> <name>
+  `UK`, and `scripts/checks/check_mermaid.py` now parses the `erDiagram` subset (entity headers, `<type> <name>
   [PK|FK|UK]` attributes, relationship endpoints that are declared, closed braces) and fails on anything
   GitHub would refuse; CI runs it. The other diagram types are checked only for a closed fence, because a
   hand-written parser for them would give false confidence.
@@ -812,7 +812,7 @@
   tasks sat below the gate that was supposed to wait for them: `P3-37` and `P3-38` below `GATE P3`, and the
   new `P4-13` below `GATE P4`. §1 says a phase does not start until every box in it is ticked *and the gate
   is ticked*, so a task after the gate cannot block anything. All three now sit inside their phases, and
-  `scripts/checks/check-plan.py` — wired into CI — fails when a task follows a gate, when a phase has no gate, when
+  `scripts/checks/check_plan.py` — wired into CI — fails when a task follows a gate, when a phase has no gate, when
   a task id is duplicated or a number is skipped, or when an owner is not one of the four handles. It also
   reports, without failing, the twenty older tasks whose acceptance is phrased another way; the plan never
   mandated the words "done when".
@@ -825,8 +825,8 @@
   entity-relationship model as Mermaid (fourteen entities, sixteen keys, keys only), and names the one task
   that would prove the delivered script. Rebuilding the field list from the code also found six places where
   `docs/spec/data-model-en.md` describes something the code does not; they are recorded in design §5 and handed to that
-  document's owner rather than edited from another lane. `check-bilingual`, `check-language` and
-  `check-paths` pass.
+  document's owner rather than edited from another lane. `check_bilingual`, `check_language` and
+  `check_paths` pass.
 
 
 - **The acceptance commands in the procurement document aimed at the wrong camera, and a failed target
@@ -1294,7 +1294,7 @@
   controller's USB cable is the only supply the panel needs. The 12 V adapter and the MB-102 stay on the
   parts list, and the rail is measured once and then left alone.
 - **P3-15 frontend half: species edits are validated and executable.** The user assigned the page and frontend validation to lane C and left job-level threshold application and labels validation with lane B. P-12 orders the real four classes, reports missing/unknown codes, and accepts 0..1 with two decimal places, matching the existing API/storage. `tests/web/test_species_threshold_ui.py` runs validation, table rendering and the real save handler under Node; a rejected save retains input and re-enables the button. A prototype-key regression was shown red. P3-15 remains open and the interface still states that detection does not read these thresholds yet.
-- **P3-30: every page has a measured asset ceiling.** `scripts/checks/check-frontend-budget.py` prints raw JS/CSS bytes for all thirteen pages, including inline code and deduplicated transitive literal imports (optional mocks included), and fails above 128 KiB JS or 320 KiB CSS. CI runs the gate. `tests/web/test_frontend_budget.py` proves import cycles do not double-count and that both limits and the command failure path turn red on oversized assets; shrinking the asset restores success. Fonts and images are outside the stated budget.
+- **P3-30: every page has a measured asset ceiling.** `scripts/checks/check_frontend_budget.py` prints raw JS/CSS bytes for all thirteen pages, including inline code and deduplicated transitive literal imports (optional mocks included), and fails above 128 KiB JS or 320 KiB CSS. CI runs the gate. `tests/web/test_frontend_budget.py` proves import cycles do not double-count and that both limits and the command failure path turn red on oversized assets; shrinking the asset restores success. Fonts and images are outside the stated budget.
 - **P3-31: the report previews the chosen period before generation.** With explicit authorization for the backend addition, `GET /api/reports/preview` reuses the exact generation query without writing a file or history row. The page refreshes on period/basis changes, ignores stale answers and disables generation until the current preview succeeds. Contract pairs, mock, REST client, health route count and permission inventory moved together. `tests/web/test_report_preview.py` compares displayed numbers with the generated Markdown in both bases, and executes delayed/failing page requests under Node. The missing route was shown red first.
 - **P3-21: business dates keep the server basis.** Formatting preserves the supplied wall clock, milliseconds and offset in every host zone; home trend labels use returned dates. Report presets use the operating date from the trend endpoint and submit calendar dates. With explicit cross-lane authorization, the report parser accepts whole operating dates alongside existing timestamp clients; `timebase.report_bounds` owns conversion, including daylight-saving transitions. `tests/web/test_operating_time.py` checks three host zones, the whole-day API and a 23-hour day. Reverting report parsing was shown to fail the date test.
 - **P3-29: every page is exercised against three failures.** A 15-second request deadline covers both headers and body, aborts the fetch and clears its timer. Server errors name retry and administrator escalation; expired authentication directs the operator back to sign-in. `tests/web/test_page_failures.py` executes the actual thirteen page scripts, REST client and UI loader for 500, timeout and 401, checking an actionable message and no remaining spinner. The original login 500 path failed the matrix.
@@ -1706,7 +1706,7 @@
   without hardware: an engine aimed at a database path sitting inside a regular file, `ENOSPC` and
   `EACCES` injected at the write, and a `Worker` stopped with tasks left queued.
 
-- **The audit's most expensive lesson became a check.** `check-bilingual.py` compared heading levels and
+- **The audit's most expensive lesson became a check.** `check_bilingual.py` compared heading levels and
   nothing else - its own docstring said so - which is why every real defect of the 11-11 audit survived:
   a table that lost four entities, a version of Table 2-3 missing two rows, six NFR tables whose header
   row was lost in translation. They all had matching headings. The script now also compares the **shape of
@@ -1882,7 +1882,7 @@
   parameters now take effect at runtime: the storage table gained the row that says where they live and
   when they are read (ADR 0015).
 - **The document check caught me doing the thing it was written to prevent.** The new `P2-20` text quoted
-  the Chinese error message verbatim inside an English document; `check-language.py` failed on it, and the
+  the Chinese error message verbatim inside an English document; `check_language.py` failed on it, and the
   line now describes the message instead of copying it.
 
 - **The plan was topped up with work the system is actually missing, and each addition names the
@@ -1973,7 +1973,7 @@
 - **It says what it cannot cover, on purpose.** No migration mechanism, no second application process,
   no hardware, no training - each named with where that knowledge lives instead. A runbook that implies
   more than it knows is worse than a short one.
-- **The acceptance record became a check instead of a promise.** `scripts/checks/check-ac-coverage.py` fails when
+- **The acceptance record became a check instead of a promise.** `scripts/checks/check_ac_coverage.py` fails when
   an acceptance item has no owning task, when a ticked claim names no test that exists, when a claim names
   a file that has moved, and when a claim points at an item the SRS does not define. It runs in CI and is
   named in both gate inventories. **All 36 items are now owned and every closed one names a test that
@@ -2295,7 +2295,7 @@
   difference is now a comment on each.
 - **A five-day-old bilingual defect was found by the sweep and fixed.** `docs/spec/srs-zh.md` Table 4-1 listed nine
   entities against the English table's thirteen - it never got the four V1.5 rows. The pair passed every
-  check, because `check-bilingual.py` compares headings and never table rows. The four rows were restored
+  check, because `check_bilingual.py` compares headings and never table rows. The four rows were restored
   while the table was open; the check gap itself is recorded, not papered over.
 - **The selection rule is written down, with its consequences.** `create_batch` skips frames already
   detected or already owned, which is what makes the duplicate claim impossible before a worker starts.
@@ -2483,7 +2483,7 @@
   The table now names the kind of document (manufacturer datasheet, module datasheet, sensor manual rev A3)
   and says what each settled; the paragraph says the copies are held by the hardware lead.
 - **`firmware/README.md` has a Chinese counterpart** (`firmware/README-zh.md`), and the pairing is
-  enforced: `check-bilingual.py` used to know only about `docs/*-en/zh` and the root README, so a second
+  enforced: `check_bilingual.py` used to know only about `docs/*-en/zh` and the root README, so a second
   README could drift unpaired forever. It now pairs the firmware one too - and said `MISSING` on the first
   run, because the file it demands did not exist yet. A check that fails before the work is written is the
   only kind worth adding after it.
@@ -2493,7 +2493,7 @@
   disk and meaningless to anyone reading the public repository. It now says the documents are not in the
   repository, why they cannot be, and that the hardware lead provides copies on request - no folder, no
   drive, no machine.
-- **`check-paths.py` cannot catch that class of defect, and now that is known rather than assumed.** The
+- **`check_paths.py` cannot catch that class of defect, and now that is known rather than assumed.** The
   check matches path *syntax* - a drive letter, a UNC share, a home directory - and `datasheets/` has
   none: character for character it is a relative reference, indistinguishable from `docs/`. The defect is
   reachability, not syntax, so no regex finds it; a reviewer has to ask whether the name resolves inside
@@ -2591,7 +2591,7 @@
   install, database, one start command, three URLs, the test command, and a table of the five failures
   someone actually hits. The configuration section of the architecture document had three wrong variable
   names and one that does not exist, and now matches `config.py`.
-- **`check-paths.py` was scanning the root and `docs/` only**, which is how `firmware/README.md` could
+- **`check_paths.py` was scanning the root and `docs/` only**, which is how `firmware/README.md` could
   keep a path to a folder outside the repository: the subdirectory READMEs were never read. It now walks
   every Markdown file in the repository, proved by planting a path and watching it fail.
 
@@ -2803,7 +2803,7 @@
   command on the same commit reproduces the refusal locally. That also confirmed branch protection is
   back: a failing required check stops the merge, which is the state that had to hold after the rewrite.
 - **The rule now lives where it can be enforced.** `CONTRIBUTING.md` §2 forbids attribution footers,
-  `scripts/checks/check-commit-messages.py` fails on one, CI runs it on every pull request, and `AGENTS.md` §6
+  `scripts/checks/check_commit_messages.py` fails on one, CI runs it on every pull request, and `AGENTS.md` §6
   lists it. The check was proved to fail against the old commit and pass against the rewritten history
   before being trusted.
 
@@ -2834,7 +2834,7 @@
   application writes at run time. The task copied the second onto the first. The existing 5671 / 1000 /
   1111 is therefore correct as it stands; what it lacks is a seed and a manifest, not a new ratio.
 - **The path rule was enforced where it could be checked, and forgotten where it travels furthest.**
-  `check-paths.py` reads the repository's documents; it cannot see a task brief handed to someone to
+  `check_paths.py` reads the repository's documents; it cannot see a task brief handed to someone to
   forward. A brief went out carrying a path from this machine, and it had to be pointed out twice.
   `AGENTS.md` §6 now says the rule is wider than the check's reach.
 - **`P1-02` could not have been closed as written.** Its "done when" required every P0 route to return
@@ -3035,7 +3035,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
 - **The decision table in the architecture document stopped at 07.** Three ADRs were added today and
   the table was missed every time, while the README and the folder both said ten. The table now lists
   08, 09 and 10 — with 09 marked superseded, since it is the one ADR that a later one replaced.
-- **`scripts/checks/check-adr-index.py` exists so the next one cannot be missed.** It checks both directions
+- **`scripts/checks/check_adr_index.py` exists so the next one cannot be missed.** It checks both directions
   in both languages (a record missing from the table, a table row pointing at nothing) and the
   `adr/01-NN` range in the documentation index. Demonstrated failing by removing a row, then passing
   again once restored.

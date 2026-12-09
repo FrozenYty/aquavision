@@ -29,9 +29,9 @@ Run the full check set locally before every push. CI confirms; it does not disco
 ```
 python -m ruff check .
 python -m ruff format --check .
-python scripts/checks/check-bilingual.py
-python scripts/checks/check-language.py
-python scripts/checks/check-progress.py
+python scripts/checks/check_bilingual.py
+python scripts/checks/check_language.py
+python scripts/checks/check_progress.py
 ```
 
 ~~`pytest` stays CI-only until its dependencies can be installed on every workstation without pulling
