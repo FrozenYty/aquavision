@@ -1,4 +1,4 @@
-# 16 — The finished rig is cable-free over BLE, and the serial build stays
+# 0016 — The finished rig is cable-free over BLE, and the serial build stays
 
 - **Status:** Accepted
 - **Date:** 2026-11-15

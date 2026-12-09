@@ -147,7 +147,7 @@ code:
   training run leaves behind. They are large, they are produced wholesale and thrown away, and git
   keeps every version forever.
 
-**This reverses what this section said until 2026-11-11**, and the reversal is recorded in ADR 13. The
+**This reverses what this section said until 2026-11-11**, and the reversal is recorded in ADR 0013. The
 old rule sent weights to GitHub Releases, but nothing was ever published there - zero releases, zero
 tags - and the README never carried the checksum the rule promised, so the rule's useful half had never
 been implemented. What it did produce was a project whose model could not be obtained from the

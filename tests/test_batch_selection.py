@@ -55,7 +55,7 @@ def frame(index: int, quality_flag: int, now: datetime) -> MediaAsset:
 
 
 def work_list(db, task_id: int) -> list[int]:
-    """The task's frames in the order a worker claims them (`item_id`, ADR 12)."""
+    """The task's frames in the order a worker claims them (`item_id`, ADR 0012)."""
     return list(
         db.scalars(
             select(DetectTaskItem.asset_id)

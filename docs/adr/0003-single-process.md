@@ -1,4 +1,4 @@
-# 03 — Single FastAPI process, no microservices
+# 0003 — Single FastAPI process, no microservices
 
 - **Status:** Accepted
 - **Date:** 2026-11-03

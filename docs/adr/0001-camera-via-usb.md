@@ -1,4 +1,4 @@
-# 01 — Camera connects by USB to the server
+# 0001 — Camera connects by USB to the server
 
 - **Status:** Accepted
 - **Date:** 2026-11-03

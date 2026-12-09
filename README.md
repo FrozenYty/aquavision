@@ -204,7 +204,7 @@ If you are an AI assistant, read [AGENTS.md](AGENTS.md) first — it tells you w
 version and run detection. **`models/v8n-E0-exploratory/` holds the delivered version.** `python
 scripts/init_db.py` registers it on a fresh database and makes it the online version, so an install
 that has nothing but this repository and `requirements-server.txt` can capture a frame and see boxes.
-The decision, and what it costs, is in [ADR 13](docs/adr/13-weights-in-the-repository.md).
+The decision, and what it costs, is in [ADR 0013](docs/adr/0013-weights-in-the-repository.md).
 
 - **What goes here first.** The exploratory baseline (YOLOv8n), whose purpose is to give the dashboard
   and the demonstration real numbers. It is **not** the official E0 baseline, which is trained on the

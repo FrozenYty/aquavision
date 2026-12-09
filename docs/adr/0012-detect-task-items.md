@@ -1,8 +1,8 @@
-# 12 — A task is assigned its frames; it does not discover them
+# 0012 — A task is assigned its frames; it does not discover them
 
 - **Status:** Accepted
 - **Date:** 2026-11-11
-- **Amends:** ADR 08 — the table count moves from thirteen to fourteen
+- **Amends:** ADR 0008 — the table count moves from thirteen to fourteen
 
 ## Context
 
@@ -90,7 +90,7 @@ there. Inventing a null class would push the special case into every query that 
   not move.
 - `EXPECTED_COLUMNS` in `tests/test_init_db.py` grows by one entry, and the schema test fails on a
   half-applied change — which is what it is for.
-- The SRS revision history records the change, as ADR 08's precedent requires when §4.1 moves.
+- The SRS revision history records the change, as ADR 0008's precedent requires when §4.1 moves.
 - A task now allocates rows at creation, so a batch of a few thousand frames writes a few thousand item
   rows before any inference happens. That is the intended trade: the queue becomes explicit.
 

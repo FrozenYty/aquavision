@@ -1,4 +1,4 @@
-# 04 — Static frontend with fetch, no framework
+# 0004 — Static frontend with fetch, no framework
 
 - **Status:** Accepted
 - **Date:** 2026-11-03

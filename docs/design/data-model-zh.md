@@ -8,8 +8,8 @@
 ## 一、实体
 
 十四张表。三张承载业务主干，其余是支撑。四张是骨架落地后补的——原来那九张装不下需求要的东西，
-原因见 ADR 08，修订后的决策见 `../requirements/srs-zh.md` §4.1；`detect_task_item` 是后来补的：任务的帧清单
-从「每个 worker 都重查一遍的查询」变成「任务自己持有的一组行」（ADR 12）。
+原因见 ADR 0008，修订后的决策见 `../requirements/srs-zh.md` §4.1；`detect_task_item` 是后来补的：任务的帧清单
+从「每个 worker 都重查一遍的查询」变成「任务自己持有的一组行」（ADR 0012）。
 
 | 表 | 作用 | 字段数 |
 |---|---|---|
@@ -330,7 +330,7 @@
 两个根目录，这个区分很重要：一个随代码交付，一个在运行期产生。
 
 ```
-models/<version_name>/        交付物，纳入版本库（ADR 13）
+models/<version_name>/        交付物，纳入版本库（ADR 0013）
   best.pt  labels.txt  metrics.json
 
 data/                         运行期数据，被 git 忽略，随 AV_DATA_DIR 移动

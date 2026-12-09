@@ -1,4 +1,4 @@
-# 02 — No pan-tilt; fixed camera, moving targets
+# 0002 — No pan-tilt; fixed camera, moving targets
 
 - **Status:** Accepted
 - **Date:** 2026-11-03

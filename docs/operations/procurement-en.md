@@ -25,13 +25,13 @@ in English.
 **Total ¥354.56.** The status display (0.96" OLED) comes from the STM32 kit on hand and is not bought, and
 the four-digit display is not on this list either. The fill light is the Midea MT-10T4 lamp already on hand: 10 W, 4000 K, Ra90,
 USB-powered (DC) and advertised as flicker-free. A strip was planned on 11-07 and withdrawn the same
-day after the lamp was checked — ADR 10.
+day after the lamp was checked — ADR 0010.
 
 ## 2. Deliberately not bought
 
 | Item | Why not |
 |---|---|
-| Capture light | The team's existing Midea MT-10T4 desk lamp: 10 W, 4000 K, USB-powered, no visible flicker. Buying a light is only revisited if the acceptance numbers are not met (ADR 10). |
+| Capture light | The team's existing Midea MT-10T4 desk lamp: 10 W, 4000 K, USB-powered, no visible flicker. Buying a light is only revisited if the acceptance numbers are not met (ADR 0010). |
 | Acrylic tank | Ultra-clear glass is cheaper, has no stress birefringence, and keeps cross-polarisation working. |
 | Target models | Real seafood bought on the day. Natural colour, natural sinking, naturally wet and specular — which is what the polariser exists for. |
 | Scenery | Stones and plants found on site. One dark stone shaped like a sea cucumber is enough to stage a false positive. |

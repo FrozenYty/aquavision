@@ -41,7 +41,7 @@ python -m uvicorn app.main:app --app-dir server --port 8000
 
 ## 4. 推理环境
 
-识别需要 `ultralytics` 和 torch。服务端环境**故意**不带它们——那是 ADR 11 的论证，也让"只跑 API"的克隆
+识别需要 `ultralytics` 和 torch。服务端环境**故意**不带它们——那是 ADR 0011 的论证，也让"只跑 API"的克隆
 保持精简。所以一台要演示识别的机器上有**两个**环境。
 
 建第二个：名为 `aquavision` 的 conda 环境，用 Python 3.11——`requirements.txt` 与 CI 工作流固定的就是
@@ -192,7 +192,7 @@ python -c "import sqlite3; [print(r) for r in sqlite3.connect('data/app.db').exe
 ## 10. 可以在运行时修改的配置
 
 这些存在 `sys_param` 里，并且是在**需要它的时候**才读，不是在启动时读一次，所以一次修改会在几秒内
-约束新工作，且不需要重启（ADR 15）。每项都有取值范围，超出范围的值在页面上就被拒绝，若从别的途径
+约束新工作，且不需要重启（ADR 0015）。每项都有取值范围，超出范围的值在页面上就被拒绝，若从别的途径
 混进来也会被忽略。
 
 | 配置项 | 范围 | 管什么 |
@@ -205,7 +205,7 @@ python -c "import sqlite3; [print(r) for r in sqlite3.connect('data/app.db').exe
 
 其余的只能用环境变量：密钥、DSN、时区、数据根、装置端口。那些是部署决定，改一个就意味着刻意重启。
 `AV_TIMEZONE` 还决定一帧的编号和它的 `frames/<site>/<YYYYMMDD>/` 目录落在哪个日历日，而数据库里的
-时间戳一律是 UTC（ADR 14）。
+时间戳一律是 UTC（ADR 0014）。
 
 ## 11. 清理中间文件
 
@@ -219,7 +219,7 @@ python scripts/cleanup_retention.py --apply    # 真正删除文件并把引用�
 ```
 
 它在**运行时**才读 `retention_days`——有 `sys_param` 行就用它，没有就用 `AV_RETENTION_DAYS`
-（ADR 15）；`--retention-days N` 覆盖单次运行。`--data-dir` 和 `--dsn` 覆盖配置里的位置。执行
+（ADR 0015）；`--retention-days N` 覆盖单次运行。`--data-dir` 和 `--dsn` 覆盖配置里的位置。执行
 `--apply` 之前先读试运行的结果：删掉的中间文件是重建不回来的。每个被删的文件打印一行，每个删不掉
 的文件打印一行并带上原因，最后打印合计。
 
@@ -264,4 +264,4 @@ python -c "import sqlite3; sqlite3.connect('data/app.db').execute(\"DELETE FROM 
 - **训练。** 见 `PLAN.md` 的 P4 与 `test-plan-en.md`。
 - **迁移机制**，因为它还不存在；等它存在了，第 7 节会缩成一条命令，这一段也会删掉。
 - **第二个应用进程。** 参数缓存是短 TTL 而不是写时失效，这对单进程是正确的，对多进程未经验证；
-  该重新审视什么，ADR 15 里记着。
+  该重新审视什么，ADR 0015 里记着。

@@ -141,7 +141,7 @@
 | 严重 | 质量阈值有两个真相：写死的及格线，与可配置的参数 | `score_frame` 接收当次生效的及格线，实时路由逐帧读取 | `tests/test_capture.py::test_the_pass_mark_is_an_argument_with_a_documented_default` |
 | 严重 | `frame_id` 有两种格式，一种计数器、一种内容哈希前缀，而三份文档只描述一种 | 路由复用 `vision.capture.make_frame_id` | `tests/test_capture.py::test_frame_id_shape` |
 | 严重 | `protocol.cpp` 在超长行上重置缓冲并继续读，把行尾当成新命令解析 | 一个 `discarding` 标志把整行丢弃 | `manual: firmware/README.md` 的工作台步骤——固件没有主机测试夹具 |
-| 严重 | ADR 16 描述了已退役的掉线风暴规则，并把 `Err0` 当作仍然存在的失败面 | 由 ADR 17 取代，因为已接受的 ADR 只被取代、不被改写 | `docs/adr/17-drop-storm-and-err0-retired.md` |
+| 严重 | ADR 0016 描述了已退役的掉线风暴规则，并把 `Err0` 当作仍然存在的失败面 | 由 ADR 0017 取代，因为已接受的 ADR 只被取代、不被改写 | `docs/adr/0017-drop-storm-and-err0-retired.md` |
 | 严重 | 四个统计路由用三种不同的窗口算「最近七天」，于是同一个页面印出两个帧总数 | 由 `recent_days` 与 `day_bounds` 构造的唯一 `_window` | `tests/test_stats_windows.py` |
 | 严重 | 报告历史按第一页的实时 `total` 分页，扫描中途新建一份报告就会重复一条、丢掉另一条 | 跟随短页并按 `report_id` 去重 | `tests/report_preview.mjs` |
 | 严重 | 扫描进行中请求的历史刷新被丢弃，于是刚生成的报告永远不出现 | 刷新改为排队 | `tests/report_preview.mjs` |

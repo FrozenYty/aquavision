@@ -1,4 +1,4 @@
-"""ADR 13's anchor: a relative `weight_path` means the repository root, not the process CWD (A4).
+"""ADR 0013's anchor: a relative `weight_path` means the repository root, not the process CWD (A4).
 
 `load_online` used to resolve a relative weight against `Path.cwd()`, so the same registration loaded
 from the repository root and failed from `server/` or from a service manager with another working

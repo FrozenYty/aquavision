@@ -1,4 +1,4 @@
-# 15 — Parameters take effect at the next decision point
+# 0015 — Parameters take effect at the next decision point
 
 - **Status:** Accepted
 - **Date:** 2026-11-12

@@ -1,4 +1,4 @@
-# 08 — Four tables added, and the nine-table decision revised
+# 0008 — Four tables added, and the nine-table decision revised
 
 - **Status:** Accepted
 - **Date:** 2026-11-06

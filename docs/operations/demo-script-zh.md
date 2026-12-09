@@ -74,7 +74,7 @@
 
 ### 问题一——为什么用 BLE 而不是 Wi-Fi？
 
-现场能拿到的网络是校园网，要么 WPA2-Enterprise，要么网页认证，ESP32 两种都进不去：前者要 802.1X 客户端、身份、证书和对时的时钟，后者要浏览器。BLE 不要网络、不要 SSID、不要密码，串口版本又保留为退路，所以射频坏了只损失一根线，不损失演示。依据：`docs/adr/16-rig-cable-free-over-ble.md` 的 Context 与 Decision 两节；`docs/adr/17-drop-storm-and-err0-retired.md`；`docs/rig/rig-transport-zh.md`；`tests/test_rig_ble.py`、`tests/test_rig_link.py`。
+现场能拿到的网络是校园网，要么 WPA2-Enterprise，要么网页认证，ESP32 两种都进不去：前者要 802.1X 客户端、身份、证书和对时的时钟，后者要浏览器。BLE 不要网络、不要 SSID、不要密码，串口版本又保留为退路，所以射频坏了只损失一根线，不损失演示。依据：`docs/adr/0016-rig-cable-free-over-ble.md` 的 Context 与 Decision 两节；`docs/adr/0017-drop-storm-and-err0-retired.md`；`docs/rig/rig-transport-zh.md`；`tests/test_rig_ble.py`、`tests/test_rig_link.py`。
 
 ### 问题二——为什么用 Markdown 而不是 Word 或 PDF？
 
@@ -82,11 +82,11 @@
 
 ### 问题三——为什么 SQLite 和 PostgreSQL 都要？
 
-SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite 是零安装的默认值，让一次克隆和 CI 不需要数据库服务也能跑，两者之间只由 `DB_DSN` 一个开关切换（`docs/design/architecture-zh.md` 第七、八节）。表只有一份 SQLAlchemy 声明，schema 不写两遍；方言的代价记在它真正咬人的地方——SQLite 没有行锁，所以任务的帧在 `detect_task_item` 里分配（ADR 12）。依据：`docs/design/architecture-zh.md` 第七、八节；`docs/operations/runbook-zh.md` 第三、五节；`docs/adr/12-detect-task-items.md`；`docs/quality/test-plan-zh.md` 第四节。
+SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite 是零安装的默认值，让一次克隆和 CI 不需要数据库服务也能跑，两者之间只由 `DB_DSN` 一个开关切换（`docs/design/architecture-zh.md` 第七、八节）。表只有一份 SQLAlchemy 声明，schema 不写两遍；方言的代价记在它真正咬人的地方——SQLite 没有行锁，所以任务的帧在 `detect_task_item` 里分配（ADR 0012）。依据：`docs/design/architecture-zh.md` 第七、八节；`docs/operations/runbook-zh.md` 第三、五节；`docs/adr/0012-detect-task-items.md`；`docs/quality/test-plan-zh.md` 第四节。
 
 ### 问题四——一帧的“哪一天”怎么定？
 
-所有日历问题——帧号里的日期、`frames/<site>/<YYYYMMDD>/` 目录、日期筛选、统计分桶、报告周期、留存年龄——都由同一个配置时区回答：`AV_TIMEZONE`，默认 `Asia/Shanghai`；数据库存 UTC（ADR 14）。北京时间凌晨 3 点的一帧，在 UTC 里属于前一天，在本地属于它自己那天；算术只由 `server/app/timebase.py` 一个模块负责。它替掉的边界 bug 和两条互相矛盾的查询都写在 ADR 里。依据：`docs/adr/14-the-time-basis.md`；`docs/operations/runbook-zh.md` 第十节；`tests/test_time_basis.py`、`tests/test_stats_windows.py`、`tests/test_report_dashboard_agree.py`。
+所有日历问题——帧号里的日期、`frames/<site>/<YYYYMMDD>/` 目录、日期筛选、统计分桶、报告周期、留存年龄——都由同一个配置时区回答：`AV_TIMEZONE`，默认 `Asia/Shanghai`；数据库存 UTC（ADR 0014）。北京时间凌晨 3 点的一帧，在 UTC 里属于前一天，在本地属于它自己那天；算术只由 `server/app/timebase.py` 一个模块负责。它替掉的边界 bug 和两条互相矛盾的查询都写在 ADR 里。依据：`docs/adr/0014-the-time-basis.md`；`docs/operations/runbook-zh.md` 第十节；`tests/test_time_basis.py`、`tests/test_stats_windows.py`、`tests/test_report_dashboard_agree.py`。
 
 ### 问题五——模型加载不了会怎样？
 
@@ -106,11 +106,11 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ### 问题九——50 条路由和 ADR 怎么核？
 
-契约列出 50 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 50`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 17 在 11-27 取代了 ADR 16 的两条规则，所以评委可能读到的是 16——`scripts/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
+契约列出 50 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 50`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 0017 在 11-27 取代了 ADR 0016 的两条规则，所以评委可能读到的是 16——`scripts/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
 
 ### 问题十——现场摄像头或装置坏了怎么办？
 
-和第 5 节是同一个预案：页面说明实时连接已断、已改为轮询，线插回去，会话重启；摄像头若没有重新枚举，就用录制帧路径 `scripts/demo.py` 打印同一条切片。装置保留了 `rig-serial` 版本，只要一根线、不要射频，所以 BLE 出问题损失三十秒和一根备用线，不损失演示（ADR 16、ADR 17）。自动回退现在是成立的（`P3-12`）：socket 断开后页面会继续轮询该会话的最新帧，并如实显示这一状态；主持人点那两下只是为了把摄像头带回来。依据：`PLAN.md` 的 P4 风险表和 P3-12；`docs/operations/runbook-zh.md` 第九节；`scripts/demo.py`；`docs/adr/16-rig-cable-free-over-ble.md`；`tests/test_rig_link.py`。
+和第 5 节是同一个预案：页面说明实时连接已断、已改为轮询，线插回去，会话重启；摄像头若没有重新枚举，就用录制帧路径 `scripts/demo.py` 打印同一条切片。装置保留了 `rig-serial` 版本，只要一根线、不要射频，所以 BLE 出问题损失三十秒和一根备用线，不损失演示（ADR 0016、ADR 0017）。自动回退现在是成立的（`P3-12`）：socket 断开后页面会继续轮询该会话的最新帧，并如实显示这一状态；主持人点那两下只是为了把摄像头带回来。依据：`PLAN.md` 的 P4 风险表和 P3-12；`docs/operations/runbook-zh.md` 第九节；`scripts/demo.py`；`docs/adr/0016-rig-cable-free-over-ble.md`；`tests/test_rig_link.py`。
 
 ## 七、幻灯片提纲
 

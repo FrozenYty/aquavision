@@ -1,4 +1,4 @@
-"""The time basis ADR 14 decides: one configured zone answers every calendar question.
+"""The time basis ADR 0014 decides: one configured zone answers every calendar question.
 
 Storage keeps `captured_at` naive UTC, so a capture taken just after local midnight is stored under the
 previous UTC date. These tests seed the three instants around a local day - 00:00:00, 23:59:59 and the
@@ -210,7 +210,7 @@ def test_a_frame_after_local_midnight_is_named_and_foldered_in_the_operating_day
 
     A capture at 00:30 on 2 November in Beijing is stored as 1 November 16:30 UTC. Before the
     fix both the id and the folder said 1 November; they must both say 2 November, while
-    `captured_at` keeps the naive UTC basis ADR 14 keeps for storage.
+    `captured_at` keeps the naive UTC basis ADR 0014 keeps for storage.
     """
     from app.routers import capture as capture_router
 

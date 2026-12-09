@@ -14,9 +14,9 @@ originals are not auto-deleted, and the column is NOT NULL, so the database cann
 without a file.
 
 The default is a dry run that prints the cleanup list, because a deleted intermediate cannot be rebuilt:
-read it, then pass `--apply`. The cutoff is calendar arithmetic in `AV_TIMEZONE` (ADR 14), and
+read it, then pass `--apply`. The cutoff is calendar arithmetic in `AV_TIMEZONE` (ADR 0014), and
 `retention_days` is read when the run starts - the `sys_param` value when a row exists, otherwise
-`AV_RETENTION_DAYS` (ADR 15).
+`AV_RETENTION_DAYS` (ADR 0015).
 
     python scripts/cleanup_retention.py
     python scripts/cleanup_retention.py --apply

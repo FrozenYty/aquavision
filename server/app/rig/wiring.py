@@ -37,7 +37,7 @@ BLE_STOP_SECONDS = 25.0
 #: seconds on this unit - the driver returns black frames while it settles at 5 fps - which is longer
 #: than the rig's four-second verdict timeout. So it is opened and locked once, then one frame per
 #: trigger is read (~0.2 s). `None` means not open; `_VERDICT_CAMERA_INDEX` remembers which device it
-#: belongs to, because the operator's `camera_index` can change (ADR 15).
+#: belongs to, because the operator's `camera_index` can change (ADR 0015).
 _VERDICT_CAMERA: object | None = None
 _VERDICT_CAMERA_INDEX: int | None = None
 _VERDICT_CAMERA_EXPOSURE: float | None = None
@@ -112,12 +112,12 @@ def build_link(settings: Settings, session_factory: sessionmaker | None = None) 
             keepalive_seconds=settings.rig_keepalive_seconds,
         )
     # The panel's verdict follows the same threshold as the capture route, read when the trigger
-    # arrives; without a database the link still works, at the configured value (ADR 15).
+    # arrives; without a database the link still works, at the configured value (ADR 0015).
     threshold: int | Callable[[], int] = settings.quality_threshold
     if session_factory is not None:
 
         def live_threshold() -> int:
-            """The threshold in force when a trigger arrives, not the one from start-up (ADR 15)."""
+            """The threshold in force when a trigger arrives, not the one from start-up (ADR 0015)."""
             return effective(session_factory, "quality_threshold", settings)
 
         threshold = live_threshold
@@ -128,7 +128,7 @@ def build_link(settings: Settings, session_factory: sessionmaker | None = None) 
     if session_factory is not None:
 
         def live_camera_index() -> int:
-            """The device index in force when a trigger arrives, not the one from start-up (ADR 15)."""
+            """The device index in force when a trigger arrives, not the one from start-up (ADR 0015)."""
             return effective(session_factory, "camera_index", settings)
 
         camera_index = live_camera_index

@@ -1,4 +1,4 @@
-# 13 — The delivered model lives in the repository
+# 0013 — The delivered model lives in the repository
 
 - **Status:** Accepted
 - **Date:** 2026-11-11

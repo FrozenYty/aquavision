@@ -8,9 +8,9 @@
 ## 1. Entities
 
 Fourteen tables. Three of them carry the business core, the rest support it. Four were added after
-the skeleton proved the original nine could not hold what the requirements ask for — see ADR 08 for
+the skeleton proved the original nine could not hold what the requirements ask for — see ADR 0008 for
 why, and `../requirements/srs-en.md` §4.1 for the revised decision — and `detect_task_item` followed when a task's
-frame list moved from a query every worker re-ran to a set the task owns (ADR 12).
+frame list moved from a query every worker re-ran to a set the task owns (ADR 0012).
 
 | Table | Purpose | Columns |
 |---|---|---|
@@ -339,7 +339,7 @@ high-traffic single-column indices only:
 Two roots, and the split matters: one is delivered with the code, the other is produced at run time.
 
 ```
-models/<version_name>/        delivered, tracked in the repository (ADR 13)
+models/<version_name>/        delivered, tracked in the repository (ADR 0013)
   best.pt  labels.txt  metrics.json
 
 data/                         runtime, ignored by git, moves with AV_DATA_DIR

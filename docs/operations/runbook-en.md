@@ -47,7 +47,7 @@ default one.
 ## 4. The inference environment
 
 Detection needs `ultralytics` and torch. The server environment deliberately does not have them — that is
-ADR 11's argument, and it keeps a clone that only runs the API small. So a machine that demonstrates
+ADR 0011's argument, and it keeps a clone that only runs the API small. So a machine that demonstrates
 detection has **two** environments.
 
 Build the second one as the `aquavision` conda environment on Python 3.11 — the version `requirements.txt`
@@ -225,7 +225,7 @@ the service is safe: a task interrupted mid-run resumes rather than being lost.
 ## 10. Configurations you can change at runtime
 
 These live in `sys_param` and are read **when they are needed**, not at start-up, so a change binds new
-work within a couple of seconds and needs no restart (ADR 15). Each has a range, and a value outside it is
+work within a couple of seconds and needs no restart (ADR 0015). Each has a range, and a value outside it is
 refused at the page and ignored if it got in some other way.
 
 | Setting | Range | What it governs |
@@ -239,7 +239,7 @@ refused at the page and ignored if it got in some other way.
 Everything else is environment-only: the secret, the DSN, the time zone, the data root, the rig port. Those
 are deployment decisions, and changing one means a restart on purpose. `AV_TIMEZONE` also decides which
 calendar day a frame id and its `frames/<site>/<YYYYMMDD>/` folder carry, while the database keeps every
-timestamp in UTC (ADR 14).
+timestamp in UTC (ADR 0014).
 
 ## 11. Clean up intermediate files
 
@@ -254,7 +254,7 @@ python scripts/cleanup_retention.py --apply    # delete the files and null their
 ```
 
 It reads `retention_days` **when it runs** - the `sys_param` value, or `AV_RETENTION_DAYS` when no row
-exists (ADR 15); `--retention-days N` overrides one run. `--data-dir` and `--dsn` override the configured
+exists (ADR 0015); `--retention-days N` overrides one run. `--data-dir` and `--dsn` override the configured
 locations. Read the dry run before the `--apply`: a deleted intermediate cannot be rebuilt. It prints one
 line for each file it deleted, one for each file it could not delete with the reason, and the totals.
 
@@ -305,5 +305,5 @@ python -c "import sqlite3; sqlite3.connect('data/app.db').execute(\"DELETE FROM 
 - **The migration mechanism**, because it does not exist yet; when it does, section 7 shrinks to one
   command and this paragraph goes away.
 - **A second application process.** The parameter cache is a short time-to-live rather than an
-  invalidation push, which is correct for one process and untested for more; ADR 15 records what to
+  invalidation push, which is correct for one process and untested for more; ADR 0015 records what to
   revisit.

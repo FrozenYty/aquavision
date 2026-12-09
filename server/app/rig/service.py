@@ -42,7 +42,7 @@ class RigService:
         self._link = link
         self._capture = capture
         # An int for a test or a fixed deployment; a callable when the operator can change it, so
-        # the verdict uses the value in force rather than the one the process started with (ADR 15).
+        # the verdict uses the value in force rather than the one the process started with (ADR 0015).
         self._threshold = threshold if callable(threshold) else (lambda value=threshold: value)
 
     def handle(self, event: protocol.RigEvent) -> None:

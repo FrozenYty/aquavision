@@ -45,7 +45,7 @@
 | 采集入库、质量打分、去重、时钟容差 | `routers/capture.py` | 完成 |
 | 复核、难例池 | `routers/review.py`、`routers/hard_samples.py` | 完成 |
 | 数据集、报告、参数 | `routers/datasets.py`、`reports.py`、`system.py` | 完成 |
-| 十四张表 | `server/app/models.py` | 完成；V1.5 加的四张见 ADR 08，任务项表见 ADR 12 |
+| 十四张表 | `server/app/models.py` | 完成；V1.5 加的四张见 ADR 0008，任务项表见 ADR 0012 |
 | 契约覆盖与载荷形状测试 | `tests/test_api_skeleton.py` | 通过——**不许削弱** |
 
 检测路由现在都跑 `model_version` 里在线的那个模型：
@@ -81,7 +81,7 @@ mAP@0.5 0.770、mAP@0.5:0.95 0.561、平均召回 0.692；其版本已登记并�
 `tests/test_prepare_dataset.py` 约束确定性与清单两项主张。
 
 **权重已经在仓库里。** `models/v8n-E0-exploratory/` 放着 `best.pt`、`labels.txt` 与 `metrics.json`，
-按 ADR 13 纳入版本库。`scripts/init_db.py` 会在空库上注册该版本并置为在线，所以只拿到这个仓库与
+按 ADR 0013 纳入版本库。`scripts/init_db.py` 会在空库上注册该版本并置为在线，所以只拿到这个仓库与
 `requirements-server.txt` 的克隆就能跑识别；`tests/test_delivered_weights.py` 约束三个文件的布局、
 类别顺序与 `species_dict` 的一致性以及相对仓库根的路径，`tests/test_detect_real.py` 则在装有
 ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `P2-13` 与 `GATE P2` 仍在等 `P2-20` 与镜头前的真实靶标；`PLAN.md` 仍未关闭

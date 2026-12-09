@@ -20,7 +20,7 @@ recorded runs rather than printing a table.
 `A3` (`v8n-A3`, `model_version 3`, the only online row). It is the only improved run that beats E0
 on both mAP metrics and loads as a plain `Detect` checkpoint; `A2` scores higher on mAP@0.5:0.95 but
 its EMA head needs the `ema` module at load time, which a delivered weight must not. Delivery
-follows ADR 13: `best.pt`, `labels.txt` and `metrics.json` are tracked, the ONNX export and the
+follows ADR 0013: `best.pt`, `labels.txt` and `metrics.json` are tracked, the ONNX export and the
 training log are local, and delivery did not re-evaluate the test split.
 
 ## 3. The seven metrics

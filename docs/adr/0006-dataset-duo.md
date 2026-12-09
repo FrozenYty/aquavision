@@ -1,4 +1,4 @@
-# 06 — Training data comes from DUO, not URPC
+# 0006 — Training data comes from DUO, not URPC
 
 - **Status:** Accepted
 - **Date:** 2026-11-04

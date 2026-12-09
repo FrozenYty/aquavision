@@ -289,7 +289,7 @@ class Scheduler:
             source.close()
 
     def _camera_source(self) -> CameraSource:
-        """The device index in force, read per firing like every other operator parameter (ADR 15)."""
+        """The device index in force, read per firing like every other operator parameter (ADR 0015)."""
         return CameraSource(
             index=effective(self._session_factory, "camera_index", self._settings),
             exposure=self._settings.camera_exposure,

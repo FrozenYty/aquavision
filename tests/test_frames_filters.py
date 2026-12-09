@@ -5,7 +5,7 @@ answers 200: they seed frames that differ in exactly one attribute each and asse
 alone keeps the right rows, that the four together intersect instead of piling up, and that the
 returned total describes the filtered set rather than the page.
 
-One boundary is pinned here deliberately: ADR 14 decides that the date filters mean the operator's
+One boundary is pinned here deliberately: ADR 0014 decides that the date filters mean the operator's
 local day in `AV_TIMEZONE`, not the UTC day `captured_at` is stored under.
 `test_the_date_range_is_the_operators_local_day` states that boundary, including the frames just
 outside it, so a regression to UTC-day filtering fails on purpose.
@@ -240,7 +240,7 @@ def test_the_total_counts_the_filtered_set_not_the_page(client):
 
 
 def test_the_date_range_is_the_operators_local_day(client):
-    """ADR 14: a day runs 00:00:00-23:59:59.999999 in the configured zone, not the stored UTC day.
+    """ADR 0014: a day runs 00:00:00-23:59:59.999999 in the configured zone, not the stored UTC day.
 
     `captured_at` is naive UTC, so a capture at local 2026-11-02 03:00 on a UTC+8 machine is stored as
     2026-11-01T19:00Z. It must still count as 2 November; the frames either side - one at local

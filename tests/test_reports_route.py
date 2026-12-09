@@ -3,7 +3,7 @@
 `GET /api/reports` accepted only `page` and `size`, so the page fetched the whole archive and filtered
 it in the browser; and no route served the Markdown `_render` writes, although FR-M5-04 calls the
 report downloadable and `report.file_path` records it (TM-096). These tests hold both halves at the
-HTTP level: the period filter is an overlap test on the stored UTC instants (ADR 14), and the file
+HTTP level: the period filter is an overlap test on the stored UTC instants (ADR 0014), and the file
 route answers the document itself or an envelope that names why it cannot.
 """
 

@@ -53,7 +53,7 @@ PERIOD = {"period_start": "2026-11-15", "period_end": "2026-11-21"}
 #: The same half-open window named as its two instants. The API's `date | datetime` query types read
 #: a midnight-exact timestamp as a date (pydantic's date parser accepts a datetime whose time is
 #: midnight), so the window is spelled in UTC, where neither instant is a local midnight; the UTC
-#: instant is what the dashboard's own bounds are stored as (ADR 14).
+#: instant is what the dashboard's own bounds are stored as (ADR 0014).
 INSTANT_PERIOD = {
     "period_start": WINDOW_START.astimezone(UTC).isoformat(),
     "period_end": WINDOW_END.astimezone(UTC).isoformat(),

@@ -1,4 +1,4 @@
-# 05 — Frontend libraries and fonts are vendored, no CDN at runtime
+# 0005 — Frontend libraries and fonts are vendored, no CDN at runtime
 
 - **Status:** Accepted
 - **Date:** 2026-11-04
@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR 04 settles on Bootstrap 5, ECharts 5 and plain ES modules with no build step. It does not say
+ADR 0004 settles on Bootstrap 5, ECharts 5 and plain ES modules with no build step. It does not say
 where those files come from. The usual shortcut is a CDN `<link>` or `<script>`, which needs the
 network every time a page loads.
 
@@ -29,7 +29,7 @@ No page references an external URL for code, styles or fonts.
 - **Offline demo.** Pulling the network cable does not change how a page looks or behaves.
 - **Versions are pinned by the path.** `bootstrap-5.3.3/` cannot drift the way an unversioned or
   `@5` CDN URL can, and the version is visible in every diff that touches it.
-- **No lockfile, no toolchain.** Consistent with ADR 04: nobody installs Node to get the
+- **No lockfile, no toolchain.** Consistent with ADR 0004: nobody installs Node to get the
   dependencies; cloning the repository is enough.
 - **Small.** About 0.4 MB today and roughly 1.5 MB with ECharts, so a clone stays quick and a diff
   stays readable — the line `CONTRIBUTING.md` draws. It deliberately sets no size number.
@@ -45,4 +45,4 @@ No page references an external URL for code, styles or fonts.
 ## Revisit when
 
 The demo machine is guaranteed a network connection, or a build step is introduced (which would
-first require superseding ADR 04).
+first require superseding ADR 0004).

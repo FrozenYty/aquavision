@@ -70,7 +70,7 @@ only single-language files above the line. Inside `docs/`, the files are grouped
 | `quality/test-report-en/zh.md` | what was run, what passed, what is skipped and why, and every defect with its severity | a suite is run, or an acceptance case changes | @IkeaFyj |
 | `reports/training-report-en/zh.md` | the seven metrics overall and per class, the ablation, the reproducibility miss, and the evaluation ledger | a run is recorded, or the delivered version changes | @Gtechson |
 | `reference/glossary-en-zh.md` | the one word for each concept | a new concept appears | @FrozenYty |
-| `adr/01-17` | why a decision was taken and when to revisit it | never edited; superseded instead | the author of that ADR |
+| `adr/0001-0017` | why a decision was taken and when to revisit it | never edited; superseded instead | the author of that ADR |
 | `PLAN.md` | phases, tasks, gates | a task is delivered or re-scoped | every lane |
 | `PROGRESS.md` | what happened and why it moved | continuously, append only | whoever did the work |
 

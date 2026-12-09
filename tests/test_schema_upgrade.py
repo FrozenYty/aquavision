@@ -1,4 +1,4 @@
-"""A schema change reaches a populated database without a wipe (P3-25, ADR 08).
+"""A schema change reaches a populated database without a wipe (P3-25, ADR 0008).
 
 `create_all` issues `CREATE TABLE IF NOT EXISTS`: a new *table* appears on an existing database, a new
 **column** does not, and the application then fails every query that selects it. That is not a theory -

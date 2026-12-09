@@ -1,10 +1,10 @@
-"""The values an operator can change at runtime, read where they take effect (P3-19, ADR 15).
+"""The values an operator can change at runtime, read where they take effect (P3-19, ADR 0015).
 
 `PATCH /api/params` has always persisted `sys_param` rows and written an audit line, and no module ever
 read them: every consumer used `Settings`, loaded once at process start. The parameters page therefore
 edited a copy nobody consulted, and the promise that a change needs no restart was empty.
 
-Three rules make a change real, and they are ADR 15's:
+Three rules make a change real, and they are ADR 0015's:
 
 - **one accessor**, `effective()`: the stored value, or the configured default when no row exists;
 - **consumers call it at the moment they need the number** - the capture route when it judges quality,
@@ -34,7 +34,7 @@ from app.models import SysParam
 
 log = logging.getLogger("aquavision.params")
 
-#: How long a read value is trusted. ADR 15 asks for a stated number in one place, not a hidden default.
+#: How long a read value is trusted. ADR 0015 asks for a stated number in one place, not a hidden default.
 CACHE_TTL_SECONDS = 2.0
 
 

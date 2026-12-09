@@ -51,7 +51,7 @@ What exists and must not be rewritten:
 | Capture ingest, quality scoring, dedup, clock guard | `routers/capture.py` | done |
 | Review, hard-example pool | `routers/review.py`, `routers/hard_samples.py` | done |
 | Datasets, reports, parameters | `routers/datasets.py`, `reports.py`, `system.py` | done |
-| Fourteen tables | `server/app/models.py` | done; ADR 08 explains the four from V1.5, ADR 12 the task-item table |
+| Fourteen tables | `server/app/models.py` | done; ADR 0008 explains the four from V1.5, ADR 0012 the task-item table |
 | Contract coverage and payload-shape tests | `tests/test_api_skeleton.py` | passing — **do not weaken it** |
 
 Every detection route now runs the model the `model_version` row puts online:
@@ -91,7 +91,7 @@ mAP@0.5:0.95 0.561 and mean recall 0.692; and its version is registered and onli
 `v8n-E0-exploratory`. `tests/test_prepare_dataset.py` holds the determinism and manifest claims.
 
 **The weights are in the repository.** `models/v8n-E0-exploratory/` holds `best.pt`, `labels.txt` and
-`metrics.json`, tracked per ADR 13. `scripts/init_db.py` registers that version on a fresh database
+`metrics.json`, tracked per ADR 0013. `scripts/init_db.py` registers that version on a fresh database
 and puts it online, so the clone that has nothing but this repository and `requirements-server.txt`
 runs detection; `tests/test_delivered_weights.py` holds the three-file layout, the class order
 against `species_dict` and the repository-relative path, and `tests/test_detect_real.py` runs the

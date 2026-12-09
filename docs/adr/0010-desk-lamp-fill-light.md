@@ -1,12 +1,12 @@
-# 10 — The desk lamp is the fill light; ADR 09 is superseded
+# 0010 — The desk lamp is the fill light; ADR 0009 is superseded
 
 - **Status:** Accepted
 - **Date:** 2026-11-07
-- **Supersedes:** ADR 09 (the 12 V LED strip and MOSFET)
+- **Supersedes:** ADR 0009 (the 12 V LED strip and MOSFET)
 
 ## Context
 
-ADR 09 replaced the desk lamps with a 12 V strip, a MOSFET module and a separate supply, on the
+ADR 0009 replaced the desk lamps with a 12 V strip, a MOSFET module and a separate supply, on the
 grounds that a mains lamp cannot be controlled by the program and that the light level would otherwise
 vary between sessions. Two of those grounds did not survive contact with the lamp actually on hand.
 
@@ -14,14 +14,14 @@ The lead's lamp is a **Midea MT-10T4**: 10 W, **4000 K**, Ra90–95, a honeycomb
 and — the part that decides this — **USB-powered with a lithium battery**, advertised by the
 manufacturer as free of visible flicker.
 
-That is a **DC source**. The flicker problem ADR 09 used to justify the strip does not exist for this
+That is a **DC source**. The flicker problem ADR 0009 used to justify the strip does not exist for this
 lamp. The remaining advantage of the strip was program-controlled dimming, and no requirement asks for
 it: the quality score reads brightness, it does not need it to be adjustable, only stable.
 
 ## Decision
 
 The fill light is the existing desk lamp. The strip, the MOSFET module, the 12 V adapter and the
-adapter lead are **not bought**. ADR 09 is superseded.
+adapter lead are **not bought**. ADR 0009 is superseded.
 
 Three operational rules turn the lamp into a stable source:
 

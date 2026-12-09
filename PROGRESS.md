@@ -549,7 +549,7 @@
   days" three different ways - rolling 168 hours for species, quality and corrections, local calendar days
   for trend -
   so one page printed two different frame totals; `stats.py` now has one `_window()` built from
-  `recent_days`/`day_bounds` (ADR 14), and `tests/test_stats_windows.py` pins a frame on each side of the
+  `recent_days`/`day_bounds` (ADR 0014), and `tests/test_stats_windows.py` pins a frame on each side of the
   boundary (`assert 5 == 3` fails on the old code). The report history paged by page 1's live `total`, so
   a report created mid-scan counted one row twice and dropped another; it now follows short pages and
   dedupes by `report_id`. A refresh requested while another scan ran was dropped, which is how a freshly
@@ -588,7 +588,7 @@
   different job than the one confirmed. Duplicates collapse, an empty list is refused, and the recorded
   count is the number assigned. `tests/test_batch_selection.py` covers all of it and fails 8 of its 9
   cases on the old code (`assert [1, 2] == [3, 5]`). `P4-05` is ticked: the audit's eight code majors,
-  the ADR 17 item and the review's five more each name their test; the frozen-tag half of its acceptance
+  the ADR 0017 item and the review's five more each name their test; the frozen-tag half of its acceptance
   belongs to `P4-15`.
 
 - **The report archive is filtered and paged by the server, and the generated Markdown is downloadable.**
@@ -709,14 +709,14 @@
   section's Windows list called itself "two things" over three bullets; it says three. No dependency
   file and no code changed - the path existed, it had just not been walked.
 
-- **ADR 17 supersedes the two rules ADR 16 still states, and the repository now lists seventeen
-  decision records.** `docs/adr/17-drop-storm-and-err0-retired.md` records what firmware 1.21 and
+- **ADR 0017 supersedes the two rules ADR 0016 still states, and the repository now lists seventeen
+  decision records.** `docs/adr/0017-drop-storm-and-err0-retired.md` records what firmware 1.21 and
   1.24 already do: `Err0` and the `OFFLINE`/`NoLink` faces are gone, a disconnect returns to
   `Advertising` instead of counting towards `Fault`, and `Err4` has exactly one cause - the radio
   would not start. The proofs are `firmware/main/src/config.h`'s 1.21/1.24 changelog and
   `FIRMWARE_VERSION`, `docs/rig/rig-transport-en.md` §5 rule 5,
   `tests/test_rig_presentation.py::test_there_is_no_drop_storm_rule`, and the 11-16 entries below;
-  ADR 16 itself is untouched, because an accepted record is superseded rather than edited.
+  ADR 0016 itself is untouched, because an accepted record is superseded rather than edited.
   `docs/INDEX-en.md` and `docs/INDEX-zh.md`, both READMEs and §10 of both architecture documents
   now list the record, and the `PLAN.md` `P4-05` entry it closes stays in the list while the code
   defects beside it are fixed in separate pull requests.
@@ -728,7 +728,7 @@
 - **P3-22 and P3-08: the frame's day is the operator's, and expired thumbnails have a cleanup.** A frame
   captured between 00:00 and 08:00 local used to carry yesterday in its id and its folder, because both
   derived their day from UTC; they now take it from `AV_TIMEZONE` through `timebase.now()`, while the
-  stored timestamp stays UTC, so the filter, the id and the directory agree — ADR 14's one-zone rule.
+  stored timestamp stays UTC, so the filter, the id and the directory agree — ADR 0014's one-zone rule.
   `tests/test_time_basis.py::test_a_frame_after_local_midnight_is_named_and_foldered_in_the_operating_day`
   fails on the old code. `scripts/cleanup_retention.py` is the retention half: a preview by default and
   `--apply` to act, it deletes an expired thumbnail and nulls the reference that pointed at it, prunes
@@ -775,8 +775,8 @@
   missing `AV_DEMO_ENABLED`, and the machine-local material's stale command, sample default and commit
   citations. Where the artifact is wrong instead of the document, the defect went to `PLAN.md` P4-05: the BLE
   link never built without `AV_RIG_PORT`, `request_id` never logged, every validation error answered `40001`,
-  the quality threshold's two truths, two `frame_id` formats, the protocol tail parsed as a command, and ADR 16
-  stating two rules firmware 1.24 retired (an accepted ADR is superseded, so ADR 17 is lane A's).
+  the quality threshold's two truths, two `frame_id` formats, the protocol tail parsed as a command, and ADR 0016
+  stating two rules firmware 1.24 retired (an accepted ADR is superseded, so ADR 0017 is lane A's).
 - **This audit's own entry was missing until now, and that is the defect it was auditing.** `PROGRESS.md` is
   the repository's change log, and no check enforces that a change writes here: `check-progress.py` validates
   the shape of the days, not whether the newest one covers the newest commit. #212 changed 23 files and
@@ -998,7 +998,7 @@
 - **The finished rig's transport is designed, and the reason it is BLE is finally in the repository.** The
   site's network is a campus one - WPA2-Enterprise or a browser portal - and the rig can join neither without
   machinery it does not have, so BLE is the only one of the three that works rather than the better
-  engineering. `docs/rig-transport-{en,zh}.md` and **ADR 16** keep the two layers apart: the BLE layer owns
+  engineering. `docs/rig-transport-{en,zh}.md` and **ADR 0016** keep the two layers apart: the BLE layer owns
   the connection and the subscription and changes at power-up and per drop, while the protocol layer keeps
   `Alive`/`Gone` and the two-second keepalive and changes every two seconds. Merging them would force a choice
   between "reconnect" and "resume talking" that corresponds to nothing real - a PC that stops sending commands
@@ -1025,7 +1025,7 @@
 - **`rig-serial` survives as a build target, not as a paragraph.** A misbehaving radio must cost thirty
   seconds and one cable rather than the demonstration, which is only true while the serial build keeps
   compiling and keeps owning bench work where every wiring change is already tested.
-- Files: the two documents, ADR 16, the decision table in `docs/architecture-{en,zh}.md` with its context
+- Files: the two documents, ADR 0016, the decision table in `docs/architecture-{en,zh}.md` with its context
   diagram's link label, both `docs/INDEX-*` (the doc map, the language pointer, the `adr/01-16` range, and a
   transport row in the change table), and `PLAN.md`'s `P3-38`, which now points at the design and names what
   remains. `firmware/`, `server/` and `web/` were not touched: the implementation is a separate change.
@@ -1727,7 +1727,7 @@
   frame filter compared a naive date to a naive-UTC column, so an operator's 03:00 capture on 2 November
   was absent from its own day and appeared under 1 November. The tempting fix - add eight hours where the
   filter is - would have left statistics, reports, retention and the interface each computing a calendar
-  boundary their own way, which is how the defect arose. **ADR 14** fixes the shape instead: storage stays
+  boundary their own way, which is how the defect arose. **ADR 0014** fixes the shape instead: storage stays
   naive UTC, one configured zone (`AV_TIMEZONE`, Asia/Shanghai by default) answers every calendar question,
   every emitted timestamp carries its offset, and `server/app/timebase.py` is the only place the conversion
   happens. It rejected the process's local zone for the reason this repository already treats
@@ -1736,7 +1736,7 @@
   inside `start=end=<that date>`; local 00:00:00 the next day is not; and the same three frames land in
   different days under `AV_TIMEZONE=UTC`, which is what proves the setting is read rather than `+8` coded
   into a module. Against the old code the test failed on exactly the reported frames.
-- **ADR 14 says the emitted timestamps match the contract's example, and the first implementation did
+- **ADR 0014 says the emitted timestamps match the contract's example, and the first implementation did
   not** - it truncated to whole seconds while that example carries `.418`. At five frames a second,
   same-second frames then render as the same moment and the operator cannot tell which came first. Caught
   on review, fixed to milliseconds, and the three exact-string assertions moved with it.
@@ -1744,13 +1744,13 @@
   `frames/<site>/<day>/` folder still derive their day from UTC, so a small-hours capture is filed under
   yesterday (`P3-22`); and the interface still reformats timestamps in the browser's zone while
   `reports.html` hardcodes `+08:00` (`P3-21`). Both are recorded with their evidence rather than folded in.
-- **ADR 15 records the second decision but implements nothing yet**: a parameter the operator can change
+- **ADR 0015 records the second decision but implements nothing yet**: a parameter the operator can change
   takes effect at the next decision point, through one accessor with a short TTL and a declared range.
   `sys_param` is written, audited and read by nobody today, so `AC-27` is currently false - and that is now
   a task (`P3-19`) with a decision behind it rather than a bug report.
 - **The delivered weights are in the repository, and a clean clone registers them by itself.** The
   exploratory baseline's three artefacts now live in `models/v8n-E0-exploratory/` - `best.pt`,
-  `labels.txt`, `metrics.json`, tracked - which is the gap ADR 13 was written to close: `models/` was
+  `labels.txt`, `metrics.json`, tracked - which is the gap ADR 0013 was written to close: `models/` was
   empty, so whoever cloned the repository got the code and no model, and `P2-13` and `GATE P2` were
   waiting on a file. `scripts/init_db.py` now registers every delivered version it finds and puts the
   only one online on a database that has none, so an install carrying nothing but this repository and
@@ -1861,7 +1861,7 @@
   refuses to load them, because the inference dependency is missing. `GATE P2`, the rehearsal, the
   performance measurement and the same-frame comparison all wait on that one thing, and no line in the
   plan named it. It is now `P2-20`, with the two ways to close it stated and the reason the dedicated
-  environment is the better one - it keeps `requirements-server.txt` light, which is ADR 11's argument.
+  environment is the better one - it keeps `requirements-server.txt` light, which is ADR 0011's argument.
 - **`GATE P2` now states its own prerequisites**, so it cannot read as closer than it is: the weights
   tracked and registered, a machine that can load them, and real targets in front of the camera. Two of
   those three were invisible when the line was written.
@@ -1880,7 +1880,7 @@
   table look like it describes the file in `models/`.
 - **And the architecture document did not mention `sys_param` at all**, in either language, while
   parameters now take effect at runtime: the storage table gained the row that says where they live and
-  when they are read (ADR 15).
+  when they are read (ADR 0015).
 - **The document check caught me doing the thing it was written to prevent.** The new `P2-20` text quoted
   the Chinese error message verbatim inside an English document; `check-language.py` failed on it, and the
   line now describes the message instead of copying it.
@@ -1918,7 +1918,7 @@
   `ultralytics` was installed nowhere. `requirements.txt` had pinned it all along: **the environment
   already existed as a definition and had never been built.** Built tonight as `.venv-infer/`
   (`pip install -r requirements.txt` into a fresh environment), git-ignored, one per checkout, with the
-  server environment left light as ADR 11 argues and the training environment left untouched.
+  server environment left light as ADR 0011 argues and the training environment left untouched.
 - **Three skipped tests became three passing ones, and then none skipped at all.** `tests/test_detect_real.py`
   now runs: it loads the delivered weights through the app, compares the boxes the API returns against a
   direct run of the same weights on the same image, proves the loader refuses a model whose class order
@@ -2085,7 +2085,7 @@
   mine, and both are now what the code actually does.
 - **A real bug came out of the documents disagreeing.** A relative `weight_path` was resolved against
   `Path.cwd()`, so detection worked from the repository root and failed from any other working directory
-  - contradicting ADR 13 and the anchor `app/db.py` already used. The fix has a test that fails on the
+  - contradicting ADR 0013 and the anchor `app/db.py` already used. The fix has a test that fails on the
   old code (it did: `load_online failed from the working directory …second-working-directory`).
 - **The leaked test directories were a silent `ignore_errors=True`.** `tests/tmp/` held **5,432
   directories and 1,080 MiB**, one database per test run, because the Windows handle was still open when
@@ -2105,7 +2105,7 @@
 
 - **The delivered model now lives in the repository, and the rule that forbade it is rewritten rather
   than bypassed.** Putting a `.pt` under a directory the ignore file excludes would have been a
-  contradiction the next reader would find in a `git status`. ADR 13 records the reversal, including
+  contradiction the next reader would find in a `git status`. ADR 0013 records the reversal, including
   why the old rule lost: it enforced its useful half by keeping weights out and never executed the half
   that would have made them available - **zero releases, zero tags, and no download link or checksum in
   the README**, so a clean clone could not produce a model at all.
@@ -2274,11 +2274,11 @@
 
 - **`P3-01` is ticked, with the evidence written next to it rather than a bare box.** Its three
   acceptance points were verified through the API on #145 and the pool defect that verification exposed
-  was closed by ADR 12 on #146, so the box now carries what proved it: the two test files, the red
+  was closed by ADR 0012 on #146, so the box now carries what proved it: the two test files, the red
   mid-flight assertion, the `OVERLAP: 0` measurement, and the one thing it does not prove - that the
   100-frame run uses an injected stub detector and the weights are a separate test.
 
-- **The pool defect is fixed by a decision, not a patch.** ADR 12 makes a task own its frames: a new
+- **The pool defect is fixed by a decision, not a patch.** ADR 0012 makes a task own its frames: a new
   table `detect_task_item` (fourteen tables), the frames assigned when the task is created, a
   compare-and-swap claim that holds no lock across inference, and a frame the model finds nothing in
   recorded as done with `box_count=0` instead of staying available forever. The measurement that opened
@@ -2299,7 +2299,7 @@
   while the table was open; the check gap itself is recorded, not papered over.
 - **The selection rule is written down, with its consequences.** `create_batch` skips frames already
   detected or already owned, which is what makes the duplicate claim impossible before a worker starts.
-  Two consequences are deliberate and are in ADR 12 rather than left to be discovered: a cancelled task's
+  Two consequences are deliberate and are in ADR 0012 rather than left to be discovered: a cancelled task's
   items keep holding their frames, and a path needing already-detected frames names them instead of
   asking for the next batch - which is exactly what the same-frame comparison of `P4-10` does.
 - **Known cost, no migration mechanism exists:** `create_all` adds the empty table to an existing
@@ -2544,11 +2544,11 @@
   as the product of its states and events before it is coded, because the pairs nobody writes down are
   where the demo fails.
 
-- **A decision stopped being true, so it was replaced rather than left standing.** ADR 07 said `pytest`
+- **A decision stopped being true, so it was replaced rather than left standing.** ADR 0007 said `pytest`
   stays CI-only until its dependencies install on every workstation without torch. `requirements-server.txt`
   now pins the server and the tests - pytest, httpx, no torch - so the condition is met, and the local
   `pytest -q` that `AGENTS.md`, the pull-request template and the README already demand is now a recorded
-  decision instead of a habit running ahead of one. The record is superseded by ADR 11 rather than
+  decision instead of a habit running ahead of one. The record is superseded by ADR 0011 rather than
   rewritten in place: a suite that only runs in CI is a suite people push past. Cost: one record, two
   table rows and two index lines; the check set and CI keep their roles.
 - **A documentation audit against the code found thirty-five claims that were not true, and fifteen of
@@ -3076,10 +3076,10 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   its own supply replace them — about ¥55, no mains switching next to a water tank. The reason it
   matters is not tidiness: the quality score reads brightness, so a light that moves between runs makes
   the score look broken.
-- **Superseded the same day: the lamp on hand is already a DC source.** ADR 09 bought a 12 V strip
+- **Superseded the same day: the lamp on hand is already a DC source.** ADR 0009 bought a 12 V strip
   because a mains lamp cannot be controlled and would flicker. The lead's Midea MT-10T4 is USB-powered,
   4000 K, 10 W and advertised as flicker-free — a DC source, so the flicker argument never applied. The
-  strip, MOSFET, adapter and lead are withdrawn (ADR 10), the parts list returns to ¥377.42, and the
+  strip, MOSFET, adapter and lead are withdrawn (ADR 0010), the parts list returns to ¥377.42, and the
   architecture diagram stops claiming the MCU drives the light. Two rules carry the decision instead of
   hardware: run the lamp on USB rather than its battery, and tape over the dimmer once it is set.
 - **Two acceptance checks added to the rig, both cheap to run**: PWM from 30 % to 80 % must raise
@@ -3180,7 +3180,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   score and the flag. Capture returns the components it just measured and stores the score; the
   storage question is the data model owner's.
 - **Four tables added, and the nine-table decision revised rather than quietly worked around.** SRS
-  V1.5 records it and ADR 08 explains why: a snapshot exported before any experiment has nowhere to
+  V1.5 records it and ADR 0008 explains why: a snapshot exported before any experiment has nowhere to
   live, a report history cannot be filtered out of a directory, and a parameter change has to persist
   and stay audited. `dataset`, `dataset_item`, `report` and `sys_param` now exist, `EXPECTED_COLUMNS`
   has thirteen entries, and the schema check caught the first defect of its own making — a declared
@@ -3217,7 +3217,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   The temporary ruff exclude is removed; the principle is now `AGENTS.md` §4.7.
 - **Prototype screen 6 done:** stats page with four hand-rolled SVG charts (species donut, daily
   trend line, interception bars, correction stack), report/export buttons answering with a toast,
-  and both demo-data notices (header badge, footer note). No chart library — ADR 05 keeps front-end
+  and both demo-data notices (header badge, footer note). No chart library — ADR 0005 keeps front-end
   assets local.
 - **Mock:** `STILLS` uses DUO ground-truth boxes normalised onto four 1280x720 test frames, so every
   box sits on a real target; one deliberate 0.42-confidence false positive (rock read as a sea
@@ -3314,7 +3314,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
 - **Demo format fixed.** Live rig first, screen recording always prepared. The recording is not
   optional: a live demo that dies has nothing behind it.
 - **Documentation set rebuilt.** An index, owner lines with revisit triggers, a change map in the PR
-  template, ADR 07 on local-first verification, and a CI check for Chinese in English documents.
+  template, ADR 0007 on local-first verification, and a CI check for Chinese in English documents.
 - Lighting is recorded here and later in `dataset-stats.json`, deliberately **not** in `site`, which
   is a monitoring location — appending `-L1` would split the stats.
 

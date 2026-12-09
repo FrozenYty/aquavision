@@ -96,7 +96,7 @@ tests/
 | 关注点 | 运行方式 | 原因 |
 |---|---|---|
 | 采集 | 按需：`POST /api/capture/sessions/{id}/frames` 每次抓一帧；`/ws/capture` 客户端在连接期间由 feed 协程持续抓帧 | 没有后台抓帧线程：没人请求时什么都不跑；socket 的抓帧在线程池里执行，不阻塞事件循环 |
-| 识别 | 按需：`POST /api/detect/frames/{id}` 单帧、批量任务由工作线程池执行、实时 socket 按 `detect_interval_ms` 推理 | 实时 socket 让抓帧与推理各按自己的节奏走；见 ADR 03 |
+| 识别 | 按需：`POST /api/detect/frames/{id}` 单帧、批量任务由工作线程池执行、实时 socket 按 `detect_interval_ms` 推理 | 实时 socket 让抓帧与推理各按自己的节奏走；见 ADR 0003 |
 | 批量任务 | 固定线程池，2 个工作线程 | 不引 Celery 与 Redis，任务状态存 PostgreSQL |
 | 接口 | 同步 `def` 处理函数由 FastAPI 线程池执行，另有一个 WebSocket 路由 | 提供 REST；`/ws/capture` 按 api-contract 第七节推送实时画面，轮询只是 socket 无法提供时的兜底 |
 | 装置链路 | 一个读线程加一个保活线程，仅在设置了 `AV_RIG_PORT` 或 `AV_RIG_TRANSPORT=ble` 时启动 | 板子是可选的；没有板子的机器不是「降级状态」。链路的状态与保活规则见 `docs/rig/rig-state-machine-zh.md` 第九节；两种物理载体见 `docs/rig/rig-transport-zh.md` |
@@ -129,10 +129,10 @@ flowchart TD
 |---|---|---|
 | 原始帧 | `data/frames/<站点>/<年月日>/<会话>/<digest 前 16 位>.jpg` | 一天几千帧，按日与会话分目录。文件名是去重时算出的内容哈希前缀（AC-05），不是 `frame_id`；后者存在 `media_asset` 行里 |
 | 数据集清单 | `data/datasets/<快照名>/manifest.json` | 与数据库行并存的、给人看的副本；记录仍以行为准（FR-M4-04） |
-| 运行时参数 | `sys_param` | 操作员通过 `PATCH /api/params` 修改，并记录修改前后的审计值；消费方**在使用的那一刻**读，没有对应行时用 `Settings` 的默认值（ADR 15） |
+| 运行时参数 | `sys_param` | 操作员通过 `PATCH /api/params` 修改，并记录修改前后的审计值；消费方**在使用的那一刻**读，没有对应行时用 `Settings` 的默认值（ADR 0015） |
 | 巡检报告 | `data/reports/<报告编号>.md` | 文档本身就是文件；历史与数字在 `report` 行里（FR-M5-04） |
 | 运行数据库 | SQLite 开发默认 `data/app.db`，或 `DB_DSN` 指定的服务器 | 一切需要检索的东西 |
-| 交付的模型权重 | 仓库根的 `models/<版本名>/`，纳入版本库：`best.pt`、`labels.txt`、`metrics.json` | ADR 13：交付物不能放在位置由配置决定的 `data/` 下；`model_version.weight_path` 相对仓库根解析 |
+| 交付的模型权重 | 仓库根的 `models/<版本名>/`，纳入版本库：`best.pt`、`labels.txt`、`metrics.json` | ADR 0013：交付物不能放在位置由配置决定的 `data/` 下；`model_version.weight_path` 相对仓库根解析 |
 
 `data/` 是运行时根目录：被 git 忽略，由 `AV_DATA_DIR` 指定，不属于交付物。仓库里除了代码与文档，
 还有**每个交付版本的模型**（`models/`）。代码只会在 `data/` 下写 `frames/`、`datasets/`、`reports/`
@@ -149,7 +149,7 @@ DB_DSN=postgresql://...            # 不带 AV_ 前缀：scripts/init_db.py 读�
 AV_JWT_SECRET=<足够长的随机串>      # 默认值公开；/api/health 会报告它是否仍是默认值
 AV_JWT_HOURS=8
 AV_DATA_DIR=data
-AV_TIMEZONE=Asia/Shanghai          # 所有日历问题按这个时区回答（ADR 14）
+AV_TIMEZONE=Asia/Shanghai          # 所有日历问题按这个时区回答（ADR 0014）
 AV_RETENTION_DAYS=30
 AV_MAX_CONCURRENCY=2
 AV_DETECT_INTERVAL_MS=300
@@ -157,7 +157,7 @@ AV_QUALITY_THRESHOLD=60
 AV_CAMERA_INDEX=0
 AV_RIG_PORT=                        # 留空即不启用装置链路；板子是可选的
 AV_RIG_BAUD=115200
-AV_RIG_TRANSPORT=serial             # 或 ble：无线缆的成品装置，按广播名找到（ADR 16）
+AV_RIG_TRANSPORT=serial             # 或 ble：无线缆的成品装置，按广播名找到（ADR 0016）
 AV_RIG_KEEPALIVE_SECONDS=2.0
 AV_WORKER_ENABLED=1
 AV_WORKER_POLL_SECONDS=1.0
@@ -185,20 +185,20 @@ AV_DEMO_ENABLED=0                  # 为 1 才开放 POST /api/demo/reset（会�
 
 | 编号 | 决定 |
 |---|---|
-| [01](../adr/01-camera-via-usb.md) | 摄像头经 USB 接到服务端，不做板载采集 |
-| [02](../adr/02-drop-pan-tilt.md) | 不做云台，固定机位、移动靶标 |
-| [03](../adr/03-single-process.md) | 单个 FastAPI 进程，不拆微服务 |
-| [04](../adr/04-static-frontend.md) | 前端纯静态 + fetch，不引框架与构建工具 |
-| [05](../adr/05-vendored-frontend-assets.md) | 前端第三方库与字体放在本地，运行时不依赖 CDN |
-| [06](../adr/06-dataset-duo.md) | 训练数据使用 DUO，不使用 URPC |
-| [07](../adr/07-local-first-verification.md) | 检查在本地跑完再推送；CI 是确认，不是发现 |
-| [08](../adr/08-four-tables-added.md) | 九张表扩到十三张：快照、报告与参数原先没有落点 |
-| [09](../adr/09-led-fill-light.md) | ~~补光改用 12V 灯条 + MOS 管~~ —— **已被 10 取代** |
-| [10](../adr/10-desk-lamp-fill-light.md) | 补光用现有台灯：USB 直流供电、无频闪，不必另买光源 |
-| [11](../adr/11-pytest-runs-locally.md) | 测试在每个工作站本地跑：只在 CI 跑的测试，人推的时候会绕过去 |
-| [12](../adr/12-detect-task-items.md) | 任务的帧在创建时分配，不再由查询临时发现；`detect_task_item` 使表增至十四张 |
-| [14](../adr/14-the-time-basis.md) | 存储仍是 UTC，所有日历问题由一个配置的时区回答：`AV_TIMEZONE`，默认北京，一天为该时区的 00:00 至 23:59，且所有发出的时间戳都带偏移 |
-| [15](../adr/15-parameters-take-effect-live.md) | 操作员可改的参数在下一次做决定的时刻生效——单一读取入口、短 TTL、声明取值范围——而不是等下次重启 |
-| [13](../adr/13-weights-in-the-repository.md) | 交付的模型权重进仓库；数据集、采集帧与训练产物仍在外 |
-| [16](../adr/16-rig-cable-free-over-ble.md) | 成品装置以 BLE 免线缆运行，因为现场校园网对装置不可用；`rig-serial` 作为构建变体保留而不删除 |
-| [17](../adr/17-drop-storm-and-err0-retired.md) | 断连风暴规则与 `Err0` 已退役；ADR 16 关于这两点的表述由本篇取代，承载该行为的是固件 1.24 |
+| [0001](../adr/0001-camera-via-usb.md) | 摄像头经 USB 接到服务端，不做板载采集 |
+| [0002](../adr/0002-drop-pan-tilt.md) | 不做云台，固定机位、移动靶标 |
+| [0003](../adr/0003-single-process.md) | 单个 FastAPI 进程，不拆微服务 |
+| [0004](../adr/0004-static-frontend.md) | 前端纯静态 + fetch，不引框架与构建工具 |
+| [0005](../adr/0005-vendored-frontend-assets.md) | 前端第三方库与字体放在本地，运行时不依赖 CDN |
+| [0006](../adr/0006-dataset-duo.md) | 训练数据使用 DUO，不使用 URPC |
+| [0007](../adr/0007-local-first-verification.md) | 检查在本地跑完再推送；CI 是确认，不是发现 |
+| [0008](../adr/0008-four-tables-added.md) | 九张表扩到十三张：快照、报告与参数原先没有落点 |
+| [0009](../adr/0009-led-fill-light.md) | ~~补光改用 12V 灯条 + MOS 管~~ —— **已被 10 取代** |
+| [0010](../adr/0010-desk-lamp-fill-light.md) | 补光用现有台灯：USB 直流供电、无频闪，不必另买光源 |
+| [0011](../adr/0011-pytest-runs-locally.md) | 测试在每个工作站本地跑：只在 CI 跑的测试，人推的时候会绕过去 |
+| [0012](../adr/0012-detect-task-items.md) | 任务的帧在创建时分配，不再由查询临时发现；`detect_task_item` 使表增至十四张 |
+| [0014](../adr/0014-the-time-basis.md) | 存储仍是 UTC，所有日历问题由一个配置的时区回答：`AV_TIMEZONE`，默认北京，一天为该时区的 00:00 至 23:59，且所有发出的时间戳都带偏移 |
+| [0015](../adr/0015-parameters-take-effect-live.md) | 操作员可改的参数在下一次做决定的时刻生效——单一读取入口、短 TTL、声明取值范围——而不是等下次重启 |
+| [0013](../adr/0013-weights-in-the-repository.md) | 交付的模型权重进仓库；数据集、采集帧与训练产物仍在外 |
+| [0016](../adr/0016-rig-cable-free-over-ble.md) | 成品装置以 BLE 免线缆运行，因为现场校园网对装置不可用；`rig-serial` 作为构建变体保留而不删除 |
+| [0017](../adr/0017-drop-storm-and-err0-retired.md) | 断连风暴规则与 `Err0` 已退役；ADR 0016 关于这两点的表述由本篇取代，承载该行为的是固件 1.24 |

@@ -1,9 +1,9 @@
-# 07 — Verification happens locally before a push
+# 0007 — Verification happens locally before a push
 
-- **Status:** Superseded in part by ADR 11
+- **Status:** Superseded in part by ADR 0011
 - **Date:** 2026-11-05
 - **Supersedes:** —
-- **Superseded by:** ADR 11, for the `pytest` clause only; the rest of this record stands
+- **Superseded by:** ADR 0011, for the `pytest` clause only; the rest of this record stands
 
 ## Context
 
@@ -35,7 +35,7 @@ python scripts/check-progress.py
 ```
 
 ~~`pytest` stays CI-only until its dependencies can be installed on every workstation without pulling
-torch.~~ **Superseded by ADR 11:** `requirements-server.txt` made that dependency set installable
+torch.~~ **Superseded by ADR 0011:** `requirements-server.txt` made that dependency set installable
 without torch, so the condition is met.
 
 ## Rationale

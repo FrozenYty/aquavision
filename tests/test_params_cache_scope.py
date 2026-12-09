@@ -1,4 +1,4 @@
-"""A cached parameter belongs to the database it was read from (P3-19, ADR 15)."""
+"""A cached parameter belongs to the database it was read from (P3-19, ADR 0015)."""
 
 from __future__ import annotations
 

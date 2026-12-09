@@ -100,10 +100,10 @@ def test_an_open_entry_naming_a_missing_test_is_reported() -> None:
 
 
 def test_a_closed_entry_may_name_a_decision_record_instead_of_a_test() -> None:
-    """The ADR-16/17 item is closed by a document, so the ADR form is evidence too."""
+    """The ADR-0016/17 item is closed by a document, so the ADR form is evidence too."""
     plan = (
         "- [ ] **P4-05** Defect closure · @owner · done when every defect names its check\n"
-        "      - **major: a retired rule came back.** ADR 18 supersedes it,\n"
+        "      - **major: a retired rule came back.** ADR 0018 supersedes it,\n"
         "        **closed 11-28:** `docs/adr/18-something.md`.\n"
         "- [ ] **P4-06** The next task · @owner · done when it is done\n"
     )

@@ -1,12 +1,12 @@
 """Register a model version in `model_version` (P2-06c, P2-06d).
 
 A delivered version is a directory under `models/` holding `best.pt`, `labels.txt` and
-`metrics.json` (ADR 13), and that directory is what the positional argument names — with one
+`metrics.json` (ADR 0013), and that directory is what the positional argument names — with one
 delivered version present, running the script with no argument registers it. The flag form
 (`--metrics`, `--weights`) stays for a training run whose files are still under `runs/`.
 
 The weight and label paths are stored relative to the repository root whenever the file is inside
-it, because ADR 13 makes that column portable: the row is read on whichever machine serves the
+it, because ADR 0013 makes that column portable: the row is read on whichever machine serves the
 database, and an absolute path would silently work on only the one that wrote it.
 
 Usage:
@@ -31,7 +31,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 
-#: SRS section 4 delivers these together, and ADR 13 tracks exactly these three.
+#: SRS section 4 delivers these together, and ADR 0013 tracks exactly these three.
 DELIVERED_FILES = ("best.pt", "labels.txt", "metrics.json")
 
 #: The exploratory baseline's subset; a delivered `metrics.json` may name its own.

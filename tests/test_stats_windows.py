@@ -1,4 +1,4 @@
-"""Every statistics route counts over one window (ADR 14), not a rolling one.
+"""Every statistics route counts over one window (ADR 0014), not a rolling one.
 
 The P3-02 audit found species, quality and corrections counting a rolling `now - days * 24h` while
 trend counted the last local calendar days. Two cards labelled "近 7 日" then disagreed: a frame on
