@@ -58,9 +58,7 @@ class CaptureOwnership:
             self._expire_locked()
             return None if self._owner is None else dict(self._owner)
 
-    def open(
-        self, session_id: str, user_id: int, *, check_camera: Callable[[], None]
-    ) -> None:
+    def open(self, session_id: str, user_id: int, *, check_camera: Callable[[], None]) -> None:
         """Claim the capture; the camera check runs after the claim and cleans it up on failure."""
         with self._lock:
             self._expire_locked()
