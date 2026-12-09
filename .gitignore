@@ -48,8 +48,6 @@ Ultralytics/
 # torch writes its compile cache beside the working directory when a model runs here.
 torchinductor_*/
 venv/
-.pytest_cache/
-.ruff_cache/
 *.egg-info/
 
 # Editors.
@@ -64,8 +62,9 @@ _probe.pdf
 # folder beside it. The Markdown in docs/ is what continues to change; see CONTRIBUTING §6.
 *.docx
 
-# pytest scratch space, created by tests/conftest.py.
-tests/tmp/
-# PlatformIO: the build tree and the toolchain cache are both large and regenerable.
+# All generated caches live under `.cache/` (ignored): pytest, ruff, test scratch,
+# PlatformIO and the optional Python bytecode prefix. See CONTRIBUTING §5.
+.cache/
+# PlatformIO's old in-checkout default, kept so a leftover can never be committed.
 .pio/
 .pio-core/

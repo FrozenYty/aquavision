@@ -1,7 +1,8 @@
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["web", "firmware", "data", "tests/tmp"]
+extend-exclude = ["web", "firmware", "data", ".cache"]
+cache-dir = ".cache/ruff"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
@@ -9,5 +10,6 @@ ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+cache_dir = ".cache/pytest"
 pythonpath = ["server"]
 addopts = "-q"

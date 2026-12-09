@@ -27,7 +27,7 @@ PATTERNS = [
 
 
 #: Directories that hold generated or vendored content rather than documents.
-SKIPPED = {".git", ".pio", "__pycache__", "node_modules", "data", ".venv"}
+SKIPPED = {".git", ".pio", ".cache", "__pycache__", "node_modules", "data", ".venv"}
 
 
 def documents() -> list[Path]:
