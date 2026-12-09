@@ -1,3 +1,15 @@
+## 2026-12-09
+
+- **P0 remote capture: the panel can be driven by the web page.** `CMD CAPTURE` puts the panel on
+  CAPTURING without an `EVT TRIGGER` and sets `remoteCapture`; `CMD READY` ends it. The rig's
+  four-second timeout is suspended while the PC owns the shot; an accepted `CMD RESULT`, a physical
+  press (which only takes local control back) and the link going `Gone` all clear the flag - the last
+  one also returns the panel to READY because the only sender of `CMD READY` has gone silent.
+  `firmware/README.md` carries the command and the rule, and `tests/test_rig_remote_capture.py` holds
+  the four sites to the source; the existing verdict-timer writer test now names the second
+  capture-start clear. Local PlatformIO is not installed on this machine, so the compile evidence is
+  the CI `firmware` job; the server half of P0 (session ownership, `CMD CAPTURE` on open) follows.
+
 ## 2026-12-08
 
 - **D12 audit: PASS, with the delivered gain at the edge of the observed seed spread and one

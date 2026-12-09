@@ -51,6 +51,7 @@ bool handleResult(rig::State& state, char** cursor, uint32_t now) {
   state.score = score;
   state.reason = rig::reasonFromToken(reason);
   state.frames += 1;
+  state.remoteCapture = false;  // the shot the PC asked for has its verdict
   state.screen = (strcmp(verdict, "PASS") == 0) ? rig::Screen::Pass : rig::Screen::Retake;
   // The loop's own reading, not a fresh `millis()`: the expiry compares against that reading, and a stamp
   // one millisecond past it wraps the unsigned age, expiring the face on the pass it appears.
@@ -74,9 +75,27 @@ void handleLine(rig::State& state, char* text, uint32_t now) {
 
   if (strcmp(command, "PING") == 0) {
     protocol::emitPong();
+  } else if (strcmp(command, "CAPTURE") == 0) {
+    // The web page owns this capture: the panel shows CAPTURING but no `EVT TRIGGER` goes out, because
+    // the frame comes through the page rather than through a button press. The verdict timer is cleared
+    // like a press clears it; the timeout is suspended in `serviceCaptureTimeout` while remoteCapture.
+    if (state.screen != rig::Screen::Capturing) {
+      state.screen = rig::Screen::Capturing;
+      state.score = -1;
+      state.reason = rig::Reason::None;
+      state.verdictAt = 0;
+      state.remoteCapture = true;
+      state.markDirty();
+      protocol::emitScreen(state);
+    } else {
+      // A second CAPTURE while one is already in flight is the same shot; make its ownership explicit so
+      // a READY still ends it.
+      state.remoteCapture = true;
+    }
   } else if (strcmp(command, "READY") == 0) {
-    // The PC ends the verdict face. `verdictAt` is deliberately not cleared here: a capture start is the
-    // only clear, and the expiry ignores a screen that is not PASS or RETAKE anyway.
+    // The PC ends the verdict face or a remote capture. `verdictAt` is deliberately not cleared here: a
+    // capture start is the only clear, and the expiry ignores a screen that is not PASS or RETAKE anyway.
+    state.remoteCapture = false;
     state.screen = rig::Screen::Ready;
     state.markDirty();
     protocol::emitScreen(state);

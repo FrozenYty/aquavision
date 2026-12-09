@@ -73,6 +73,15 @@ void serviceButton(uint32_t now) {
     return;  // only the press acts
   }
 
+  // While the web page owns the capture, the button does not start one: the page's session is the shot,
+  // and a second frame from the button would be two pictures for one capture. The press still does
+  // something the operator can feel - it takes local control back - and the next press captures.
+  if (state.remoteCapture) {
+    state.remoteCapture = false;
+    state.markDirty();
+    return;
+  }
+
   // A capture needs a PC to hear it, and only the presentation layer knows whether anyone is listening. A
   // press is refused only while a face owns the glass: `Pairing` (nobody listening - the refusal is visible
   // there, which is what makes it acceptable) and `RadioFault` (the radio is dead). **`Gone` is not
@@ -108,6 +117,12 @@ void serviceButton(uint32_t now) {
 // healthy enough to keep the link alive - the one state where a still, silent screen is worst.
 void serviceCaptureTimeout(uint32_t now) {
   if (state.screen != rig::Screen::Capturing) {
+    return;
+  }
+  // A remote capture is the PC's shot: the page or the camera can take longer than the rig's four
+  // seconds, and the server closes the session with `CMD READY` when it is done or has failed. Reporting
+  // NO REPLY here would take a capture that is still running and paint a failure over it.
+  if (state.remoteCapture) {
     return;
   }
   if (now - captureStartedAt < cfg::CAPTURE_TIMEOUT_MS) {
@@ -513,6 +528,14 @@ void serviceLink(uint32_t now) {
     // `EVT SCREEN` to send. The button still works while `Gone` (it keys on the presentation state), and a
     // verdict that never comes reports itself as `Err1`.
     state.link = rig::Link::Gone;
+    // A remote capture whose PC has gone away has no owner left. The panel returns to READY locally -
+    // the server is the only one who could have sent `CMD READY`, and it is silent.
+    if (state.remoteCapture) {
+      state.remoteCapture = false;
+      state.screen = rig::Screen::Ready;
+      state.markDirty();
+      protocol::emitScreen(state);
+    }
   }
   // Recovery is handled where it happens - by `poll` setting `Alive` - and no screen is reset here, so a
   // keepalive cannot overwrite a verdict that is still being read.
