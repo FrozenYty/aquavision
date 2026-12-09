@@ -9,6 +9,13 @@
   200. The server has no separate browser-vs-rig camera conflict on this machine; the `AV_QUALITY_THRESHOLD=0`
   demo setting is used because the external light and target are off.
 
+- **The capture page now separates browser preview from the server USB camera.** The browser camera
+  button is labelled `Browser camera (preview)` / `Return to server view`, and its footer says the device trigger
+  always uses the server's USB camera. The button-trigger card had shown a face while the main view
+  showed the tank because the main view was in browser-camera mode; they are different cameras, not a
+  detector defect. The server's live socket and `/api/cameras` both report the USB camera at index 0
+  (1920x1080) on this machine; `AV_CAMERA_INDEX=0` remains the deployment setting.
+
 ## 2026-12-08
 
 - **P4-19 closed on the connected preflight; the radio-off step was dropped by the lead.** The Friday

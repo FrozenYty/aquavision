@@ -18,7 +18,7 @@
         </select>
         <button class="btn btn-primary text-nowrap" id="btn-open" type="button">开始采集</button>
         <button class="btn btn-outline-secondary text-nowrap" id="btn-close" type="button" disabled>结束采集</button>
-        <button class="btn btn-outline-primary text-nowrap" id="btn-webcam" type="button">试一下本机摄像头</button>
+        <button class="btn btn-outline-primary text-nowrap" id="btn-webcam" type="button">浏览器摄像头（仅预览）</button>
         <button class="btn btn-outline-secondary text-nowrap" id="btn-rig" type="button">连接装置</button>
       </div>
     </div>
@@ -244,7 +244,7 @@
         stream = null;
         $("webcam").hidden = true;
         $("live").hidden = false;
-        $("btn-webcam").textContent = "试一下本机摄像头";
+        $("btn-webcam").textContent = "浏览器摄像头（仅预览）";
         return;
       }
       await stopSession();
@@ -252,8 +252,8 @@
       $("webcam").srcObject = stream;
       $("webcam").hidden = false;
       $("live").hidden = true;
-      $("btn-webcam").textContent = "返回样张";
-      $("frame-meta").textContent = "本机摄像头实时画面，此模式不叠加目标框";
+      $("btn-webcam").textContent = "返回服务端画面";
+      $("frame-meta").textContent = "浏览器摄像头仅预览，不叠加目标框；装置触发始终使用服务端 USB 摄像头";
     }
 
     $("btn-open").onclick = () => startSession().catch((err) => { toast(err.message, "danger"); setRunning(false); });
@@ -325,7 +325,7 @@
     $("count-total").textContent = "";
     $("source-note").textContent = api.USE_MOCK
       ? "影像来自 DUO 公开数据集样张；正式版由 USB 摄像头实时供帧"
-      : "影像由采集端的 USB 摄像头提供";
+      : "服务端画面与装置触发使用同一台 USB 摄像头";
     // The server lists cameras as { items }; the prototype's fixture is a bare list.
     api.listCameras()
       .then((d) => {
