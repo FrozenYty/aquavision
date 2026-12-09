@@ -106,7 +106,7 @@ pytest -q
 
 - **能用**：登录与角色、帧列表与详情、复核提交、统计分析、数据集导出、系统设置——都走真实数据表与真实数据库。
 - **没有硬件也能用**：以上全部；采集相关页面会退化为空列表。
-- **还不能**：批量识别尚未满足 `P3-01` 的验收（一百帧、运行中可查进度、重启后继续），但接口本身已经会建排队任务；采集页按 api-contract 第七节走 `/ws/capture` 实时流，轮询只是 socket 无法提供时的兜底。装置链路的 PC 端已经存在（`server/app/rig/`），但只有设置了 `AV_RIG_PORT` 或 `AV_RIG_TRANSPORT=ble` 才会启动；两种载体见 `docs/rig-transport-zh.md`，插上板子后第一件事是跑 `scripts/test_rig_link.py`。
+- **还不能**：批量识别尚未满足 `P3-01` 的验收（一百帧、运行中可查进度、重启后继续），但接口本身已经会建排队任务；采集页按 api-contract 第七节走 `/ws/capture` 实时流，轮询只是 socket 无法提供时的兜底。装置链路的 PC 端已经存在（`server/app/rig/`），但只有设置了 `AV_RIG_PORT` 或 `AV_RIG_TRANSPORT=ble` 才会启动；两种载体见 `docs/rig/rig-transport-zh.md`，插上板子后第一件事是跑 `scripts/test_rig_link.py`。
 
 ### 不想起后端：原型模式
 
@@ -125,22 +125,31 @@ python -m http.server 8765 --directory web
 | 文档 | 说明 |
 |---|---|
 | [文档索引](docs/INDEX-zh.md) | 哪份文档回答什么，以及改一处要连带改哪些 |
-| [需求定义书 V1.14](docs/srs-zh.md) | 功能需求 29 条、用例 9 个、数据表 14 张、验收项 36 条 |
+| [需求定义书 V1.14](docs/requirements/srs-zh.md) | 功能需求 29 条、用例 9 个、数据表 14 张、验收项 36 条 |
 | [任务计划](PLAN.md) | 阶段、任务与门禁，团队的任务契约 |
-| [总体架构](docs/architecture-zh.md) · [English](docs/architecture-en.md) | 分层、依赖规则、运行时模型、一帧的生命周期 |
-| [接口约定](docs/api-contract-zh.md) · [English](docs/api-contract-en.md) | REST 路径、响应封装、错误码、WebSocket 协议 |
-| [数据模型](docs/data-model-zh.md) · [English](docs/data-model-en.md) | 十四张表、字段、索引、文件存储 |
-| [测试计划](docs/test-plan-zh.md) · [English](docs/test-plan-en.md) | 测试分层、数据集划分、指标与验收 |
-| [术语表](docs/glossary-en-zh.md) | 中英对照，代码与文档共用的唯一词表 |
-| [决策记录](docs/adr/) | 十七份决策记录及其理由：09 已被 10 取代，07 的 pytest 条款已被 11 取代，12 增补了 08，17 取代 16 中两条已退役的装置规则；逐条列在 `docs/architecture-zh.md` 第十节 |
+| [总体架构](docs/design/architecture-zh.md) · [English](docs/design/architecture-en.md) | 分层、依赖规则、运行时模型、一帧的生命周期 |
+| [接口约定](docs/design/api-contract-zh.md) · [English](docs/design/api-contract-en.md) | REST 路径、响应封装、错误码、WebSocket 协议 |
+| [数据模型](docs/design/data-model-zh.md) · [English](docs/design/data-model-en.md) | 十四张表、字段、索引、文件存储 |
+| [测试计划](docs/quality/test-plan-zh.md) · [English](docs/quality/test-plan-en.md) | 测试分层、数据集划分、指标与验收 |
+| [术语表](docs/reference/glossary-en-zh.md) | 中英对照，代码与文档共用的唯一词表 |
+| [决策记录](docs/adr) | 十七份决策记录及其理由：09 已被 10 取代，07 的 pytest 条款已被 11 取代，12 增补了 08，17 取代 16 中两条已退役的装置规则；逐条列在 `docs/design/architecture-zh.md` 第十节 |
 
 设计文档以英文版为准，中文为对照版，两者必须在同一次提交内同步。
 
 ## 目录结构
 
 ```
-docs/        设计文档与需求定义书
-docs/adr/    架构决策记录
+docs/                  文档根目录；INDEX-* 是索引
+docs/requirements/     SRS
+docs/design/           架构、设计、数据模型、接口契约
+docs/quality/          测试计划/用例/报告、验收、追溯、自审
+docs/operations/       运行手册、采购、交接、演示卡片与脚本
+docs/rig/              装置状态机与传输
+docs/reports/          训练报告
+docs/reference/        术语表
+docs/historical/       原型与文案审查（阶段记录）
+docs/adr/              架构决策记录
+docs/figures/          追溯截图与接线图
 scripts/     数据集准备、训练、数据库初始化、文档检查
 server/      FastAPI 后端——接口，以及从这个版本起的页面
 web/         静态前端页面
@@ -182,7 +191,7 @@ tests/       测试
 
 - **首先要放进来的是什么。** 探索性基线（YOLOv8n），它的用途是让仪表盘和演示有真实数字。它**不是**官方 E0 基线——E0 在 `P4-01` 用冻结数据集训练。不要把它的指标当作本项目的结果引用。
 - **它从哪来。** 本项目团队在 DUO 数据集上训练得到。**本仓库不再分发任何 DUO 图像**——`datasets/` 在忽略列表里——只分发从中学到的权重。
-- **怎么用别的版本。** `python scripts/register_model.py models/<version_name>` 注册一个交付目录；加 `--no-activate` 时只登记为候选，由管理员再激活。目录布局见[数据模型](docs/data-model-zh.md)第五节。
+- **怎么用别的版本。** `python scripts/register_model.py models/<version_name>` 注册一个交付目录；加 `--no-activate` 时只登记为候选，由管理员再激活。目录布局见[数据模型](docs/design/data-model-zh.md)第五节。
 - **许可与引用。** 代码为 MIT。权重由本项目团队以同样条款提供。DUO 数据集归其作者所有且未声明自身许可，因此使用这些权重时请引用 [DUO 论文](https://arxiv.org/abs/2106.05681)。
 
 ## 许可证

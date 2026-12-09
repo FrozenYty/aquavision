@@ -115,7 +115,7 @@ Honest list, because a README that overstates is worse than a short one.
   over `/ws/capture` as api-contract §7 defines it, with polling only the fallback when the socket
   cannot be served. The rig link's PC half exists (`server/app/rig/`) and stays dormant until
   `AV_RIG_PORT` names a port or `AV_RIG_TRANSPORT=ble` asks for the cable-free rig; the two wires are in
-  `docs/rig-transport-en.md`, and `scripts/test_rig_link.py` is the first thing to run when a board is
+  `docs/rig/rig-transport-en.md`, and `scripts/test_rig_link.py` is the first thing to run when a board is
   plugged in.
 
 ### Prototype mode, no backend
@@ -135,14 +135,14 @@ sign-in. Mock mode hides backend defects by design — use it to show the interf
 | Document | Notes |
 |---|---|
 | [Documentation index](docs/INDEX-en.md) | Which document answers what, and what else changes with it |
-| [SRS v1.14](docs/srs-en.md) | 29 functional requirements, 9 use cases, 14 tables, 36 acceptance items |
+| [SRS v1.14](docs/requirements/srs-en.md) | 29 functional requirements, 9 use cases, 14 tables, 36 acceptance items |
 | [Plan](PLAN.md) | Phases, tasks and gates — the task contract for the team |
-| [Architecture](docs/architecture-en.md) | Layers, dependency rules, runtime model, frame lifecycle |
-| [API contract](docs/api-contract-en.md) | REST paths, response envelope, error codes, WebSocket protocol |
-| [Data model](docs/data-model-en.md) | Fourteen tables, fields, indexes, file storage |
-| [Test plan](docs/test-plan-en.md) | Test levels, dataset splitting, metrics and acceptance |
-| [Glossary](docs/glossary-en-zh.md) | English ↔ Chinese, the single word list shared by code and docs |
-| [Decisions](docs/adr/) | Seventeen decision records with the reasoning: 09 is superseded by 10, 07's pytest clause by 11, 12 amends 08, and 17 supersedes 16's two retired rig rules; `docs/architecture-en.md` §10 lists them |
+| [Architecture](docs/design/architecture-en.md) | Layers, dependency rules, runtime model, frame lifecycle |
+| [API contract](docs/design/api-contract-en.md) | REST paths, response envelope, error codes, WebSocket protocol |
+| [Data model](docs/design/data-model-en.md) | Fourteen tables, fields, indexes, file storage |
+| [Test plan](docs/quality/test-plan-en.md) | Test levels, dataset splitting, metrics and acceptance |
+| [Glossary](docs/reference/glossary-en-zh.md) | English ↔ Chinese, the single word list shared by code and docs |
+| [Decisions](docs/adr) | Seventeen decision records with the reasoning: 09 is superseded by 10, 07's pytest clause by 11, 12 amends 08, and 17 supersedes 16's two retired rig rules; `docs/design/architecture-en.md` §10 lists them |
 
 English is the source of truth for design documents; the Chinese files are reference versions and
 must be updated in the same commit.
@@ -150,8 +150,17 @@ must be updated in the same commit.
 ## Layout
 
 ```
-docs/        design documents and the SRS
-docs/adr/    architecture decision records
+docs/                  documentation root; INDEX-* is the map
+docs/requirements/     SRS
+docs/design/           architecture, design, data model, API contract
+docs/quality/          test plan, cases and report, acceptance, traceability, self-audit
+docs/operations/       runbook, procurement, handover, demo kit and script
+docs/rig/              rig state machine and transport
+docs/reports/          training report
+docs/reference/        glossary
+docs/historical/       prototype and copy review (phase records)
+docs/adr/              architecture decision records
+docs/figures/          traceability images and the wiring diagram
 scripts/     dataset preparation, training, database setup, document checks
 server/      FastAPI backend — the API and, from this release, the pages
 web/         static frontend pages
@@ -204,7 +213,7 @@ The decision, and what it costs, is in [ADR 13](docs/adr/13-weights-in-the-repos
   here** - `datasets/` is ignored - only the weights learned from it.
 - **How to use another version.** `python scripts/register_model.py models/<version_name>` registers a
   delivered directory; `--no-activate` leaves it a candidate for an administrator to activate. The
-  layout is in [data model](docs/data-model-en.md) section 5.
+  layout is in [data model](docs/design/data-model-en.md) section 5.
 - **Licence and citation.** The code is MIT. These weights are offered under the same terms by this
   team. The DUO dataset belongs to its authors and declares no licence of its own, so cite
   [the DUO paper](https://arxiv.org/abs/2106.05681) whenever you use these weights.

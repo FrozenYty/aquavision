@@ -5,7 +5,7 @@
 - **Decides:** the `P4-05` entry the 2026-11-26 audit raised against
   `docs/adr/16-rig-cable-free-over-ble.md` — what an accepted record does when firmware has retired two
   of its rules, and what those two rules are now. The contract they belong to is
-  `docs/rig-transport-en.md` §5 and `docs/rig-transport-zh.md` §5
+  `docs/rig/rig-transport-en.md` §5 and `docs/rig/rig-transport-zh.md` §5
 
 ## Context
 
@@ -37,7 +37,7 @@ disconnect takes the ~20 s link supervision timeout, so five never fit a minute)
 wrong (the far end's radio is transient, while `Fault` is cleared only by a power cycle); `Err0`
 called waiting a fault and gave two faces to one remedy.
 
-`docs/rig-transport-en.md` §5 rule 5 already states the first result as a decision — "There is no
+`docs/rig/rig-transport-en.md` §5 rule 5 already states the first result as a decision — "There is no
 drop-storm rule, and its absence is a decision", ending "**Do not reintroduce the rule** without a
 cause that only the rig can see" — and §3 defines the five BLE states in which `Fault` means only
 that the radio did not start. `firmware/README.md` repeats both facts beside the panel's fault codes.
@@ -59,7 +59,7 @@ ADR 16 stands, and ADR 16 itself is not edited.**
 - **`Err0` stays retired and its number is not reused.** A BLE link simply ends; an attached client
   that stops talking and one that never attached have the same remedy — wait — so they have one face
   and no code. The remaining faults keep `Err1`-`Err4`.
-- **The contract is `docs/rig-transport-en.md` §5 rule 5 and §3**, with the Chinese pair saying the
+- **The contract is `docs/rig/rig-transport-en.md` §5 rule 5 and §3**, with the Chinese pair saying the
   same. This ADR records why that statement exists, so a reader who meets the contradiction in ADR 16
   finds its resolution beside it.
 
@@ -89,7 +89,7 @@ faces had one remedy — wait — so the second code made the operator think a s
 - `docs/adr/16-rig-cable-free-over-ble.md` is untouched. Its drop-storm sentence and its `Err0`/`Err4`
   distinction are superseded here; the rest of it — BLE, the serial variant, the two layers, the PC's
   bounded attempt budget — remains current.
-- `docs/rig-transport-en.md` §5 rule 5 and §3 are the contract a reader is sent to, and so is the
+- `docs/rig/rig-transport-en.md` §5 rule 5 and §3 are the contract a reader is sent to, and so is the
   Chinese pair. `firmware/main/src/config.h`'s changelog and `firmware/README.md` are the firmware-side
   record; `tests/test_rig_presentation.py` is the check that keeps the absence from regressing.
 - `PLAN.md` `P4-05`'s ADR-16 entry is closed by this record. The code defects in the same list stay

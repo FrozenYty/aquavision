@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-12
-- **Amends:** the `start`/`end` clause of `docs/api-contract-en.md` section 6, which said "the server time
+- **Amends:** the `start`/`end` clause of `docs/design/api-contract-en.md` section 6, which said "the server time
   zone" while the code did something else; and the question recorded as `P3-18` after the 11-11 audit
 
 ## Context
@@ -73,7 +73,7 @@ site would each be fixed the same week by a different person, and the next one w
 
 ## Consequences
 
-- `AV_TIMEZONE` joins the configuration table in `docs/architecture-en.md` and `architecture-zh.md`.
+- `AV_TIMEZONE` joins the configuration table in `docs/design/architecture-en.md` and `../design/architecture-zh.md`.
 - A test pins the boundary: a capture at `00:00:00` local is in that day, `23:59:59` local is in that day,
   and `00:00:00` the next day is not. It fails against the naive comparison.
 - The interface must **display the time it is given**, with the offset the server sent, and must not

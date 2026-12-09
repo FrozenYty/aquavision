@@ -4,7 +4,7 @@ The machine is firmware, so this file cannot drive it: it reads the C++ table an
 compares them, the way `tests/test_wiring_document.py` holds the wiring document to `config.h`. Three
 copies exist and all three are compared, because any two of them can drift together:
 
-1. the contract - §11 of `docs/rig-state-machine-en.md`, and its `-zh` twin;
+1. the contract - §11 of `docs/rig/rig-state-machine-en.md`, and its `-zh` twin;
 2. the implementation - the `kMatrix` and `kFaces` tables in `firmware/main/src/presentation.cpp`;
 3. an independent transcription in this file, written from the same section.
 
@@ -19,8 +19,8 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DOC_EN = REPO / "docs" / "rig-state-machine-en.md"
-DOC_ZH = REPO / "docs" / "rig-state-machine-zh.md"
+DOC_EN = REPO / "docs" / "rig" / "rig-state-machine-en.md"
+DOC_ZH = REPO / "docs" / "rig" / "rig-state-machine-zh.md"
 PRESENTATION = REPO / "firmware" / "main" / "src" / "presentation.cpp"
 SCREEN = REPO / "firmware" / "main" / "src" / "screen.cpp"
 MAIN = REPO / "firmware" / "main" / "src" / "main.cpp"
@@ -578,7 +578,7 @@ def test_there_is_no_drop_storm_rule() -> None:
     )
     assert streaming_row in flat, "the Streaming row's disconnect cell is no longer kToAdvertising"
     # And the absence is written down, so the next reader does not reintroduce it.
-    transport = (REPO / "docs" / "rig-transport-en.md").read_text(encoding="utf-8")
+    transport = (REPO / "docs" / "rig" / "rig-transport-en.md").read_text(encoding="utf-8")
     assert "There is no drop-storm rule" in transport
     assert "Do not\nreintroduce the rule" in transport or "Do not reintroduce" in transport
 

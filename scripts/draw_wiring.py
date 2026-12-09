@@ -5,7 +5,7 @@ top of another; the ESP32's pin column keeps its real order so the reader can co
 Colour says which wire it is, and the label on the line says the same thing for a printout. A junction
 carries a dot and a crossing does not, which is the only convention the picture relies on.
 
-    python scripts/draw_wiring.py            # writes docs/rig-wiring.svg
+    python scripts/draw_wiring.py            # writes docs/figures/rig-wiring.svg
     python scripts/draw_wiring.py --png      # also writes docs/rig-wiring.png, which is not committed
 
 The picture is generated from this file on purpose. `CONTRIBUTING.md` asks for Mermaid rather than image
@@ -466,13 +466,13 @@ def main() -> int:
     # Written through `io` and as bytes rather than straight to the path so the file keeps LF endings.
     # Matplotlib opens the target in text mode, which on Windows writes CRLF; `.gitattributes` stores this
     # file as `eol=lf`, so a direct save shows every line as changed and leaves a line-ending warning.
-    svg = DOCS / "rig-wiring.svg"
+    svg = DOCS / "figures" / "rig-wiring.svg"
     buffer = io.BytesIO()
     fig.savefig(buffer, format="svg", facecolor="white", bbox_inches="tight")
     svg.write_bytes(buffer.getvalue().replace(b"\r\n", b"\n"))
     print(f"wrote {svg.relative_to(svg.parent.parent)}")
     if args.png:
-        png = DOCS / "rig-wiring.png"
+        png = DOCS / "figures" / "rig-wiring.png"
         fig.savefig(png, dpi=150, facecolor="white", bbox_inches="tight")
         print(f"wrote {png.relative_to(png.parent.parent)}")
     return 0

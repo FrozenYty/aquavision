@@ -126,12 +126,12 @@ def test_a_documentation_defect_may_name_the_document_that_corrects_it() -> None
     """A "minor, documentation" defect is closed by the document, and a missing one is still caught."""
     plan = (
         "- [ ] **P4-05** Defect closure · @owner · done when every defect names its check\n"
-        "      - **minor, documentation: the text said two.** Corrected in `docs/test-cases-en.md`,\n"
+        "      - **minor, documentation: the text said two.** Corrected in `docs/quality/test-cases-en.md`,\n"
         "        **closed 11-28:** the case text.\n"
         "- [ ] **P4-06** The next task · @owner · done when it is done\n"
     )
 
-    assert not problems(plan, {"docs/test-cases-en.md"})
+    assert not problems(plan, {"docs/quality/test-cases-en.md"})
     assert problems(plan, {"docs/other.md"}), "a documentation closure must name a real document"
 
 

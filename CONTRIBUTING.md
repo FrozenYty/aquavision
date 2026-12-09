@@ -109,14 +109,14 @@ negotiated. Comments and docstrings are English.
 - Deliverables carry a version, not a date: `srs-v1.4.docx`. Things that **cannot** be committed - a vendor
 document that forbids republication, a binary original - live outside the repository, and no shared document
 names where they are (§6).
-- Design documents come in pairs: `architecture-en.md` and `architecture-zh.md`, with English as
+- Design documents come in pairs: `docs/design/architecture-en.md` and `docs/design/architecture-zh.md`, with English as
   the source of truth. `README.md` / `README-zh.md` follow the same rule.
 - **An English document carries no Chinese prose.** Describe the part, not its Chinese brand name:
   “8-channel bidirectional level shifter” rather than the shop listing title. Product names,
   quotations and search strings that only exist in Chinese belong in the `-zh` counterpart. The one
   exception is the README language switcher, which is navigation rather than prose.
 - Diagrams are Mermaid code blocks inside Markdown, never image files — **with one exception**: the rig's
-  pin-by-pin wiring is `docs/rig-wiring.svg`, drawn by `scripts/draw_wiring.py`. Mermaid cannot show the
+  pin-by-pin wiring is `docs/figures/rig-wiring.svg`, drawn by `scripts/draw_wiring.py`. Mermaid cannot show the
   order of a header's pins, and that order is exactly what a person holding a jumper wire needs. The
   exception is only defensible because it is reproducible: the script is committed beside the picture, the
   picture is text rather than a bitmap, and `tests/test_wiring_document.py` holds both the table and the

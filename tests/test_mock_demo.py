@@ -70,7 +70,7 @@ def mock_with_store(store: dict | None, body: str):
     return run_js(source)
 
 
-# The demo-reset response shape from docs/api-contract-en.md §6 (Demo reset).
+# The demo-reset response shape from docs/design/api-contract-en.md §6 (Demo reset).
 RESULT = {
     "deleted": {"media_asset": 12, "detect_object": 34, "sys_log": 57},
     "frame_files_removed": 12,

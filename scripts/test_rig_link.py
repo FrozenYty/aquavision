@@ -19,7 +19,7 @@ that answered, against the one this rig is built to have, the OLED. That is the 
 is the only way to see the bus without a serial terminal. The firmware has no completion marker for a scan,
 so the tool waits a fixed window and says how long it waited rather than pretending the list is complete.
 
-**`--ble` runs the same checks over the radio instead of the cable** (`docs/rig-transport-en.md` §8). It is
+**`--ble` runs the same checks over the radio instead of the cable** (`docs/rig/rig-transport-en.md` §8). It is
 the same protocol on the same wire format - `CMD SCAN` is a line like any other - and it is here because the
 one tool that tests wiring must not need the cable the finished rig does not have. The rig is found by its
 advertised name, so `--ble` takes no port.
@@ -66,7 +66,7 @@ READ_TIMEOUT_SECONDS = 0.2
 #: How long `--ble` waits for the client to reach `Streaming`: one scan, one connection and one
 #: subscription, plus the reconnect the design allows for - a bound, not a prediction.
 BLE_DEADLINE_SECONDS = 50.0
-#: The advertised name the BLE client looks for (`docs/rig-transport-en.md` §12).
+#: The advertised name the BLE client looks for (`docs/rig/rig-transport-en.md` §12).
 RIG_NAME = "AQUAVISION"
 
 

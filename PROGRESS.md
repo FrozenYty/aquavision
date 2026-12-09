@@ -30,8 +30,8 @@
   API after activating the version; the online row is `v8n-A3`. Its reading: A3's mAP@0.5 gain
   (+0.0038) is smaller than `E0-repeat`'s seed-43 gain (+0.0054) and its mAP@0.5:0.95 edge over the
   repeat is +0.00014, so A3 is equivalent to E0 within the seed spread - now stated in the report.
-  Its one minor finding is outside this lane: `README.md`, `README-zh.md`, `docs/handover-en.md` and
-  `docs/handover-zh.md` still describe `v8n-E0-exploratory` as the delivered and online version and
+  Its one minor finding is outside this lane: `README.md`, `README-zh.md`, `docs/operations/handover-en.md` and
+  `docs/operations/handover-zh.md` still describe `v8n-E0-exploratory` as the delivered and online version and
   imply a clean clone sees boxes without the inference stack; reported to lane A, not fixed here.
   The report's ledger
   now counts the audit's own read (10; 12 with the two pre-campaign evaluations).
@@ -45,7 +45,7 @@
   table, and the exclusion. The report document and its bilingual pair follow once the
   reproducibility run lands.
 
-- **P4-04 delivered: the training report records all seven metrics and every miss.** `docs/training-report-en.md`
+- **P4-04 delivered: the training report records all seven metrics and every miss.** `docs/reports/training-report-en.md`
   and its Chinese pair (indexed in both INDEX files) carry the seven SRS metrics for the delivered
   A3 - AL-01 0.8439 pass, AL-02 0.6482 pass, AL-03 chlamys 0.5622 miss, AL-04 +0.0039 against +0.03
   miss, AL-05 97.8 % pass, AL-06 +0.0 % pass, AL-07 not measured (no labelled tank clip) - the
@@ -714,7 +714,7 @@
   1.24 already do: `Err0` and the `OFFLINE`/`NoLink` faces are gone, a disconnect returns to
   `Advertising` instead of counting towards `Fault`, and `Err4` has exactly one cause - the radio
   would not start. The proofs are `firmware/main/src/config.h`'s 1.21/1.24 changelog and
-  `FIRMWARE_VERSION`, `docs/rig-transport-en.md` §5 rule 5,
+  `FIRMWARE_VERSION`, `docs/rig/rig-transport-en.md` §5 rule 5,
   `tests/test_rig_presentation.py::test_there_is_no_drop_storm_rule`, and the 11-16 entries below;
   ADR 16 itself is untouched, because an accepted record is superseded rather than edited.
   `docs/INDEX-en.md` and `docs/INDEX-zh.md`, both READMEs and §10 of both architecture documents
@@ -735,7 +735,7 @@
   `frames/live/`, never touches a `file_path` original, and prints every action; seven cases run on a
   temporary root, and runbook §11 describes what the operator sees.
 
-- **P4-18 demo kit card: the kit has a page, and the rehearsal has something to tick.** `docs/demo-kit-card-en.md`
+- **P4-18 demo kit card: the kit has a page, and the rehearsal has something to tick.** `docs/operations/demo-kit-card-en.md`
   and `-zh.md` are one printed page each: the eight items PLAN names as their own tick boxes, the order the
   room is laid out in, the arrival checks (camera at index 1, the §5 `VACUUM INTO` copy and its frames,
   power, cables), and the first-rehearsal instruction that the first run is from the card alone.
@@ -824,7 +824,7 @@
   onto the eight business modules, lists which document owns which design question, carries the
   entity-relationship model as Mermaid (fourteen entities, sixteen keys, keys only), and names the one task
   that would prove the delivered script. Rebuilding the field list from the code also found six places where
-  `data-model-en.md` describes something the code does not; they are recorded in design §5 and handed to that
+  `docs/design/data-model-en.md` describes something the code does not; they are recorded in design §5 and handed to that
   document's owner rather than edited from another lane. `check-bilingual`, `check-language` and
   `check-paths` pass.
 
@@ -865,7 +865,7 @@
 - **Every document that names the value moved with it**: the procurement table, its wiring diagram and the
   pre-power-on check, the SRS hardware row, the state machine's wiring paragraph, the firmware README (the pin
   table, the commons paragraph and the panel's unverified item) and the `config.h` comment, `scripts/draw_wiring.py`
-  with `docs/rig-wiring.svg` regenerated from it, and `P3-17`, where the panel's last owed part is the display
+  with `docs/figures/rig-wiring.svg` regenerated from it, and `P3-17`, where the panel's last owed part is the display
   module alone. The older entries below still read 240 Ω, because that is what was decided on those days.
 - **Starting a capture now cancels the previous verdict's face timer.** The bench saw `CAP` appear and then snap
   back to `READY`: pressing inside a verdict's twelve-second window moved the screen to `Capturing`, but the
@@ -895,7 +895,7 @@
   like any other, the panel says `WAITING`, and the judgement that a particular link is not working stays
   with the PC, which has the attempt budget and the only view of why. `dropTimes`, `dropIndex`, both
   `BLE_DROP_STORM_*` constants and the `Fault` target they reached are gone; the absence is written down in
-  `docs/rig-transport-en.md` §5 rule 5 so it is not reintroduced.
+  `docs/rig/rig-transport-en.md` §5 rule 5 so it is not reintroduced.
 - **`Live` now means "a subscriber is listening", and the button reads that same condition.** A press in the
   attach-to-subscribe window used to start a capture the PC could not hear (the transport discards a write
   with no subscriber), and four seconds later the rig reported `NO REPLY` about a PC that never received
@@ -927,7 +927,7 @@
   attached peer that has gone quiet, not "nobody". If the peer really is silent the trigger goes out and `Err1`
   arrives four seconds later - a visible answer, where the old `Gone`-keyed refusal was a silent one.
 - **`Err1`-`Err4` keep their numbers and `Err0` is retired without reuse.** The changelog in `config.h` and
-  `docs/rig-state-machine-en.md` §11 say so, so a future fault can take the next free number without anyone
+  `docs/rig/rig-state-machine-en.md` §11 say so, so a future fault can take the next free number without anyone
   renumbering the faces an operator has learned. `FIRMWARE_VERSION` is `1.21` (1.20 was flashed).
 
 ## 2026-11-15
@@ -991,7 +991,7 @@
 - **Nine files moved and no pin did.** `docs/rig-state-machine-{en,zh}.md` (the event table, the matrix, the
   rules, the event list and section 10), `firmware/README.md` and `README-zh.md`, procurement section 4 and its
   acceptance table, SRS Table 2-3's display row, and `P3-17` in `PLAN.md`. `scripts/draw_wiring.py` and
-  `docs/rig-wiring.svg` did not change: the segment and common pins are the same fourteen, and the drawing is
+  `docs/figures/rig-wiring.svg` did not change: the segment and common pins are the same fourteen, and the drawing is
   about pins. Two more things moved with the audit: the OLED footer is `v1.13` rather than a session tally
   (there is no tally left in the state), and `CAPTURING` draws a row of six dots sharing the panel's phase,
   not three.
@@ -1237,7 +1237,7 @@
   The sensor and the shifter left the SRS, the data model, the procurement list, the architecture diagrams,
   the API contract, the prototype notes and the state machine together; section 5 of `procurement` now
   carries ten bar rows and section 10 of the state machine carries what each screen's bar does.
-  `docs/rig-wiring.svg` was rewritten by `scripts/draw_wiring.py`, and the wiring test now holds the table,
+  `docs/figures/rig-wiring.svg` was rewritten by `scripts/draw_wiring.py`, and the wiring test now holds the table,
   the drawing and `config.h` to each other for the bar's ten pins as well.
 - **`EVT TURBIDITY` was `E7`, and removing it moved the two timers up one number.** `CMD SCAN` is still
   `E10` - it was `E10` when it was added and it keeps that number - and the bar's own step is `E9`, because a
@@ -1287,7 +1287,7 @@
   own; `firmware/README.md` and `README-zh.md` were rewritten to the panel and to the OLED footer that
   actually exists; SRS Table 2-3's display row is the four-digit module and the status-LED row is gone;
   procurement section 5 carries the fourteen panel pins. `scripts/draw_wiring.py` was rewritten and
-  `docs/rig-wiring.svg` regenerated from it rather than edited, and `tests/test_wiring_document.py` now
+  `docs/figures/rig-wiring.svg` regenerated from it rather than edited, and `tests/test_wiring_document.py` now
   reads `SEGMENT_PINS` and `DIGIT_PINS` instead of the names that no longer exist.
 - **The 5 V rail now has no load, and that is a consequence worth writing down.** The lamps and the bar were
   its only loads; every pin the display uses is a GPIO and the segment resistors go to those pins, so the
@@ -1455,10 +1455,10 @@
 - **The wiring picture went into the repository, and the rule it bends was amended rather than ignored.**
   `CONTRIBUTING.md` said diagrams are Mermaid inside Markdown, never image files. Mermaid cannot show the
   order of a header's pins, and that order is what someone holding a jumper wire needs, so
-  `docs/rig-wiring.svg` is now the one exception - committed as **SVG, which is text**, beside
+  `docs/figures/rig-wiring.svg` is now the one exception - committed as **SVG, which is text**, beside
   `scripts/draw_wiring.py`, which regenerates it. A bitmap would have been a blob nobody can review or
   rebase; a picture with no generator would have been a copy that drifts silently.
-- **The exception is only defensible because it is tested.** `docs/rig-wiring.svg` is the **third** copy of
+- **The exception is only defensible because it is tested.** `docs/figures/rig-wiring.svg` is the **third** copy of
   the pin numbers (with `config.h` and the wiring table), so `tests/test_wiring_document.py` now parses the
   `USED` table out of the drawing script and holds it to the firmware as well. Without that, a pin could
   move in `config.h`, be fixed in the table, and still be drawn wrong - and the drawing is the copy a person
@@ -2293,7 +2293,7 @@
   `count_objects == 0`, which encoded "start over". Retry keeps the old meaning: the operator asking for
   the run again resets every item and drops the boxes. The two paths are different on purpose and the
   difference is now a comment on each.
-- **A five-day-old bilingual defect was found by the sweep and fixed.** `srs-zh.md` Table 4-1 listed nine
+- **A five-day-old bilingual defect was found by the sweep and fixed.** `docs/requirements/srs-zh.md` Table 4-1 listed nine
   entities against the English table's thirteen - it never got the four V1.5 rows. The pair passed every
   check, because `check-bilingual.py` compares headings and never table rows. The four rows were restored
   while the table was open; the check gap itself is recorded, not papered over.
@@ -2829,7 +2829,7 @@
   Checking one machine and reporting its absence as a blocker for someone else's work is how a
   scheduling problem gets invented.
 - **The training split is 85:15, and the `7:2:1` in that task was wrong.** Two different splits share
-  the word "split": the training split, where `docs/test-plan-en.md` §2 asks for 10–15 % validation and a
+  the word "split": the training split, where `docs/quality/test-plan-en.md` §2 asks for 10–15 % validation and a
   frozen test set of 500+, and the dataset-export feature (FR-M4-04), where 7:2:1 is the ratio the
   application writes at run time. The task copied the second onto the first. The existing 5671 / 1000 /
   1111 is therefore correct as it stands; what it lacks is a seed and a manifest, not a new ratio.
@@ -2937,9 +2937,9 @@
   history, matrix, and one annotated screenshot per screen — and its unit is **one UI element per row**,
   not one screen per row: a title, an input, a button, each described by how it looks and what it does,
   and each pointing at a numbered callout on the picture. The template workbook was read for its
-  structure and then deleted; the structure is recorded in `docs/handover-en.md` §3.6 so it does not
+  structure and then deleted; the structure is recorded in `docs/operations/handover-en.md` §3.6 so it does not
   have to be found again.
-- **`docs/handover-en.md` was rewritten as the acceptance list rather than a note.** It opens by naming
+- **`docs/operations/handover-en.md` was rewritten as the acceptance list rather than a note.** It opens by naming
   what already exists — the cheapest mistake on a Monday is rebuilding a skeleton that is already
   there — and every remaining item is paired with the check that settles it.
 - **`P2-10` done: `api.js` no longer calls any route provisional.** All 37 exported functions map to a
@@ -2986,7 +2986,7 @@
 - **Two of screen 6's charts cannot be fed by the contract.** Interception per day and corrections per
   class are drawn from arrays; the server returns totals. Against the server those two cards state the
   totals in words and say what breakdown is missing — lane B's call whether the contract grows.
-- **`P2-14` done: requirements traceability matrix.** `docs/traceability-en.md` and `-zh.md`, 13
+- **`P2-14` done: requirements traceability matrix.** `docs/quality/traceability-en.md` and `-zh.md`, 13
   screens, 106 element rows, each pointing at a numbered callout on a per-screen screenshot in
   `docs/images/traceability/` (compressed to 1.2 MB). The generator refuses to write unless every
   requirement cited is in SRS table 3-1, every screen has its image and every template has a section.
@@ -3170,7 +3170,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   execution and the same-frame comparison need a weight file that does not exist yet. Datasets and
   reports need something worse than effort: **the data model has no table for either**, and PATCH
   params has nowhere to persist. Four routes therefore say what is missing instead of pretending.
-- **The contract test is the one that will age well.** It parses `docs/api-contract-en.md` and fails
+- **The contract test is the one that will age well.** It parses `docs/design/api-contract-en.md` and fails
   when a route in the document is not mounted, so the contract stays the list of routes rather than a
   description of last week. It also asserts the count is 42 — a deliberate tripwire for the next
   person who edits one side only.
@@ -3203,7 +3203,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   exactly that token. The two events therefore never ran, and a pull request that passed on its own
   branch but broke an earlier one would have gone unnoticed. A schedule needs no secret and cannot
   expire, which is why it was chosen over a personal token.
-- **`docs/handover-en.md` now carries the work that changed hands**, with acceptance written as
+- **`docs/operations/handover-en.md` now carries the work that changed hands**, with acceptance written as
   checks rather than adjectives. The `P1-02` section opens by listing what already exists, because the
   most expensive mistake available on Monday is rebuilding it; the frontend section turns three
   opinions into two mechanical tests and one page change. Items are deleted when accepted — a handover
@@ -3294,7 +3294,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   brightness spread < 10 %.
 - **Order placed, nine items, ¥377.42**: JD eight (camera, glass tank, polarising sheet, ESP32-S3,
   level shifter, jumpers, 1660-hole breadboard, GH1.25-to-Dupont cable) and LCSC one (turbidity
-  module). `P0-03` ticked; the list is frozen in `docs/procurement-en.md`.
+  module). `P0-03` ticked; the list is frozen in `docs/operations/procurement-en.md`.
 - **Three items came off the draft at checkout.** The 405-hole breadboard, because the ESP32 and the
   shifter do not fit on it; the button, because a through-hole push button is already on hand; the
   tinned single-ended GH1.25 cable, because a tinned end has nothing to plug into. The draft had

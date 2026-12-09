@@ -20,10 +20,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ADR_DIR = ROOT / "docs" / "adr"
-ARCHITECTURE = (ROOT / "docs" / "architecture-en.md", ROOT / "docs" / "architecture-zh.md")
+ARCHITECTURE = (
+    ROOT / "docs" / "design" / "architecture-en.md",
+    ROOT / "docs" / "design" / "architecture-zh.md",
+)
 INDEX = (ROOT / "docs" / "INDEX-en.md", ROOT / "docs" / "INDEX-zh.md")
 
-LINK = re.compile(r"\]\(adr/([^)]+\.md)\)")
+LINK = re.compile(r"\]\((?:\.\./)?adr/([^)]+\.md)\)")
 RANGE = re.compile(r"`adr/01-(\d{2})`")
 
 

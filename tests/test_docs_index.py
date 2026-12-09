@@ -40,7 +40,7 @@ def test_the_repository_index_resolves() -> None:
 
 
 def test_a_reference_to_a_missing_document_is_reported(tmp_path: Path) -> None:
-    index = _index(tmp_path, "| read | `srs-en.md` | `no-such-document.md` |\n")
+    index = _index(tmp_path, "| read | `requirements/srs-en.md` | `no-such-document.md` |\n")
     problems = CHECK.analyse(index)
     assert len(problems) == 1
     assert "no-such-document.md" in problems[0]
@@ -54,13 +54,13 @@ def test_a_root_file_is_a_reference_like_any_other(tmp_path: Path) -> None:
 
 def test_the_pair_shorthand_expands_to_both_files(tmp_path: Path) -> None:
     """`srs-en/zh.md` names two files - the index's shorthand, not a route of its own."""
-    index = _index(tmp_path, "| read | `srs-en/zh.md` |\n")
+    index = _index(tmp_path, "| read | `requirements/srs-en/zh.md` |\n")
     assert CHECK.analyse(index) == []
     expanded = [
         candidate.relative_to(CHECK.ROOT).as_posix()
-        for candidate in CHECK.candidates("srs-en/zh.md")
+        for candidate in CHECK.candidates("requirements/srs-en/zh.md")
     ]
-    assert expanded == ["docs/srs-en.md", "docs/srs-zh.md"]
+    assert expanded == ["docs/requirements/srs-en.md", "docs/requirements/srs-zh.md"]
 
 
 def test_the_code_path_named_by_the_index_resolves(tmp_path: Path) -> None:

@@ -9,7 +9,7 @@ Two kinds of file are intermediate, and both are cleanup candidates once their m
   ever names one, so there is no reference to null.
 
 **Originals are never deleted.** `media_asset.file_path` names the captured frame; every file it names
-survives this script, and no option removes one - `docs/data-model-en.md` section 6 and FR-M2-05 both say
+survives this script, and no option removes one - `docs/design/data-model-en.md` section 6 and FR-M2-05 both say
 originals are not auto-deleted, and the column is NOT NULL, so the database cannot describe a frame
 without a file.
 

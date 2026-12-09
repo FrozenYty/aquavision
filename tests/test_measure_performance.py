@@ -4,7 +4,7 @@
 honest rather than duplicating it: a small throwaway run proves it seeds a database, prints the
 tables and exits 0 against the requirements' own budgets, and its single-frame half runs through the
 real route whenever torch and the delivered weights are here (otherwise that half is skipped with a
-reason - the number belongs to the deployment machine, docs/test-cases-en.md TC-PERF-01). A
+reason - the number belongs to the deployment machine, docs/quality/test-cases-en.md TC-PERF-01). A
 deliberately tiny budget proves the check can fail, which is the only way a PASS means anything. The
 percentile function is pinned directly so the reported P90 is the nearest-rank value the script
 documents, not an interpolation nobody defined.

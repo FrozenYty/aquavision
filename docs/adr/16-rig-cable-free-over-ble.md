@@ -4,7 +4,7 @@
 - **Date:** 2026-11-15
 - **Decides:** the question recorded as `P3-38` — how the finished rig reaches the PC with no cable, and
   whether the serial transport is deleted once the radio works. The states, timings and failure faces are the
-  contract in `docs/rig-transport-en.md` and `docs/rig-transport-zh.md`
+  contract in `docs/rig/rig-transport-en.md` and `docs/rig/rig-transport-zh.md`
 
 ## Context
 
@@ -105,7 +105,7 @@ serial build must keep working.
 
 ## Consequences
 
-- `docs/rig-transport-en.md` and `-zh.md` become the contract: the two state machines, both transition
+- `docs/rig/rig-transport-en.md` and `-zh.md` become the contract: the two state machines, both transition
   matrices, the timings with their measured-versus-assumed status, and the failure faces.
 - The firmware gains a BLE layer, a `Fault::Radio` and an `Err4` face, and `transport::begin()` has to be able
   to report a radio that did not start. The protocol layer, the parser, the keepalive and the five screens do

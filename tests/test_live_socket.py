@@ -1,4 +1,4 @@
-"""Hold web/static/js/live.js to the /ws/capture protocol in docs/api-contract-en.md §7.
+"""Hold web/static/js/live.js to the /ws/capture protocol in docs/design/api-contract-en.md §7.
 
 The client and the contract are written by different people; these checks make a mismatch fail the build
 instead of failing on stage. They read the files as text, the same way tests/test_api_js.py does.
@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIVE_JS = ROOT / "web" / "static" / "js" / "live.js"
 CAPTURE = ROOT / "web" / "templates" / "capture.html"
-CONTRACT = ROOT / "docs" / "api-contract-en.md"
+CONTRACT = ROOT / "docs" / "design" / "api-contract-en.md"
 
 # The message types §7 defines, in both directions.
 CONTRACT_TYPES = {"auth", "auth_ok", "start", "frame", "detect", "status", "stop"}

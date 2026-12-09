@@ -17,56 +17,57 @@
 | `docs/` | 其余全部 | 不会改——参照资料，每个都在 `-en` / `-zh` 成对出现 |
 
 `PLAN.md` 与 `PROGRESS.md` 放在根目录，因为它们天天在变；也正因如此，它们是线上唯一的两份单语文件。
-进入 `docs/` 之后，最快的路径是这张表：
+`docs/` 内按用途分组：`requirements/`、`design/`、`quality/`、`operations/`、`rig/`、
+`reports/`、`reference/`、`historical/`，旁边是 `adr/` 和 `figures/`；最快的路径是这张表：
 
 | 你想做的事 | 读这份 |
 |---|---|
 | 第一次进这个仓库 | `README.md`，然后 `CONTRIBUTING.md` |
-| 知道要做什么、怎么算过 | `srs-zh.md`——第 3 章需求、第 8 章验收 |
+| 知道要做什么、怎么算过 | `requirements/srs-zh.md`——第 3 章需求、第 8 章验收 |
 | 领一个任务 | `PLAN.md` 是契约，`PROGRESS.md` 说明它为什么动 |
-| 理解系统怎么分层 | `architecture-zh.md`，再看相关那篇 ADR |
-| 调接口或写接口 | `api-contract-zh.md` |
-| 把它跑起来、备份或恢复 | `runbook-zh.md` |
-| 打包并核对演示现场用品 | `demo-kit-card-zh.md` |
-| 按分钟排练受评演示 | `demo-script-zh.md` |
-| 知道每条验收项是已闭环、待人工还是未覆盖 | `acceptance-checklist-zh.md` |
-| 按书面基准自审提交物 | `self-audit-zh.md` |
-| 复现一个测试数字 | `test-report-zh.md` |
-| 复现或核查训练指标 | `training-report-zh.md` |
-| 加表加字段 | `data-model-zh.md` |
-| 买硬件、接线 | `procurement-zh.md` |
-| 知道原型展示什么 | `prototype-zh.md` |
-| 某个词该叫什么 | `glossary-en-zh.md` |
+| 理解系统怎么分层 | `design/architecture-zh.md`，再看相关那篇 ADR |
+| 调接口或写接口 | `design/api-contract-zh.md` |
+| 把它跑起来、备份或恢复 | `operations/runbook-zh.md` |
+| 打包并核对演示现场用品 | `operations/demo-kit-card-zh.md` |
+| 按分钟排练受评演示 | `operations/demo-script-zh.md` |
+| 知道每条验收项是已闭环、待人工还是未覆盖 | `quality/acceptance-checklist-zh.md` |
+| 按书面基准自审提交物 | `quality/self-audit-zh.md` |
+| 复现一个测试数字 | `quality/test-report-zh.md` |
+| 复现或核查训练指标 | `reports/training-report-zh.md` |
+| 加表加字段 | `design/data-model-zh.md` |
+| 买硬件、接线 | `operations/procurement-zh.md` |
+| 知道原型展示什么 | `historical/prototype-zh.md` |
+| 某个词该叫什么 | `reference/glossary-en-zh.md` |
 | 为什么当初这么定 | `adr/` |
-| 知道装置在任何情况下会做什么 | `rig-state-machine-zh.md` |
-| 知道装置怎么在无线缆的情况下抵达 PC | `rig-transport-zh.md` |
+| 知道装置在任何情况下会做什么 | `rig/rig-state-machine-zh.md` |
+| 知道装置怎么在无线缆的情况下抵达 PC | `rig/rig-transport-zh.md` |
 
 ## 二、文档地图
 
 | 文档 | 回答什么 | 什么时候会变 | 维护人 |
 |---|---|---|---|
-| `srs-en/zh.md` | 系统做什么、怎么验收 | 需求条目或验收项变化 | @FrozenYty |
-| `architecture-en/zh.md` | 分层、依赖方向、运行时模型 | 形状变化时，不是改代码时 | @FrozenYty |
-| `design-en/zh.md` | 八个模块、每个设计问题由哪份文档回答、ER 图 | 模块边界或表集合变化 | @FrozenYty |
-| `api-contract-en/zh.md` | 路径、封装、错误码、WebSocket | 接口或字段变化 | @Gtechson |
-| `data-model-en/zh.md` | 表、字段、索引、文件落盘 | 加表或加字段 | @Gtechson |
-| `test-plan-en/zh.md` | 测试分层、数据集、指标、缺陷分级 | 指标或验收项变化 | @IkeaFyj |
-| `prototype-en/zh.md` | 11-06 走查展示什么，逐屏说明 | 原型被正式切片取代 | @chemflowers |
-| `traceability-en/zh.md` | 原型每个界面逐元素追踪到 SRS 表 3-1 | 界面或元素变化、或状态变化 | @chemflowers |
-| `procurement-en/zh.md` | 买什么、为什么买这些、怎么验收 | 换硬件 | @FrozenYty |
-| `copy-review-en/zh.md` | 界面文案的审阅结论，按页面 | 文案重写或页面集合变化 | @FrozenYty |
-| `handover-en/zh.md` | 交接出去的工作，以及它必须达到的标准 | 有事项关闭或新增 | @FrozenYty |
-| `rig-state-machine-en/zh.md` | 每一个状态与事件组合的结果 | 新增状态或事件时 |
-| `rig-transport-en/zh.md` | 两端的 BLE 层、两张迁移矩阵、时序，以及失败时的面孔 | 新增一种传输、一个 BLE 状态或一个超时 | @FrozenYty |
-| `runbook-en/zh.md` | 启动、备份、恢复、轮换密钥、升级 schema、读日志 | 部署步骤变化，或迁移机制到位时 | @FrozenYty | @FrozenYty |
-| `demo-kit-card-en/zh.md` | 现场用品清单、房间摆放顺序、到场检查，第一次彩排逐项打勾 | 用品、检查项或布置变化时 | @FrozenYty |
-| `demo-script-en/zh.md` | 八分钟受评演示、故障那句与十个问题 | 步骤、页面、问题或幻灯片变化时 | @IkeaFyj |
-| `test-cases-en/zh.md` | 每条验收项一条用例，以及怎么跑 | 验收项变化，或某条用例被执行 | @IkeaFyj |
-| `acceptance-checklist-en/zh.md` | 每条验收项一行，旁边是证据与状态 | 验收项变化，或证据移动时 | @IkeaFyj |
-| `self-audit-en/zh.md` | 按书面基准逐条自审提交物，并列出审计发现的缺陷 | 基准或交付物变化时 | @IkeaFyj |
-| `test-report-en/zh.md` | 跑了什么、通过了什么、跳过了什么及原因、每个缺陷的级别 | 再次跑测试套件，或某条验收用例变化时 | @IkeaFyj |
-| `training-report-en/zh.md` | 七项指标的总体与逐类结果、消融、复现性未达标、评估台账 | 新增训练记录，或交付版本变化时 | @Gtechson |
-| `glossary-en-zh.md` | 每个概念的唯一叫法 | 出现新概念 | @FrozenYty |
+| `requirements/srs-en/zh.md` | 系统做什么、怎么验收 | 需求条目或验收项变化 | @FrozenYty |
+| `design/architecture-en/zh.md` | 分层、依赖方向、运行时模型 | 形状变化时，不是改代码时 | @FrozenYty |
+| `design/design-en/zh.md` | 八个模块、每个设计问题由哪份文档回答、ER 图 | 模块边界或表集合变化 | @FrozenYty |
+| `design/api-contract-en/zh.md` | 路径、封装、错误码、WebSocket | 接口或字段变化 | @Gtechson |
+| `design/data-model-en/zh.md` | 表、字段、索引、文件落盘 | 加表或加字段 | @Gtechson |
+| `quality/test-plan-en/zh.md` | 测试分层、数据集、指标、缺陷分级 | 指标或验收项变化 | @IkeaFyj |
+| `historical/prototype-en/zh.md` | 11-06 走查展示什么，逐屏说明 | 原型被正式切片取代 | @chemflowers |
+| `quality/traceability-en/zh.md` | 原型每个界面逐元素追踪到 SRS 表 3-1 | 界面或元素变化、或状态变化 | @chemflowers |
+| `operations/procurement-en/zh.md` | 买什么、为什么买这些、怎么验收 | 换硬件 | @FrozenYty |
+| `historical/copy-review-en/zh.md` | 界面文案的审阅结论，按页面 | 文案重写或页面集合变化 | @FrozenYty |
+| `operations/handover-en/zh.md` | 交接出去的工作，以及它必须达到的标准 | 有事项关闭或新增 | @FrozenYty |
+| `rig/rig-state-machine-en/zh.md` | 每一个状态与事件组合的结果 | 新增状态或事件时 |
+| `rig/rig-transport-en/zh.md` | 两端的 BLE 层、两张迁移矩阵、时序，以及失败时的面孔 | 新增一种传输、一个 BLE 状态或一个超时 | @FrozenYty |
+| `operations/runbook-en/zh.md` | 启动、备份、恢复、轮换密钥、升级 schema、读日志 | 部署步骤变化，或迁移机制到位时 | @FrozenYty | @FrozenYty |
+| `operations/demo-kit-card-en/zh.md` | 现场用品清单、房间摆放顺序、到场检查，第一次彩排逐项打勾 | 用品、检查项或布置变化时 | @FrozenYty |
+| `operations/demo-script-en/zh.md` | 八分钟受评演示、故障那句与十个问题 | 步骤、页面、问题或幻灯片变化时 | @IkeaFyj |
+| `quality/test-cases-en/zh.md` | 每条验收项一条用例，以及怎么跑 | 验收项变化，或某条用例被执行 | @IkeaFyj |
+| `quality/acceptance-checklist-en/zh.md` | 每条验收项一行，旁边是证据与状态 | 验收项变化，或证据移动时 | @IkeaFyj |
+| `quality/self-audit-en/zh.md` | 按书面基准逐条自审提交物，并列出审计发现的缺陷 | 基准或交付物变化时 | @IkeaFyj |
+| `quality/test-report-en/zh.md` | 跑了什么、通过了什么、跳过了什么及原因、每个缺陷的级别 | 再次跑测试套件，或某条验收用例变化时 | @IkeaFyj |
+| `reports/training-report-en/zh.md` | 七项指标的总体与逐类结果、消融、复现性未达标、评估台账 | 新增训练记录，或交付版本变化时 | @Gtechson |
+| `reference/glossary-en-zh.md` | 每个概念的唯一叫法 | 出现新概念 | @FrozenYty |
 | `adr/01-17` | 为什么这样定、什么时候该重审 | 不改写，只被新 ADR 取代 | 该篇作者 |
 | `PLAN.md` | 阶段、任务、门禁 | 任务交付或重新划范围 | 全员 |
 | `PROGRESS.md` | 发生了什么、为什么动 | 持续追加，只追加 | 干活的人 |
@@ -100,13 +101,8 @@
 
 ## 五、还不存在的文档
 
-有意留白，到该出现的阶段再写：
-
-| 文档 | 出现阶段 |
-|---|---|
-| 指标报告 | P4-04 |
-
-早写等于写两遍。
+没有：训练报告已随 P4-04 交付，提交自审已随 P4-16 交付。新增文档仍须在创建它的同一个提交里
+登记到本索引。
 
 ## 六、让这页保持诚实
 

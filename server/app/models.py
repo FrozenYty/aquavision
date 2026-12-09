@@ -1,6 +1,6 @@
 """The fourteen tables of the data model, as SQLAlchemy declarative models (P1-01).
 
-The field-by-field dictionary in docs/data-model-en.md §3 is the source of truth;
+The field-by-field dictionary in docs/design/data-model-en.md §3 is the source of truth;
 every column here is transcribed from it, in dictionary order. Types follow §2:
 snake_case tables, <entity>_id primary keys, BIGINT / TIMESTAMP / SMALLINT 0-1
 booleans, SMALLINT enum codes (never a database ENUM), NUMERIC for ratios and

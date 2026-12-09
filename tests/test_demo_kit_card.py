@@ -13,8 +13,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 PAIR = {
-    "en": REPO / "docs" / "demo-kit-card-en.md",
-    "zh": REPO / "docs" / "demo-kit-card-zh.md",
+    "en": REPO / "docs" / "operations" / "demo-kit-card-en.md",
+    "zh": REPO / "docs" / "operations" / "demo-kit-card-zh.md",
 }
 
 #: The eight PLAN P4-18 items: the English name in the ticket, the Chinese name the card uses.
@@ -57,8 +57,8 @@ def ticked_item_names(language: str) -> list[str]:
 
 
 def test_the_card_exists_in_both_languages() -> None:
-    assert PAIR["en"].is_file(), "docs/demo-kit-card-en.md is missing"
-    assert PAIR["zh"].is_file(), "docs/demo-kit-card-zh.md is missing"
+    assert PAIR["en"].is_file(), "docs/operations/demo-kit-card-en.md is missing"
+    assert PAIR["zh"].is_file(), "docs/operations/demo-kit-card-zh.md is missing"
 
 
 def test_every_plan_item_has_its_own_tick_box() -> None:

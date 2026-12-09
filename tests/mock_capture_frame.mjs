@@ -1,6 +1,6 @@
 // P3-36: the mock capture page draws a live frame, and the invitation only when none exists.
 //
-// The figure of the capture page (docs/images/traceability/p03-capture.png) shows a running
+// The figure of the capture page (docs/figures/traceability/p03-capture.png) shows a running
 // session: a frame from the mock with its boxes, the quality ring, the strip and the session
 // row. This drives the real capture page script, the real live.js and the real mock API in
 // Node - only the DOM and the clock are replaced - so the promise the page makes in its empty
