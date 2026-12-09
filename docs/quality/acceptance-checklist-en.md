@@ -13,7 +13,7 @@ The question after a defence is not "did it work" but "which item has what behin
 
 | Field | Meaning |
 |---|---|
-| AC | The acceptance id from SRS Table 8-1 (`docs/requirements/srs-en.md` §8.1); the table is sorted by it |
+| AC | The acceptance id from SRS Table 8-1 (`docs/spec/srs-en.md` §8.1); the table is sorted by it |
 | SRS criterion | The item's sentence, compressed to one line; the SRS is still the authority |
 | Case | The case or cases in `docs/quality/test-cases-en.md` that serve the item |
 | Evidence | The test file, document section or demo minute that proves it today |
@@ -30,7 +30,7 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 | AC-03 | A disabled account cannot sign in and its history stays searchable; duplicate phone numbers are refused. | TC-ACC-01, TC-ACC-02 | `tests/test_accounts.py::test_a_duplicate_identifier_is_refused_with_the_message`; disabling, signing in and reading the history back is manual (TC-ACC-01) | manual |
 | AC-04 | A review traces to operator, time and before/after values; no endpoint deletes a log entry. | TC-AUD-01, TC-AUD-02 | `tests/test_review_versions.py::test_two_submissions_appear_newest_first_with_their_counts_and_authors`; walking the contract for a deleting route is manual (TC-AUD-02) | manual |
 | AC-05 | With capture stopped there is no source; a clock skew over 5 s is refused; a duplicate frame stores once. | TC-CAP-01, TC-CAP-02, TC-CAP-03 | `tests/test_ws_capture.py::test_a_server_without_a_camera_closes_with_1011`; `tests/test_api_skeleton.py::test_detect_frame_rejects_a_frame_that_never_came_through_capture`, `::test_a_frame_with_a_skewed_clock_is_refused`, `::test_capture_scores_the_frame_and_is_idempotent` | closed |
-| AC-06 | Six captures ten minutes apart produce six batches; a failed capture marks its run failed. | TC-CAP-04, TC-CAP-05 | `tests/test_schedule.py::test_six_firings_produce_six_batches_at_the_interval` and `::test_an_unavailable_device_fails_that_batch_with_its_reason_and_the_schedule_goes_on`; the schedule is off by default and turned on with `AV_SCHEDULE_*` (`docs/operations/runbook-en.md` §12) | closed |
+| AC-06 | Six captures ten minutes apart produce six batches; a failed capture marks its run failed. | TC-CAP-04, TC-CAP-05 | `tests/test_schedule.py::test_six_firings_produce_six_batches_at_the_interval` and `::test_an_unavailable_device_fails_that_batch_with_its_reason_and_the_schedule_goes_on`; the schedule is off by default and turned on with `AV_SCHEDULE_*` (`docs/delivery/runbook-en.md` §12) | closed |
 | AC-07 | A defocused frame scores below 60 and stays out of the queue; retake frames are marked as their own record. | TC-CAP-06, TC-CAP-07 | queue half: `tests/test_batch_quality.py`, `tests/test_capture.py::test_flat_frame_is_a_retake`, `tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`; retake marking has no writer: `server/app/routers/capture.py` stores `is_retake=0` | open |
 | AC-08 | Four filters combine; a batch drills into its frames; ticked frames become the job. | TC-CAP-08 | `tests/test_frames_filters.py::test_the_four_filters_combine_as_an_intersection`, `::test_the_total_counts_the_filtered_set_not_the_page`; `tests/test_batch_selection.py` (the case's `Not implemented` clause, closed in P4-05) | closed |
 | AC-09 | Cleanup nulls the references and frees disk; originals survive under the default policy. | TC-CAP-09 | `scripts/cleanup_retention.py`; `tests/test_cleanup_retention.py` (delivered after the cases were written) | closed |
@@ -60,7 +60,7 @@ A case's own `Not asserted` note stays in the case and is not repeated here; the
 | AC-33 | De-duplicated counts deviate from a hand count by at most 15 %. | TC-ALG-04 | not measured: no labelled tank clip exists, and the test split cannot stand in (`../reports/training-report-en.md` §9) | manual |
 | AC-34 | Single frame end to end within 1.5 s on GPU; list endpoints P90 within 2 s. | TC-PERF-01, TC-PERF-02 | `python scripts/measure_performance.py --detect-only` and `--list-only` print the numbers on the deployment machine; `tests/test_measure_performance.py` holds the script's arithmetic, not the machine's speed | manual |
 | AC-35 | The matrix covers all 29 requirements, each with an acceptance item; the documents are complete. | TC-DOC-01, TC-DOC-02 | `scripts/check-ac-coverage.py` (ownership and a named test); the matrix walk and the SRS §7.3 walk are manual (TC-DOC-01, TC-DOC-02) | manual |
-| AC-36 | The capture-to-report chain runs live without interruption; the iteration loop can be described and its key steps shown. | TC-DEMO-01, TC-DEMO-02 | `docs/operations/demo-script-en.md` §4 (0:50–6:50) and its closing paragraph on the iteration loop; the three rehearsals (`PLAN.md` P4-07) | manual |
+| AC-36 | The capture-to-report chain runs live without interruption; the iteration loop can be described and its key steps shown. | TC-DEMO-01, TC-DEMO-02 | `docs/delivery/demo-script-en.md` §4 (0:50–6:50) and its closing paragraph on the iteration loop; the three rehearsals (`PLAN.md` P4-07) | manual |
 
 ## 4. Open rows
 
@@ -76,7 +76,7 @@ The case verdicts were established on 2026-11-12 by reading the tests. Eight row
 |---|---|---|---|
 | `AC-08` | automated, with `Not implemented: carrying a frame selection into job creation` | `tests/test_batch_selection.py` | P4-05, 11-28 |
 | `AC-09` | uncovered | `scripts/cleanup_retention.py`, `tests/test_cleanup_retention.py` | P3-08, 11-27 |
-| `AC-20` | uncovered | `tests/test_stats_windows.py`, `tests/test_stats_view.py`; `docs/design/api-contract-en.md` §6 lists `GET /api/stats/sites` | P3-02, 11-29 |
+| `AC-20` | uncovered | `tests/test_stats_windows.py`, `tests/test_stats_view.py`; `docs/spec/api-contract-en.md` §6 lists `GET /api/stats/sites` | P3-02, 11-29 |
 | `AC-21` | uncovered | `tests/stats_view.mjs`, run by `tests/test_stats_view.py` | P3-02's statistics work |
 | `AC-22` | manual | `tests/test_report_dashboard_agree.py` | P3-07, 11-28 |
 | `AC-26` | manual | `tests/test_class_thresholds.py` | P3-15, 11-16 |
@@ -87,9 +87,9 @@ The case verdicts were established on 2026-11-12 by reading the tests. Eight row
 
 - `python scripts/check-ac-coverage.py` exits 0: every one of the 36 items is owned by a task and every task that claims one names a test that exists.
 - Each id appears exactly once as a row: `grep -cE '^\| AC-[0-9]{2} \|' docs/quality/acceptance-checklist-en.md` prints 36, and the same command on the Chinese file prints 36.
-- Every test path named in the Evidence column exists in `tests/`; the demo minutes named in section 3 are marks in `docs/operations/demo-script-en.md` §4.
+- Every test path named in the Evidence column exists in `tests/`; the demo minutes named in section 3 are marks in `docs/delivery/demo-script-en.md` §4.
 - The pair passes `python scripts/check-bilingual.py`, and both files are listed in `docs/INDEX-en.md` and `docs/INDEX-zh.md`.
 
 ## 7. What this page does not do
 
-It does not run the cases, own them, or replace the rehearsal. It does not claim a state for a metric row whose evidence does not exist: AC-30's evidence arrived on 12-08 and §5 records the change, while AC-31 and AC-33 stay `manual` with their miss and their missing measurement named. It is the evidence index behind `PLAN.md` P4-06, and the demo's minutes are the ones in `docs/operations/demo-script-en.md`.
+It does not run the cases, own them, or replace the rehearsal. It does not claim a state for a metric row whose evidence does not exist: AC-30's evidence arrived on 12-08 and §5 records the change, while AC-31 and AC-33 stay `manual` with their miss and their missing measurement named. It is the evidence index behind `PLAN.md` P4-06, and the demo's minutes are the ones in `docs/delivery/demo-script-en.md`.

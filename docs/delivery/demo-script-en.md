@@ -3,7 +3,7 @@
 > Chinese version: [demo-script-zh.md](demo-script-zh.md). This file is the source of truth.
 > Owner: @IkeaFyj · Revisit when: a rehearsal changes a step, a page, a question or a slide
 
-One judged run, eight minutes, one injected failure, ten answers. The clock in section 4 is cumulative: a rehearsal is timed against it, and a step that starts late is a defect in this script or in the system, never in the room. The plan that owns the three rehearsals is `PLAN.md` P4-07; the kit and the room are `docs/operations/demo-kit-card-en.md`; the commands are `docs/operations/runbook-en.md`; what may be claimed afterwards is `docs/quality/test-cases-en.md`. This page adds no command and no kit item of its own — it only says what to say while those are used.
+One judged run, eight minutes, one injected failure, ten answers. The clock in section 4 is cumulative: a rehearsal is timed against it, and a step that starts late is a defect in this script or in the system, never in the room. The plan that owns the three rehearsals is `PLAN.md` P4-07; the kit and the room are `docs/delivery/demo-kit-card-en.md`; the commands are `docs/delivery/runbook-en.md`; what may be claimed afterwards is `docs/quality/test-cases-en.md`. This page adds no command and no kit item of its own — it only says what to say while those are used.
 
 ## 1. The one rule
 
@@ -13,13 +13,13 @@ Eight minutes is the bound and seven minutes fifty seconds is the target: the la
 
 | Clock | What happens | Evidence |
 |---|---|---|
-| −10:00 | The kit is ticked line by line with a pen, not from memory | `docs/operations/demo-kit-card-en.md` §1–§3 |
-| −8:00 | The offline database copy is restored and one frame opens | kit card §3; `docs/operations/runbook-en.md` §5 |
+| −10:00 | The kit is ticked line by line with a pen, not from memory | `docs/delivery/demo-kit-card-en.md` §1–§3 |
+| −8:00 | The offline database copy is restored and one frame opens | kit card §3; `docs/delivery/runbook-en.md` §5 |
 | −7:00 | The camera answers at its enumerated USB index (1920×1080, 5 fps) and the lens-side polariser is on | `python scripts/probe_exposure.py --index N` (procurement §3: the index moves) |
-| −6:00 | The service is started from the repository root | `docs/operations/runbook-en.md` §3 |
+| −6:00 | The service is started from the repository root | `docs/delivery/runbook-en.md` §3 |
 | −5:00 | Radio off, 100 % zoom, demo resolution, no console error | `PLAN.md` P4-19 |
 | −4:00 | Every page in the run is opened once and signed in | `PLAN.md` P4-14 |
-| −3:00 | Lamp on USB, one socket free, spare cable taped to the table | `docs/operations/demo-kit-card-en.md` §2 |
+| −3:00 | Lamp on USB, one socket free, spare cable taped to the table | `docs/delivery/demo-kit-card-en.md` §2 |
 | −1:00 | Phone away; this script and the card on the table; clock started | this page |
 
 ## 3. The minute budget
@@ -74,19 +74,19 @@ The recovery sentence is: "Back in twenty-five seconds — the session restarted
 
 ### Q1 — Why BLE and not Wi-Fi?
 
-The network at the site is a campus one, either WPA2-Enterprise or a browser portal, and the ESP32 can join neither: the first wants an 802.1X supplicant, an identity, a certificate and a clock, the second wants a browser. BLE asks for no network, no SSID and no password, and the serial build stays as the fallback, so a dead radio costs a cable rather than the demonstration. Evidence: `docs/adr/0016-rig-cable-free-over-ble.md` §Context and §Decision; `docs/adr/0017-drop-storm-and-err0-retired.md`; `docs/rig/rig-transport-en.md`; `tests/test_rig_ble.py`, `tests/test_rig_link.py`.
+The network at the site is a campus one, either WPA2-Enterprise or a browser portal, and the ESP32 can join neither: the first wants an 802.1X supplicant, an identity, a certificate and a clock, the second wants a browser. BLE asks for no network, no SSID and no password, and the serial build stays as the fallback, so a dead radio costs a cable rather than the demonstration. Evidence: `docs/adr/0016-rig-cable-free-over-ble.md` §Context and §Decision; `docs/adr/0017-drop-storm-and-err0-retired.md`; `docs/spec/rig-transport-en.md`; `tests/test_rig_ble.py`, `tests/test_rig_link.py`.
 
 ### Q2 — Why Markdown and not Word or PDF?
 
-The repository's documents and the generated inspection report are both Markdown; the Word, PDF and Excel formats in SRS §7.3 are conversion targets for what is handed to the supervisor, and nothing is converted unless it is asked for, so there is one kept copy instead of two that drift (SRS §7.3 and change record V1.6). The download route serves the stored Markdown itself, so the file a panel opens is the one whose figures were checked. Evidence: `docs/requirements/srs-en.md` §7.3; `docs/design/api-contract-en.md` `GET /api/reports/{report_code}/file`; `tests/test_reports_route.py`.
+The repository's documents and the generated inspection report are both Markdown; the Word, PDF and Excel formats in SRS §7.3 are conversion targets for what is handed to the supervisor, and nothing is converted unless it is asked for, so there is one kept copy instead of two that drift (SRS §7.3 and change record V1.6). The download route serves the stored Markdown itself, so the file a panel opens is the one whose figures were checked. Evidence: `docs/spec/srs-en.md` §7.3; `docs/spec/api-contract-en.md` `GET /api/reports/{report_code}/file`; `tests/test_reports_route.py`.
 
 ### Q3 — Why SQLite and PostgreSQL both?
 
-SRS §2.5 names PostgreSQL 14 for the single Linux deployment server; SQLite is the zero-install default that lets a clone and CI run without a database service, and `DB_DSN` is the only switch between them (`docs/design/architecture-en.md` §7–§8). The tables are one SQLAlchemy declaration, so the schema is not written twice; the dialect cost is recorded where it bites — SQLite has no row locks, which is why a task's frames are assigned in `detect_task_item` (ADR 0012). Evidence: `docs/design/architecture-en.md` §7–§8; `docs/operations/runbook-en.md` §3 and §5; `docs/adr/0012-detect-task-items.md`; `docs/quality/test-plan-en.md` §4.
+SRS §2.5 names PostgreSQL 14 for the single Linux deployment server; SQLite is the zero-install default that lets a clone and CI run without a database service, and `DB_DSN` is the only switch between them (`docs/spec/architecture-en.md` §7–§8). The tables are one SQLAlchemy declaration, so the schema is not written twice; the dialect cost is recorded where it bites — SQLite has no row locks, which is why a task's frames are assigned in `detect_task_item` (ADR 0012). Evidence: `docs/spec/architecture-en.md` §7–§8; `docs/delivery/runbook-en.md` §3 and §5; `docs/adr/0012-detect-task-items.md`; `docs/quality/test-plan-en.md` §4.
 
 ### Q4 — How is a frame's day decided?
 
-Every calendar question — the frame id's day, its `frames/<site>/<YYYYMMDD>/` folder, a date filter, a statistics bucket, a report period, retention age — is answered in one configured zone, `AV_TIMEZONE`, defaulting to `Asia/Shanghai`; the database stores UTC (ADR 0014). A capture at 03:00 Beijing is stored as the previous UTC day but belongs to its own local day, and one module, `server/app/timebase.py`, owns the arithmetic. The boundary bug this replaced is written in the ADR with the two queries that disagreed. Evidence: `docs/adr/0014-the-time-basis.md`; `docs/operations/runbook-en.md` §10; `tests/test_time_basis.py`, `tests/test_stats_windows.py`, `tests/test_report_dashboard_agree.py`.
+Every calendar question — the frame id's day, its `frames/<site>/<YYYYMMDD>/` folder, a date filter, a statistics bucket, a report period, retention age — is answered in one configured zone, `AV_TIMEZONE`, defaulting to `Asia/Shanghai`; the database stores UTC (ADR 0014). A capture at 03:00 Beijing is stored as the previous UTC day but belongs to its own local day, and one module, `server/app/timebase.py`, owns the arithmetic. The boundary bug this replaced is written in the ADR with the two queries that disagreed. Evidence: `docs/adr/0014-the-time-basis.md`; `docs/delivery/runbook-en.md` §10; `tests/test_time_basis.py`, `tests/test_stats_windows.py`, `tests/test_report_dashboard_agree.py`.
 
 ### Q5 — What happens when the model cannot load?
 
@@ -94,11 +94,11 @@ The server still starts and every page that does not need inference still works.
 
 ### Q6 — Why four classes?
 
-Sea cucumber, sea urchin and scallop are the marine ranch's commercial species, and starfish is the scallop's main predator; all four are annotated in DUO, so the labels were reusable (SRS §3.5). The marine-debris class was removed in V1.3 because no public labels existed and in-house data could not support an independent metric for it. Evidence: `docs/requirements/srs-en.md` §2.6 and §3.5, change record V1.3; `scripts/prepare_dataset.py`; `tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`.
+Sea cucumber, sea urchin and scallop are the marine ranch's commercial species, and starfish is the scallop's main predator; all four are annotated in DUO, so the labels were reusable (SRS §3.5). The marine-debris class was removed in V1.3 because no public labels existed and in-house data could not support an independent metric for it. Evidence: `docs/spec/srs-en.md` §2.6 and §3.5, change record V1.3; `scripts/prepare_dataset.py`; `tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`.
 
 ### Q7 — How is quality scored, and why 60?
 
-Sharpness (Laplacian variance), brightness (mean) and colour cast (channel mean difference) are weighted 0.5, 0.3 and 0.2 into a 0–100 score; below the pass mark the frame is stored but not queued, and the capture page shows the three meters (SRS FR-M2-03, Table 3-8). Sixty is the SRS's policy number, not a tuned one: it is the default in `server/app/config.py`, exposed as `quality_threshold` in the range 0–100 and read when a frame is captured, so an operator change binds the next frame (`docs/operations/runbook-en.md` §10). Evidence: `server/app/vision/quality.py`; `docs/requirements/srs-en.md` Table 3-8; `tests/test_capture.py::test_flat_frame_is_a_retake`; `tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`.
+Sharpness (Laplacian variance), brightness (mean) and colour cast (channel mean difference) are weighted 0.5, 0.3 and 0.2 into a 0–100 score; below the pass mark the frame is stored but not queued, and the capture page shows the three meters (SRS FR-M2-03, Table 3-8). Sixty is the SRS's policy number, not a tuned one: it is the default in `server/app/config.py`, exposed as `quality_threshold` in the range 0–100 and read when a frame is captured, so an operator change binds the next frame (`docs/delivery/runbook-en.md` §10). Evidence: `server/app/vision/quality.py`; `docs/spec/srs-en.md` Table 3-8; `tests/test_capture.py::test_flat_frame_is_a_retake`; `tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`.
 
 ### Q8 — What is not built?
 
@@ -110,7 +110,7 @@ The contract lists 50 operations, and one test compares that table with the app'
 
 ### Q10 — What happens if the camera or rig dies on stage?
 
-The same prepared move as section 5: the page states that the live link died and it has fallen back to polling, the cable goes back, the session is restarted, and if the camera does not re-enumerate the recorded-frame path `scripts/demo.py` prints the same slice from a recorded frame. The rig keeps a `rig-serial` build that needs a cable and no radio, so a misbehaving BLE link costs thirty seconds and a spare cable rather than the demonstration (ADR 0016 and ADR 0017). Automatic fallback is real now (`P3-12`): the page keeps polling the session's newest frame when the socket dies, and says so; the recovery is the presenter's two clicks only to bring the camera back. Evidence: `PLAN.md`'s P4 risk table and P3-12; `docs/operations/runbook-en.md` §9; `scripts/demo.py`; `docs/adr/0016-rig-cable-free-over-ble.md`; `tests/test_rig_link.py`.
+The same prepared move as section 5: the page states that the live link died and it has fallen back to polling, the cable goes back, the session is restarted, and if the camera does not re-enumerate the recorded-frame path `scripts/demo.py` prints the same slice from a recorded frame. The rig keeps a `rig-serial` build that needs a cable and no radio, so a misbehaving BLE link costs thirty seconds and a spare cable rather than the demonstration (ADR 0016 and ADR 0017). Automatic fallback is real now (`P3-12`): the page keeps polling the session's newest frame when the socket dies, and says so; the recovery is the presenter's two clicks only to bring the camera back. Evidence: `PLAN.md`'s P4 risk table and P3-12; `docs/delivery/runbook-en.md` §9; `scripts/demo.py`; `docs/adr/0016-rig-cable-free-over-ble.md`; `tests/test_rig_link.py`.
 
 ## 7. Slide outline
 
@@ -118,8 +118,8 @@ The same prepared move as section 5: the page states that the live link died and
 |---|---|---|---|
 | 1 | Title | One tank frame becomes a reviewed, counted, downloadable report | `docs/figures/traceability/p02-home.png` |
 | 2 | The problem | Counting by eye cannot be audited, and a detector alone cannot be trusted | SRS §1.2 and §2.3 |
-| 3 | The four classes | Three commercial species and their predator, already labelled in DUO | `docs/requirements/srs-en.md` §3.5 |
-| 4 | Architecture | Browser, FastAPI, one worker, SQLite or PostgreSQL, USB camera, optional BLE rig | `docs/design/architecture-en.md` §2 diagram |
+| 3 | The four classes | Three commercial species and their predator, already labelled in DUO | `docs/spec/srs-en.md` §3.5 |
+| 4 | Architecture | Browser, FastAPI, one worker, SQLite or PostgreSQL, USB camera, optional BLE rig | `docs/spec/architecture-en.md` §2 diagram |
 | 5 | Capture | A frame is scored before it is counted; below 60 it is stored and kept out | `docs/figures/traceability/p03-capture.png`; demo 1:35 |
 | 6 | Detection | The model draws the boxes; no model means 501, never an invented box | `p06-result-detail.png`; `test_detection_without_weights_says_why` |
 | 7 | Review | A correction is a new version with a before/after log, not an overwrite | `p07-review.png`; `tests/test_review_versions.py` |
@@ -133,8 +133,8 @@ The screenshots are the tracked ones under `docs/images/traceability/`; the file
 
 ## 8. What this script does not own
 
-- The kit list, the room order and the arrival checks: `docs/operations/demo-kit-card-en.md`.
-- The commands and the recovery procedures: `docs/operations/runbook-en.md`.
+- The kit list, the room order and the arrival checks: `docs/delivery/demo-kit-card-en.md`.
+- The commands and the recovery procedures: `docs/delivery/runbook-en.md`.
 - What is proven and how a case is run: `docs/quality/test-cases-en.md`.
 - The three rehearsals, the eight-minute bound and the injected failure: `PLAN.md` P4-07.
 - The five screens' drill, the page profile and the offline check: `PLAN.md` P4-14 and P4-19.

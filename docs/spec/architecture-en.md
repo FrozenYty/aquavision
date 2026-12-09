@@ -99,7 +99,7 @@ One process, five concerns:
 | Detection | On demand: one frame from `POST /api/detect/frames/{id}`, a batch through the worker pool, or the live socket at its `detect_interval_ms` | The live socket keeps capture and inference at their own rates; see ADR 0003 |
 | Batch jobs | Fixed thread pool, 2 workers | No Celery, no Redis; task state lives in PostgreSQL |
 | API | Sync `def` handlers, run by FastAPI in its thread pool, plus one WebSocket route | Serves REST; `/ws/capture` streams the live feed as api-contract §7 defines it, and polling is only the fallback when the socket cannot be served |
-| Rig link | One reader thread plus one keepalive thread, started only when `AV_RIG_PORT` is set or `AV_RIG_TRANSPORT=ble` | The board is optional; a machine without one is not degraded. The link's states and the keepalive rule are in `docs/rig/rig-state-machine-en.md` §9; the two wires are in `docs/rig/rig-transport-en.md` |
+| Rig link | One reader thread plus one keepalive thread, started only when `AV_RIG_PORT` is set or `AV_RIG_TRANSPORT=ble` | The board is optional; a machine without one is not degraded. The link's states and the keepalive rule are in `docs/spec/rig-state-machine-en.md` §9; the two wires are in `docs/spec/rig-transport-en.md` |
 
 **Detection rate is not the display rate on the live socket.** The page asks for a frame rate in its
 `start` message (10 fps in the client) and a detection interval (`detect_interval_ms`, 300 ms by

@@ -1,6 +1,6 @@
 // Mock data for the pages beyond the prototype walk-through (P-05, P-08, P-09, P-11, P-12, P-13).
 // Hand-set and fixed, like fixtures.js: a demo that changes on every reload looks broken.
-// Every route these pages call is in docs/design/api-contract-en.md §6. The field names below are older
+// Every route these pages call is in docs/spec/api-contract-en.md §6. The field names below are older
 // than the contract and do not all match the server's; each page aligns them when it moves to real
 // data, which is when a mismatch would actually show.
 

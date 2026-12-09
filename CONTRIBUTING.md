@@ -109,7 +109,7 @@ negotiated. Comments and docstrings are English.
 - Deliverables carry a version, not a date: `srs-v1.4.docx`. Things that **cannot** be committed - a vendor
 document that forbids republication, a binary original - live outside the repository, and no shared document
 names where they are (§6).
-- Design documents come in pairs: `docs/design/architecture-en.md` and `docs/design/architecture-zh.md`, with English as
+- Design documents come in pairs: `docs/spec/architecture-en.md` and `docs/spec/architecture-zh.md`, with English as
   the source of truth. `README.md` / `README-zh.md` follow the same rule.
 - **An English document carries no Chinese prose.** Describe the part, not its Chinese brand name:
   “8-channel bidirectional level shifter” rather than the shop listing title. Product names,

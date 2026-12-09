@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 API_JS = ROOT / "web" / "static" / "js" / "api.js"
 MOCK_JS = ROOT / "web" / "static" / "mock" / "index.js"
 RESULT_PAGE = ROOT / "web" / "templates" / "result-detail.html"
-CONTRACT = ROOT / "docs" / "design" / "api-contract-en.md"
+CONTRACT = ROOT / "docs" / "spec" / "api-contract-en.md"
 
 NODE = shutil.which("node")
 if NODE is None and os.environ.get("CI"):

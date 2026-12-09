@@ -2,7 +2,7 @@
 """Rig over BLE bench check: connect time, a forty-byte line, an outage, and twenty cycles.
 
 **The connect time is the one number the design could not reason out.** Every other timing in
-`docs/rig/rig-transport-en.md` §9 is a firmware constant, arithmetic or a decision; the twenty-second scan and
+`docs/spec/rig-transport-en.md` §9 is a firmware constant, arithmetic or a decision; the twenty-second scan and
 connect budgets come from a platform observation and not from a stopwatch, and the document says so in the
 table. This tool is the measurement that replaces it - five connects from a cold start, each printed rather
 than averaged, so a worst case can be seen instead of an average that hides it.

@@ -1,7 +1,7 @@
 // The only module that talks HTTP. Pages call the named functions below, never fetch().
 // While USE_MOCK is true, requests are answered by ../mock/ in the same envelope as the server.
 //
-// Every function maps to a route in docs/design/api-contract-en.md §6; tests/test_api_js.py holds both
+// Every function maps to a route in docs/spec/api-contract-en.md §6; tests/test_api_js.py holds both
 // that claim and the absence of any "not in the contract yet" marker. API calls are arrow functions
 // that call request(); session helpers are plain function declarations, so the test can tell them apart.
 

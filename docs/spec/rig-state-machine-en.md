@@ -329,7 +329,7 @@ is not one either: the number matches by coincidence, not by construction.
 
 The rig now has **three** machines, and the third one exists because the first two cannot answer one
 question between them: **is a PC expected right now?** The BLE layer knows whether a subscriber is listening
-(`docs/rig/rig-transport-en.md` §3-§5); the protocol layer knows whether one has spoken for ten seconds (§2).
+(`docs/spec/rig-transport-en.md` §3-§5); the protocol layer knows whether one has spoken for ten seconds (§2).
 "A subscriber that has gone quiet" is not the same fact as "nobody has arrived", and the protocol layer
 cannot tell them apart because `Gone` is the word it uses for both. The presentation layer reads the two and
 owns exactly one thing: which face the two screens draw. It is **not a merge** - the BLE layer and the
@@ -349,7 +349,7 @@ not "broken".** `WAITING` says what is true: the rig is ready and there is no PC
 |---|---|
 | `Pairing` | Nobody is listening: no central, or a central that has not enabled notifications |
 | `Live` | A subscriber is listening - whatever the protocol layer's `Alive`/`Gone` says at that moment |
-| `RadioFault` | The radio would not start - its only cause (`docs/rig/rig-transport-en.md` §5 rule 5) |
+| `RadioFault` | The radio would not start - its only cause (`docs/spec/rig-transport-en.md` §5 rule 5) |
 
 | # | Event | Source |
 |---|---|---|
@@ -532,7 +532,7 @@ the input that produces it, there is none - look for the state bug instead.
 rig that has not managed to advertise simply sits on `WAITING` with `APP` turning. That is honest - nobody
 is listening yet - and it is why the face is a wait rather than a fault: the radio stack is alive, it just
 has not got a message out. `Err4` is reserved for a stack that refused to start, which is its only cause
-(`docs/rig/rig-transport-en.md` §5 rule 5); a link that keeps dropping is answered by `Advertising` and
+(`docs/spec/rig-transport-en.md` §5 rule 5); a link that keeps dropping is answered by `Advertising` and
 `WAITING`, not by a fault. The cost is that a permanently mute radio is invisible on the glass, which is
 acceptable only because it is written down here.
 

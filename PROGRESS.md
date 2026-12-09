@@ -30,8 +30,8 @@
   API after activating the version; the online row is `v8n-A3`. Its reading: A3's mAP@0.5 gain
   (+0.0038) is smaller than `E0-repeat`'s seed-43 gain (+0.0054) and its mAP@0.5:0.95 edge over the
   repeat is +0.00014, so A3 is equivalent to E0 within the seed spread - now stated in the report.
-  Its one minor finding is outside this lane: `README.md`, `README-zh.md`, `docs/operations/handover-en.md` and
-  `docs/operations/handover-zh.md` still describe `v8n-E0-exploratory` as the delivered and online version and
+  Its one minor finding is outside this lane: `README.md`, `README-zh.md`, `docs/delivery/handover-en.md` and
+  `docs/delivery/handover-zh.md` still describe `v8n-E0-exploratory` as the delivered and online version and
   imply a clean clone sees boxes without the inference stack; reported to lane A, not fixed here.
   The report's ledger
   now counts the audit's own read (10; 12 with the two pre-campaign evaluations).
@@ -45,7 +45,7 @@
   table, and the exclusion. The report document and its bilingual pair follow once the
   reproducibility run lands.
 
-- **P4-04 delivered: the training report records all seven metrics and every miss.** `docs/reports/training-report-en.md`
+- **P4-04 delivered: the training report records all seven metrics and every miss.** `docs/quality/training-report-en.md`
   and its Chinese pair (indexed in both INDEX files) carry the seven SRS metrics for the delivered
   A3 - AL-01 0.8439 pass, AL-02 0.6482 pass, AL-03 chlamys 0.5622 miss, AL-04 +0.0039 against +0.03
   miss, AL-05 97.8 % pass, AL-06 +0.0 % pass, AL-07 not measured (no labelled tank clip) - the
@@ -714,7 +714,7 @@
   1.24 already do: `Err0` and the `OFFLINE`/`NoLink` faces are gone, a disconnect returns to
   `Advertising` instead of counting towards `Fault`, and `Err4` has exactly one cause - the radio
   would not start. The proofs are `firmware/main/src/config.h`'s 1.21/1.24 changelog and
-  `FIRMWARE_VERSION`, `docs/rig/rig-transport-en.md` §5 rule 5,
+  `FIRMWARE_VERSION`, `docs/spec/rig-transport-en.md` §5 rule 5,
   `tests/test_rig_presentation.py::test_there_is_no_drop_storm_rule`, and the 11-16 entries below;
   ADR 0016 itself is untouched, because an accepted record is superseded rather than edited.
   `docs/INDEX-en.md` and `docs/INDEX-zh.md`, both READMEs and §10 of both architecture documents
@@ -735,7 +735,7 @@
   `frames/live/`, never touches a `file_path` original, and prints every action; seven cases run on a
   temporary root, and runbook §11 describes what the operator sees.
 
-- **P4-18 demo kit card: the kit has a page, and the rehearsal has something to tick.** `docs/operations/demo-kit-card-en.md`
+- **P4-18 demo kit card: the kit has a page, and the rehearsal has something to tick.** `docs/delivery/demo-kit-card-en.md`
   and `-zh.md` are one printed page each: the eight items PLAN names as their own tick boxes, the order the
   room is laid out in, the arrival checks (camera at index 1, the §5 `VACUUM INTO` copy and its frames,
   power, cables), and the first-rehearsal instruction that the first run is from the card alone.
@@ -824,7 +824,7 @@
   onto the eight business modules, lists which document owns which design question, carries the
   entity-relationship model as Mermaid (fourteen entities, sixteen keys, keys only), and names the one task
   that would prove the delivered script. Rebuilding the field list from the code also found six places where
-  `docs/design/data-model-en.md` describes something the code does not; they are recorded in design §5 and handed to that
+  `docs/spec/data-model-en.md` describes something the code does not; they are recorded in design §5 and handed to that
   document's owner rather than edited from another lane. `check-bilingual`, `check-language` and
   `check-paths` pass.
 
@@ -895,7 +895,7 @@
   like any other, the panel says `WAITING`, and the judgement that a particular link is not working stays
   with the PC, which has the attempt budget and the only view of why. `dropTimes`, `dropIndex`, both
   `BLE_DROP_STORM_*` constants and the `Fault` target they reached are gone; the absence is written down in
-  `docs/rig/rig-transport-en.md` §5 rule 5 so it is not reintroduced.
+  `docs/spec/rig-transport-en.md` §5 rule 5 so it is not reintroduced.
 - **`Live` now means "a subscriber is listening", and the button reads that same condition.** A press in the
   attach-to-subscribe window used to start a capture the PC could not hear (the transport discards a write
   with no subscriber), and four seconds later the rig reported `NO REPLY` about a PC that never received
@@ -927,7 +927,7 @@
   attached peer that has gone quiet, not "nobody". If the peer really is silent the trigger goes out and `Err1`
   arrives four seconds later - a visible answer, where the old `Gone`-keyed refusal was a silent one.
 - **`Err1`-`Err4` keep their numbers and `Err0` is retired without reuse.** The changelog in `config.h` and
-  `docs/rig/rig-state-machine-en.md` §11 say so, so a future fault can take the next free number without anyone
+  `docs/spec/rig-state-machine-en.md` §11 say so, so a future fault can take the next free number without anyone
   renumbering the faces an operator has learned. `FIRMWARE_VERSION` is `1.21` (1.20 was flashed).
 
 ## 2026-11-15
@@ -2293,7 +2293,7 @@
   `count_objects == 0`, which encoded "start over". Retry keeps the old meaning: the operator asking for
   the run again resets every item and drops the boxes. The two paths are different on purpose and the
   difference is now a comment on each.
-- **A five-day-old bilingual defect was found by the sweep and fixed.** `docs/requirements/srs-zh.md` Table 4-1 listed nine
+- **A five-day-old bilingual defect was found by the sweep and fixed.** `docs/spec/srs-zh.md` Table 4-1 listed nine
   entities against the English table's thirteen - it never got the four V1.5 rows. The pair passed every
   check, because `check-bilingual.py` compares headings and never table rows. The four rows were restored
   while the table was open; the check gap itself is recorded, not papered over.
@@ -2937,9 +2937,9 @@
   history, matrix, and one annotated screenshot per screen — and its unit is **one UI element per row**,
   not one screen per row: a title, an input, a button, each described by how it looks and what it does,
   and each pointing at a numbered callout on the picture. The template workbook was read for its
-  structure and then deleted; the structure is recorded in `docs/operations/handover-en.md` §3.6 so it does not
+  structure and then deleted; the structure is recorded in `docs/delivery/handover-en.md` §3.6 so it does not
   have to be found again.
-- **`docs/operations/handover-en.md` was rewritten as the acceptance list rather than a note.** It opens by naming
+- **`docs/delivery/handover-en.md` was rewritten as the acceptance list rather than a note.** It opens by naming
   what already exists — the cheapest mistake on a Monday is rebuilding a skeleton that is already
   there — and every remaining item is paired with the check that settles it.
 - **`P2-10` done: `api.js` no longer calls any route provisional.** All 37 exported functions map to a
@@ -3170,7 +3170,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   execution and the same-frame comparison need a weight file that does not exist yet. Datasets and
   reports need something worse than effort: **the data model has no table for either**, and PATCH
   params has nowhere to persist. Four routes therefore say what is missing instead of pretending.
-- **The contract test is the one that will age well.** It parses `docs/design/api-contract-en.md` and fails
+- **The contract test is the one that will age well.** It parses `docs/spec/api-contract-en.md` and fails
   when a route in the document is not mounted, so the contract stays the list of routes rather than a
   description of last week. It also asserts the count is 42 — a deliberate tripwire for the next
   person who edits one side only.
@@ -3203,7 +3203,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   exactly that token. The two events therefore never ran, and a pull request that passed on its own
   branch but broke an earlier one would have gone unnoticed. A schedule needs no secret and cannot
   expire, which is why it was chosen over a personal token.
-- **`docs/operations/handover-en.md` now carries the work that changed hands**, with acceptance written as
+- **`docs/delivery/handover-en.md` now carries the work that changed hands**, with acceptance written as
   checks rather than adjectives. The `P1-02` section opens by listing what already exists, because the
   most expensive mistake available on Monday is rebuilding it; the frontend section turns three
   opinions into two mechanical tests and one page change. Items are deleted when accepted — a handover
@@ -3294,7 +3294,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   brightness spread < 10 %.
 - **Order placed, nine items, ¥377.42**: JD eight (camera, glass tank, polarising sheet, ESP32-S3,
   level shifter, jumpers, 1660-hole breadboard, GH1.25-to-Dupont cable) and LCSC one (turbidity
-  module). `P0-03` ticked; the list is frozen in `docs/operations/procurement-en.md`.
+  module). `P0-03` ticked; the list is frozen in `docs/delivery/procurement-en.md`.
 - **Three items came off the draft at checkout.** The 405-hole breadboard, because the ESP32 and the
   shifter do not fit on it; the button, because a through-hole push button is already on hand; the
   tinned single-ended GH1.25 cable, because a tinned end has nothing to plug into. The draft had

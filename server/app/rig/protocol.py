@@ -1,7 +1,7 @@
 """The serial grammar of the rig link, as pure functions.
 
 The firmware's protocol is documented in `firmware/README.md` and the rules behind it in
-`docs/rig/rig-state-machine-en.md`. This module only translates lines: parsing turns one received line into
+`docs/spec/rig-state-machine-en.md`. This module only translates lines: parsing turns one received line into
 an event, the writers turn a decision into one outgoing line. No threads, no ports, no state — which is
 what lets the interesting parts be tested without a board.
 """

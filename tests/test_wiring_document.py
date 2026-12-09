@@ -1,6 +1,6 @@
 """The wiring document and the firmware must name the same pins.
 
-`docs/operations/procurement-en.md` section 5 tells a person which ESP32 terminal each wire goes to; the same numbers
+`docs/delivery/procurement-en.md` section 5 tells a person which ESP32 terminal each wire goes to; the same numbers
 are in `firmware/main/src/config.h`, which is the only place the firmware reads them. If one moves and the
 other does not, the symptom is a rig that **is** wired correctly and behaves as if it is not — the most
 expensive kind of fault to find, because each document looks right on its own.
@@ -22,8 +22,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 CONFIG = REPO / "firmware" / "main" / "src" / "config.h"
 PAIR = [
-    REPO / "docs" / "operations" / "procurement-en.md",
-    REPO / "docs" / "operations" / "procurement-zh.md",
+    REPO / "docs" / "delivery" / "procurement-en.md",
+    REPO / "docs" / "delivery" / "procurement-zh.md",
 ]
 DRAWING = REPO / "scripts" / "draw_wiring.py"
 

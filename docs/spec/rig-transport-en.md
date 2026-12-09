@@ -347,7 +347,7 @@ that is merely quiet is no longer a face.
 there is no fault to report, so the OLED shows `WAITING` - drawn by the same `drawStatusFace` as
 `RADIO FAULT`, with the headline changed and no animation - and the panel draws `APP` with its fourth
 digit turning through the six rim segments; that is the `Pairing` face of the presentation layer
-(`docs/rig/rig-state-machine-en.md` §11). It is also why the first connection no longer flips the panel to
+(`docs/spec/rig-state-machine-en.md` §11). It is also why the first connection no longer flips the panel to
 `READY` as though a press had caused it: the panel was already showing a waiting rig, and what changes is
 the face. **`Pairing` covers the attach-to-subscribe window too**, because `Live` keys on the BLE layer's
 `Streaming` and not on the connection: a central that has connected but not enabled notifications cannot

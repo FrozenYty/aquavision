@@ -24,7 +24,7 @@ SHELL_NOTE = {"zh": "（含公共外壳）", "en": " (and the shared shell)"}
 
 
 def srs_names(lang: str) -> dict[str, str]:
-    text = (DOCS / "requirements" / f"srs-{lang}.md").read_text(encoding="utf-8")
+    text = (DOCS / "spec" / f"srs-{lang}.md").read_text(encoding="utf-8")
     section = text[text.index("### 5.2") : text.index("### 5.3")]
     return dict(re.findall(r"^\| (P-\d\d) \| ([^|]+?) \|", section, flags=re.M))
 

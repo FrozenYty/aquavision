@@ -108,7 +108,7 @@ on `P2-20` and real targets in front of the camera; `PLAN.md` keeps `P2-20` open
 `P2-07` is delivered: `tests/test_api_skeleton.py` asserts the envelope, the guards and the documented
 payload shape of every P0 route, and `tests/test_api_js.py` mirrors the contract for the client's
 exports. The suite runs on SQLite with no database server. **Do not weaken either test.** The rule
-behind them: test what `docs/design/api-contract-en.md` promises, not the framework.
+behind them: test what `docs/spec/api-contract-en.md` promises, not the framework.
 
 ## 3. For Sun Jianheng — the interface
 
@@ -119,7 +119,7 @@ with the backend lane).
 ### 3.1 `api.js` tells the truth (task `P2-10`)
 
 The client is honest about the contract: `api.js` carries no `provisional` markers, every exported
-function maps to a route in `docs/design/api-contract-en.md` §6, and `tests/test_api_js.py` fails if either
+function maps to a route in `docs/spec/api-contract-en.md` §6, and `tests/test_api_js.py` fails if either
 claim stops holding. Three contract routes still have no frontend caller (`auth/me`, `tasks/{id}`,
 `detect/frames`) — they are listed for the backend, not to be invented. `compare/frames` gained its
 caller on the result-detail page (`P4-10`).
@@ -172,7 +172,7 @@ What it is checked against:
 |---|---|
 | Every prototype screen is covered | Every file in `web/templates/` appears as a module in the matrix |
 | The images are real | Every path referenced under `docs/images/traceability/` exists in the repository |
-| The requirement ids are real | Every `FR-Mx-xx` cited exists in `docs/requirements/srs-en.md` Table 3-1 |
+| The requirement ids are real | Every `FR-Mx-xx` cited exists in `docs/spec/srs-en.md` Table 3-1 |
 | A reader can follow it | Someone who has not seen the app finds three named elements on their screenshots |
 
 ### 3.7 One page name per page (task `P2-18`)
@@ -194,7 +194,7 @@ and page names, requirement names, routes and table names are separate things.
 
 ### 3.8 The copy review
 
-`docs/historical/copy-review-zh.md` records the findings. The three priority items and the P2-18 batch are closed —
+`docs/archive/copy-review-zh.md` records the findings. The three priority items and the P2-18 batch are closed —
 sidebar group names, statistics subtitles and the dashboard KPI prefixes — and §6 of that document
 records each decision. What remains is optional polish, listed in its §4.
 
