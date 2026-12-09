@@ -136,6 +136,14 @@ runs/                 training output: checkpoints, logs, predictions
   `data/`: that directory is the runtime data root and moves with `AV_DATA_DIR`, so a tracked artefact
   there would be a file whose address changes with configuration.
 
+- **Caches live under `.cache/`, and they are ignored.** `pyproject.toml` points pytest at
+  `.cache/pytest` and ruff at `.cache/ruff`; `tests/conftest.py` puts test scratch in `.cache/tests`;
+  `firmware/main/platformio.ini` puts PlatformIO's core, build and libdeps trees in
+  `.cache/platformio/`. Python's `__pycache__` cannot be redirected by a repository setting: set
+  `PYTHONPYCACHEPREFIX` to the absolute path of `.cache/pycache` in the shell, or run
+  `python scripts/clean_caches.py --apply` after a session. The cleanup script never touches `data/`,
+  `models/`, `.git/` or source.
+
 Size is a consequence, not a target. What decides is whether a file needs to share history with the
 code:
 

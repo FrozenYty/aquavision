@@ -146,6 +146,7 @@ docs/delivery/         运行手册、采购、交接、演示卡片与脚本
 docs/archive/          原型与文案审查（阶段记录）
 docs/adr/              架构决策记录
 docs/figures/          追溯截图与接线图
+.cache/                本地缓存（忽略：pytest、ruff、测试、PlatformIO）
 scripts/     数据集准备、训练、数据库初始化、文档检查（见 scripts/README.md）
 server/      FastAPI 后端——接口，以及从这个版本起的页面
 web/         静态前端页面

@@ -158,6 +158,7 @@ docs/delivery/         runbook, procurement, handover, demo kit and script
 docs/archive/          prototype and copy review (phase records)
 docs/adr/              architecture decision records
 docs/figures/          traceability images and the wiring diagram
+.cache/                ignored local caches (pytest, ruff, tests, PlatformIO)
 scripts/     dataset preparation, training, database setup, document checks (see scripts/README.md)
 server/      FastAPI backend — the API and, from this release, the pages
 web/         static frontend pages

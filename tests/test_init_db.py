@@ -1,6 +1,6 @@
 """Schema creation and species seeding (P1-01).
 
-The tests run against a SQLite file under tests/tmp (the conftest replacement
+The tests run against a SQLite file under .cache/tests (the conftest replacement
 for tmp_path): the DDL is plain SQLAlchemy and behaves identically on SQLite
 and PostgreSQL, while keeping CI free of a database server. The script itself
 is also run as a subprocess, because PLAN.md words the acceptance as
