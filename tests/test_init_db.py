@@ -4,7 +4,7 @@ The tests run against a SQLite file under .cache/tests (the conftest replacement
 for tmp_path): the DDL is plain SQLAlchemy and behaves identically on SQLite
 and PostgreSQL, while keeping CI free of a database server. The script itself
 is also run as a subprocess, because PLAN.md words the acceptance as
-"scripts/init_db.py runs" — not "the functions under it".
+"scripts/maintenance/init_db.py runs" — not "the functions under it".
 """
 
 from __future__ import annotations
@@ -87,7 +87,12 @@ def test_script_runs_on_an_empty_database(tmp_path: Path):
     """The acceptance test, word for word: the script runs and four classes are seeded."""
     db = tmp_path / "empty.db"
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "init_db.py"), "--dsn", f"sqlite:///{db}"],
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "maintenance" / "init_db.py"),
+            "--dsn",
+            f"sqlite:///{db}",
+        ],
         capture_output=True,
         text=True,
         check=False,
@@ -109,7 +114,12 @@ def test_script_creates_the_missing_database_directory(tmp_path: Path):
     assert not db.parent.exists()
 
     result = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "init_db.py"), "--dsn", f"sqlite:///{db}"],
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "maintenance" / "init_db.py"),
+            "--dsn",
+            f"sqlite:///{db}",
+        ],
         capture_output=True,
         text=True,
         check=False,
@@ -147,7 +157,7 @@ def test_init_db_adds_a_missing_index_to_an_existing_database(tmp_path: Path):
     """A database created before the index was declared gets it from the deployment command."""
     db = tmp_path / "existing.db"
     dsn = f"sqlite:///{db}"
-    command = [sys.executable, str(ROOT / "scripts" / "init_db.py"), "--dsn", dsn]
+    command = [sys.executable, str(ROOT / "scripts" / "maintenance" / "init_db.py"), "--dsn", dsn]
     first = subprocess.run(command, capture_output=True, text=True, check=False)
     assert first.returncode == 0, first.stderr
 

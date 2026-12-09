@@ -149,7 +149,7 @@ without their prefix and one that does not exist at all, and because the setting
 keys, following it produced a server that started and silently ignored its configuration:
 
 ```
-DB_DSN=postgresql://...            # no AV_ prefix: scripts/init_db.py reads the same name
+DB_DSN=postgresql://...            # no AV_ prefix: scripts/maintenance/init_db.py reads the same name
 AV_JWT_SECRET=<long random string> # default is public; /api/health reports whether it is still default
 AV_JWT_HOURS=8
 AV_DATA_DIR=data
@@ -170,7 +170,7 @@ AV_DEMO_ENABLED=0                  # 1 enables POST /api/demo/reset, which clear
 
 Two things `.env` does not do, both learned the hard way: the file is resolved against the **process
 working directory**, so a `.env` at the repository root is invisible to a server started from `server/`;
-and `scripts/init_db.py` does not read it at all, only the process environment. Set the variables in the
+and `scripts/maintenance/init_db.py` does not read it at all, only the process environment. Set the variables in the
 shell instead if that is simpler.
 
 No path, port or threshold is hard-coded in business code, with one exception: the quality threshold

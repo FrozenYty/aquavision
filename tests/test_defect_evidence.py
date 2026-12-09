@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-SCRIPT = REPO / "scripts" / "check-defect-evidence.py"
+SCRIPT = REPO / "scripts" / "checks" / "check-defect-evidence.py"
 PLAN = (REPO / "PLAN.md").read_text(encoding="utf-8")
 
 #: The one entry the log marks closed first (the needs-retake frame major); the mutations below are
@@ -27,7 +27,7 @@ CLOSED_TEST = "tests/test_batch_quality.py"
 
 
 def _load_check():
-    """Import `scripts/check-defect-evidence.py`, whose filename cannot be imported as a module."""
+    """Import `scripts/checks/check-defect-evidence.py`, whose filename cannot be imported as a module."""
     spec = importlib.util.spec_from_file_location("check_defect_evidence", SCRIPT)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

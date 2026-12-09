@@ -14,7 +14,7 @@ enough to catch the two ways this rots - a test that was renamed, and a claim th
 
 The 11-11 audit found 14 of the 36 items traced, which is why this exists.
 
-Usage: python scripts/check-ac-coverage.py
+Usage: python scripts/checks/check-ac-coverage.py
 Exit code: 0 when every item is owned and every claim names existing evidence, 1 otherwise.
 """
 
@@ -24,7 +24,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 SRS = ROOT / "docs" / "spec" / "srs-en.md"
 PLAN = ROOT / "PLAN.md"
 

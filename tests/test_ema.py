@@ -1,4 +1,4 @@
-"""Tests for scripts/ema.py (P4-02 E2).
+"""Tests for scripts/training/ema.py (P4-02 E2).
 
 The attention block must preserve channels and be deterministic; the wrapper must leave the head's
 output contract (and its attributes the loss reads) untouched. These need torch and ultralytics, so
@@ -15,7 +15,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "training"))
 
 import ema  # noqa: E402
 

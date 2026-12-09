@@ -1,4 +1,4 @@
-"""Tests for scripts/freeze_dataset.py (P4-01a).
+"""Tests for scripts/data/freeze_dataset.py (P4-01a).
 
 The snapshot is the one artefact every later number inherits. Two rules are asserted here, because
 both can fail silently and neither is visible in a directory listing:
@@ -19,7 +19,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "data"))
 
 import freeze_dataset as freeze  # noqa: E402
 

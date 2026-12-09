@@ -1,6 +1,6 @@
 """The performance-measurement script runs, reports, and can go red (P3-10, AC-34).
 
-`scripts/measure_performance.py` is the committed measurement behind AC-34. These tests keep it
+`scripts/maintenance/measure_performance.py` is the committed measurement behind AC-34. These tests keep it
 honest rather than duplicating it: a small throwaway run proves it seeds a database, prints the
 tables and exits 0 against the requirements' own budgets, and its single-frame half runs through the
 real route whenever torch and the delivered weights are here (otherwise that half is skipped with a
@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-SCRIPT = REPO / "scripts" / "measure_performance.py"
+SCRIPT = REPO / "scripts" / "maintenance" / "measure_performance.py"
 MODELS = REPO / "models"
 
 

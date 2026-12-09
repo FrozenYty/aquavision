@@ -9,9 +9,9 @@ clone reset, which is a large cost for a stray line — so it is cheaper to refu
 Checked in CI rather than only in a local hook: hooks are not installed by default, and the person who
 needs the check most is the one who never installed it.
 
-    python scripts/check-commit-messages.py                    # origin/main..HEAD
-    python scripts/check-commit-messages.py --range a1b2c3..HEAD
-    python scripts/check-commit-messages.py --all              # every commit reachable from HEAD
+    python scripts/checks/check-commit-messages.py                    # origin/main..HEAD
+    python scripts/checks/check-commit-messages.py --range a1b2c3..HEAD
+    python scripts/checks/check-commit-messages.py --all              # every commit reachable from HEAD
 """
 
 from __future__ import annotations

@@ -10,7 +10,7 @@ import pytest
 
 
 def test_a_broken_page_fails_the_browser_drill(tmp_path):
-    path = Path(__file__).resolve().parents[1] / "scripts/demo_dry_run.py"
+    path = Path(__file__).resolve().parents[1] / "scripts/demo/demo_dry_run.py"
     spec = importlib.util.spec_from_file_location("demo_dry_run", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

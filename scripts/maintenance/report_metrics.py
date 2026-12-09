@@ -29,11 +29,11 @@ measured miss can be reported honestly; without the flag the refusal stands.
 The text carries no timestamp, so a test may compare it byte for byte.
 
 Usage:
-    python scripts/report_metrics.py --runs tests/fixtures/experiments.json
-    python scripts/report_metrics.py --db sqlite:///data/app.db --json data/metrics.json
-    python scripts/report_metrics.py --db sqlite:///data/app.db \
+    python scripts/maintenance/report_metrics.py --runs tests/fixtures/experiments.json
+    python scripts/maintenance/report_metrics.py --db sqlite:///data/app.db --json data/metrics.json
+    python scripts/maintenance/report_metrics.py --db sqlite:///data/app.db \
         --per-class models/v8n-A3/metrics.json --per-class-run A3
-    python scripts/report_metrics.py                      # DB_DSN, or the dev database default
+    python scripts/maintenance/report_metrics.py                      # DB_DSN, or the dev database default
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT / "server") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "server"))
 

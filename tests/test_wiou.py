@@ -1,4 +1,4 @@
-"""Tests for scripts/wiou.py (P4-02 E3).
+"""Tests for scripts/training/wiou.py (P4-02 E3).
 
 The loss is the experiment, so the tests pin the published formulas rather than a shape: r must be
 the paper's non-monotonic beta / (delta * alpha ** (beta - delta)), R_WIoU must use the smallest
@@ -17,7 +17,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "training"))
 
 import wiou  # noqa: E402
 

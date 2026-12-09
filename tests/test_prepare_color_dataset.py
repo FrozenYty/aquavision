@@ -1,4 +1,4 @@
-"""Tests for scripts/prepare_color_dataset.py (P4-02 E1).
+"""Tests for scripts/data/prepare_color_dataset.py (P4-02 E1).
 
 The corrected copy must keep the frames and labels and apply the operator; choosing frames is the
 frozen snapshot's job and must not happen here.
@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "data"))
 
 import prepare_color_dataset as prep  # noqa: E402
 

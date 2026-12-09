@@ -39,41 +39,41 @@ jobs:
         run: ruff format --check .
 
       - name: Bilingual documents in sync
-        run: python scripts/check-bilingual.py
+        run: python scripts/checks/check-bilingual.py
 
       - name: No Chinese in English documents
-        run: python scripts/check-language.py
+        run: python scripts/checks/check-language.py
 
       - name: Progress log well formed
-        run: python scripts/check-progress.py
+        run: python scripts/checks/check-progress.py
 
       - name: No machine-specific paths
-        run: python scripts/check-paths.py
+        run: python scripts/checks/check-paths.py
 
       - name: Every decision record is listed
-        run: python scripts/check-adr-index.py
+        run: python scripts/checks/check-adr-index.py
 
       - name: Plan tasks belong to their phase and gates come last
-        run: python scripts/check-plan.py
+        run: python scripts/checks/check-plan.py
 
       - name: Mermaid diagrams parse
-        run: python scripts/check-mermaid.py
+        run: python scripts/checks/check-mermaid.py
 
       - name: Acceptance coverage
-        run: python scripts/check-ac-coverage.py
+        run: python scripts/checks/check-ac-coverage.py
 
       - name: Closed defects name their regression check
-        run: python scripts/check-defect-evidence.py
+        run: python scripts/checks/check-defect-evidence.py
 
       - name: The document index resolves
-        run: python scripts/check-index.py
+        run: python scripts/checks/check-index.py
 
       - name: No tool is credited as a co-author
         if: github.event_name == 'pull_request'
-        run: python scripts/check-commit-messages.py --range "origin/${{ github.base_ref }}..HEAD"
+        run: python scripts/checks/check-commit-messages.py --range "origin/${{ github.base_ref }}..HEAD"
 
       - name: Frontend asset budget
-        run: python scripts/check-frontend-budget.py
+        run: python scripts/checks/check-frontend-budget.py
 
       - name: Tests
         run: |
@@ -181,7 +181,7 @@ jobs:
           exit "${status}"
 
       - name: Verify the schema (P4-13)
-        run: python scripts/verify_mysql_schema.py
+        run: python scripts/maintenance/verify_mysql_schema.py
 
       - name: Print the schema evidence
         if: always()

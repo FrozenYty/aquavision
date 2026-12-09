@@ -10,9 +10,9 @@ it, because ADR 0013 makes that column portable: the row is read on whichever ma
 database, and an absolute path would silently work on only the one that wrote it.
 
 Usage:
-    python scripts/register_model.py [models/<version_name>]
-    python scripts/register_model.py [models/<version_name>] --no-activate
-    python scripts/register_model.py --metrics runs/.../metrics.json --weights runs/.../best.pt
+    python scripts/maintenance/register_model.py [models/<version_name>]
+    python scripts/maintenance/register_model.py [models/<version_name>] --no-activate
+    python scripts/maintenance/register_model.py --metrics runs/.../metrics.json --weights runs/.../best.pt
 """
 
 from __future__ import annotations
@@ -22,14 +22,14 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "server"))
 
 from app.db import Base, dsn_from_env, engine_from_dsn  # noqa: E402
 from app.models import ModelVersion  # noqa: E402
 from sqlalchemy import select, update  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 
 #: SRS section 4 delivers these together, and ADR 0013 tracks exactly these three.
 DELIVERED_FILES = ("best.pt", "labels.txt", "metrics.json")

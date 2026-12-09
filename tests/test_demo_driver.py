@@ -1,6 +1,6 @@
 """The demo driver runs the slice for real (P4-12).
 
-`scripts/demo.py` is the one command a rehearsal uses, so the test runs it as a subprocess against the
+`scripts/demo/demo.py` is the one command a rehearsal uses, so the test runs it as a subprocess against the
 throwaway database it creates and checks the numbers it printed against the rows the API actually
 wrote. A driver that stops running a step, or prints a number the database disagrees with, fails here.
 
@@ -27,7 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 CONDA_ENV = "aquavision"
-DRIVER = ROOT / "scripts" / "demo.py"
+DRIVER = ROOT / "scripts" / "demo" / "demo.py"
 DEV_DATABASE = ROOT / "data" / "app.db"
 DELIVERED_FILES = ("best.pt", "labels.txt", "metrics.json")
 
@@ -119,7 +119,7 @@ def run():
     match = SUMMARY.search(result.stdout)
     if match is None:
         pytest.fail(
-            f"scripts/demo.py printed no summary line (exit {result.returncode}):\n"
+            f"scripts/demo/demo.py printed no summary line (exit {result.returncode}):\n"
             f"--- stdout ---\n{result.stdout}\n--- stderr ---\n{result.stderr}"
         )
     summary = json.loads(match.group(1))

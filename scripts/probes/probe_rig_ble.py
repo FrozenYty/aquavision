@@ -7,8 +7,8 @@ connect budgets come from a platform observation and not from a stopwatch, and t
 table. This tool is the measurement that replaces it - five connects from a cold start, each printed rather
 than averaged, so a worst case can be seen instead of an average that hides it.
 
-    python scripts/probe_rig_ble.py
-    python scripts/probe_rig_ble.py --seconds 10
+    python scripts/probes/probe_rig_ble.py
+    python scripts/probes/probe_rig_ble.py --seconds 10
 
 There is no `--port`: the rig is found by its advertised name or its service UUID, and typing a port is the
 one thing this transport exists to stop doing.
@@ -52,7 +52,7 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "server"))
 
 from app.rig.ble import (  # noqa: E402

@@ -19,11 +19,11 @@ import importlib.util
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SCRIPT = REPO / "scripts" / "check-bilingual.py"
+SCRIPT = REPO / "scripts" / "checks" / "check-bilingual.py"
 
 
 def _load_check() -> object:
-    """Import `scripts/check-bilingual.py`, whose filename cannot be imported as a module."""
+    """Import `scripts/checks/check-bilingual.py`, whose filename cannot be imported as a module."""
     spec = importlib.util.spec_from_file_location("check_bilingual", SCRIPT)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -80,7 +80,7 @@ def test_a_section_that_lost_its_table_is_reported(tmp_path: Path) -> None:
 
 def test_a_section_that_lost_its_code_block_is_reported(tmp_path: Path) -> None:
     """A command block dropped in translation — the CMD SCAN row's neighbour defect."""
-    english = "# Section\n\n```\npython scripts/init_db.py\n```\n"
+    english = "# Section\n\n```\npython scripts/maintenance/init_db.py\n```\n"
     chinese = "# 章节\n\n跑一下初始化脚本。\n"
 
     problems = _pair(tmp_path, english, chinese)

@@ -10,7 +10,7 @@ Length is not a hard rule. A long day is a long day, and a cap only invites comp
 splitting a day's work across two dates. Above SOFT_LINES the log prints a note instead: a day that
 long usually means a decision belongs in an ADR, not that the writer was verbose.
 
-Usage: python scripts/check-progress.py
+Usage: python scripts/checks/check-progress.py
 Exit code: 0 when the log is well formed, 1 when a hard rule is broken.
 """
 
@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 LOG = ROOT / "PROGRESS.md"
 HEADING = re.compile(r"^## (.+)$")
 DATED = re.compile(r"^(\d{4}-\d{2}-\d{2})$")

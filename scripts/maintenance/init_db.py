@@ -15,7 +15,7 @@ The DSN comes from --dsn, then the DB_DSN environment variable, then the dev
 default (sqlite under data/, gitignored). Every path lives in configuration,
 never in the code (architecture §8).
 
-Usage: python scripts/init_db.py [--dsn postgresql://...]
+Usage: python scripts/maintenance/init_db.py [--dsn postgresql://...]
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 # The script runs from anywhere; the app package lives two levels up.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "server"))
 # And this file's own directory, for the registration logic it shares with register_model.py.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -157,7 +157,9 @@ def init_db(dsn: str, admin_password: str | None = None) -> None:
             f"model version: {name} -> {path} ({'online' if name == online_name else 'candidate'})"
         )
     if model_versions and online_name is None:
-        print("no model version is online: activate one with scripts/register_model.py <directory>")
+        print(
+            "no model version is online: activate one with scripts/maintenance/register_model.py <directory>"
+        )
     if first_password is not None:
         print()
         print("first account created - write this down, it is not printed again")

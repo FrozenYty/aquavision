@@ -18,7 +18,7 @@ Pairs covered:
   docs/<category>/<name>-en.md  <->  docs/<category>/<name>-zh.md
   README.md          <->  README-zh.md
 
-Usage: python scripts/check-bilingual.py
+Usage: python scripts/checks/check-bilingual.py
 Exit code: 0 when every pair matches, 1 otherwise.
 """
 
@@ -29,7 +29,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 DOCS = ROOT / "docs"
 HEADING = re.compile(r"^(#{1,6})\s+(.*)$")
 TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$")

@@ -365,16 +365,16 @@
 ### 3.9 性能
 
 **TC-PERF-01** —— 验收项 AC-34 · 单帧时延 · manual
-- 前置条件：部署机；`scripts/measure_performance.py --detect-only` 会自行生成数据库与测试帧。
+- 前置条件：部署机；`scripts/maintenance/measure_performance.py --detect-only` 会自行生成数据库与测试帧。
 - 步骤：对 100 次单帧识别计时，取中位数与 P90。
 - 预期：中位数不超过 1.5 秒。
-- 出处：人工——在部署机上运行 `python scripts/measure_performance.py --detect-only`；它给真实接口计时并打印中位数、P90、解释器以及 `torch.cuda.is_available()`，所以 CPU 结果不会被当成 AC-34 要求的 GPU 测量。
+- 出处：人工——在部署机上运行 `python scripts/maintenance/measure_performance.py --detect-only`；它给真实接口计时并打印中位数、P90、解释器以及 `torch.cuda.is_available()`，所以 CPU 结果不会被当成 AC-34 要求的 GPU 测量。
 
 **TC-PERF-02** —— 验收项 AC-34 · 列表时延 · manual
 - 前置条件：达到设计容量的数据库——NFR-P-05 定义为 10 万条影像资源、500 万条检测目标记录，以及由此产生的 200 个批量任务与 10 万条任务项。较小的 30 天运行包络（三个监测点 × 每点每天 500 帧 = 45,000 帧、约 135,000 条检测框）用 `--frames 45000 --objects 135000` 测量。
 - 步骤：对列表类接口压测，取 P90。
 - 预期：P90 不超过 2 秒（AC-34、NFR-P-01）；NFR-P-05 对同类大表查询允许 3 秒，是更宽的那条界。
-- 出处：人工——运行 `python scripts/measure_performance.py --list-only`，它用一次性文件造出该容量的数据库，并在进程内给真实列表接口计时。
+- 出处：人工——运行 `python scripts/maintenance/measure_performance.py --list-only`，它用一次性文件造出该容量的数据库，并在进程内给真实列表接口计时。
 
 ### 3.10 交付与演示
 
@@ -382,7 +382,7 @@
 - 前置条件：当前 SRS 与追踪矩阵。
 - 步骤：逐行读表 A-1；检查每条需求都有用例与验收项。
 - 预期：29 条需求全部覆盖，没有空行。
-- 出处：人工——读 `docs/quality/traceability-en.md`。`scripts/check-ac-coverage.py` 检查的是每个验收项有人认领、
+- 出处：人工——读 `docs/quality/traceability-en.md`。`scripts/checks/check-ac-coverage.py` 检查的是每个验收项有人认领、
   已关闭的验收项点名了存在的测试；它不读矩阵。
 
 **TC-DOC-02** —— 验收项 AC-35 · 文档齐套 · manual

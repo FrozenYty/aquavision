@@ -5,7 +5,7 @@ digest, the commit and the environment; the test split is evaluated once. `--dry
 manifest without torch.
 
 Usage:
-    python scripts/train_experiment.py --config configs/experiments/E0.yaml [--dry-run]
+    python scripts/training/train_experiment.py --config configs/experiments/E0.yaml [--dry-run]
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "server"))
 
 from app.db import Base, dsn_from_env, engine_from_dsn  # noqa: E402

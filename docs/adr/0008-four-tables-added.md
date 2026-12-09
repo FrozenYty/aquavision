@@ -68,7 +68,7 @@ than a schema decision now.
 - SRS rises to V1.5; the data model, the README and the thirteen-table references move with it in the
   same change. The revision history records what changed and why.
 - `EXPECTED_COLUMNS` grows to thirteen entries, so a column added on one side only fails a test.
-- The database is still created from scratch by `scripts/init_db.py`; there is no migration tool, and
+- The database is still created from scratch by `scripts/maintenance/init_db.py`; there is no migration tool, and
   none is needed until a deployed database must survive a schema change. Any existing development
   database is deleted and rebuilt — it holds no data that cannot be re-captured.
 - The status codes inside these tables (dataset 0/1/2, report 0/1/2, split 1/2/3) follow the existing

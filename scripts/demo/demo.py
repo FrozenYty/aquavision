@@ -2,7 +2,7 @@
 
 A rehearsal used to be a person clicking through thirteen pages from memory, and the numbers in the
 metrics table came from whoever remembered to write them down. One command now does the slice and
-prints the numbers: create a fresh database through `scripts/init_db.py`, register the delivered
+prints the numbers: create a fresh database through `scripts/maintenance/init_db.py`, register the delivered
 version under `models/`, sign in, capture one frame through the real capture route, run it through the
 real detection route, generate one report and read one statistics figure. Every step is timed.
 
@@ -17,8 +17,8 @@ The development database is never touched: the run gets a fresh one under `data/
 printed so the numbers can be checked afterwards.
 
 Usage:
-    conda run -n aquavision python scripts/demo.py
-    python scripts/demo.py
+    conda run -n aquavision python scripts/demo/demo.py
+    python scripts/demo/demo.py
 """
 
 from __future__ import annotations
@@ -38,10 +38,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parent.parent.parent
 # The application package and the seeding/registration scripts route through these two directories.
 sys.path.insert(0, str(REPO / "server"))
 sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "maintenance"))
 
 POINT_CODE = "A3"
 ADMIN = "admin"
@@ -80,8 +81,8 @@ def inference_available() -> bool:
 
 
 def create_database(dsn: str) -> None:
-    """Create the schema and seed it through the real `scripts/init_db.py`, not a copy of it."""
-    script = REPO / "scripts" / "init_db.py"
+    """Create the schema and seed it through the real `scripts/maintenance/init_db.py`, not a copy of it."""
+    script = REPO / "scripts" / "maintenance" / "init_db.py"
     completed = subprocess.run(
         [sys.executable, str(script), "--dsn", dsn, "--admin-password", ADMIN_PASSWORD],
         cwd=REPO,
@@ -94,11 +95,11 @@ def create_database(dsn: str) -> None:
     print(completed.stdout.rstrip())
     if completed.returncode != 0:
         print(completed.stderr.rstrip(), file=sys.stderr)
-        raise StepFailed(f"scripts/init_db.py exited {completed.returncode}")
+        raise StepFailed(f"scripts/maintenance/init_db.py exited {completed.returncode}")
 
 
 def register_version(dsn: str) -> str:
-    """Register the delivered version with the helper `scripts/register_model.py` provides."""
+    """Register the delivered version with the helper `scripts/maintenance/register_model.py` provides."""
     import register_model
 
     delivered = register_model.delivered_versions()
@@ -209,7 +210,11 @@ def main() -> int:
         started = time.perf_counter()
         create_database(dsn)
         rows.append(
-            ("create schema and seed", "scripts/init_db.py: OK", time.perf_counter() - started)
+            (
+                "create schema and seed",
+                "scripts/maintenance/init_db.py: OK",
+                time.perf_counter() - started,
+            )
         )
 
         started = time.perf_counter()

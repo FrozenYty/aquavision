@@ -17,7 +17,7 @@ quoting it. Such a file declares itself on one of its first five lines:
 
 The marker is printed by this script, so an exemption is visible in the CI log rather than silent.
 
-Usage: python scripts/check-language.py
+Usage: python scripts/checks/check-language.py
 Exit code: 0 when every file checked is clean, 1 otherwise.
 """
 
@@ -27,7 +27,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 CJK = re.compile(r"[\u4e00-\u9fff]")
 SWITCHER = re.compile(r"\[中文\]\([^)]*-zh\.md\)")
 ALLOW = re.compile(r"<!--\s*allow-chinese:\s*(.+?)\s*-->")

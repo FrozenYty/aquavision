@@ -145,7 +145,7 @@ flowchart TD
 所以照着旧表配置会得到一个「能启动、但静默忽略配置」的服务：
 
 ```
-DB_DSN=postgresql://...            # 不带 AV_ 前缀：scripts/init_db.py 读的是同一个名字
+DB_DSN=postgresql://...            # 不带 AV_ 前缀：scripts/maintenance/init_db.py 读的是同一个名字
 AV_JWT_SECRET=<足够长的随机串>      # 默认值公开；/api/health 会报告它是否仍是默认值
 AV_JWT_HOURS=8
 AV_DATA_DIR=data
@@ -165,7 +165,7 @@ AV_DEMO_ENABLED=0                  # 为 1 才开放 POST /api/demo/reset（会�
 ```
 
 `.env` 有两件它做不到的事，都是踩过才知道的：文件是相对**进程工作目录**解析的，所以放在仓库根目录
-的 `.env` 对从 `server/` 启动的服务是不可见的；而 `scripts/init_db.py` 根本不读它，只读进程环境变量。
+的 `.env` 对从 `server/` 启动的服务是不可见的；而 `scripts/maintenance/init_db.py` 根本不读它，只读进程环境变量。
 嫌麻烦就直接在 shell 里设。
 
 业务代码里不允许出现硬编码的路径、端口与阈值，只有一个例外：质量阈值有两处，分别是

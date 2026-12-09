@@ -6,11 +6,11 @@ the baud rate. The rig requires a keepalive at least every two seconds, so the t
 schedule and prints every line the board sends - a board that talks is a different fault from one that
 is silent, and finding out which is the first question every other check depends on.
 
-    python scripts/probe_rig_link.py
-    python scripts/probe_rig_link.py --port COM5 --seconds 10
-    python scripts/probe_rig_link.py --port COM5 --scan --seconds 6
-    python scripts/probe_rig_link.py --port COM5 --answer --seconds 60
-    python scripts/probe_rig_link.py --ble --scan --seconds 6
+    python scripts/probes/probe_rig_link.py
+    python scripts/probes/probe_rig_link.py --port COM5 --seconds 10
+    python scripts/probes/probe_rig_link.py --port COM5 --scan --seconds 6
+    python scripts/probes/probe_rig_link.py --port COM5 --answer --seconds 60
+    python scripts/probes/probe_rig_link.py --ble --scan --seconds 6
 
 Exit codes: 0 the question was answered, 1 it was not, or the port could not be opened.
 
@@ -125,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         # Imported here, like `serial` below, and for a stronger reason: this path is for the finished rig,
         # which has no cable, so a machine that runs it does not have to have pyserial at all. Only
         # `app.rig.ble` is imported, not `app.rig.protocol` - the protocol tokens above stay copies.
-        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "server"))
         try:
             from app.rig.ble import BleClient, BleState
         except ImportError:

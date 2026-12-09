@@ -6,8 +6,8 @@ PlatformIO. `__pycache__` is the one cache a repository setting cannot move, so 
 those directories too. The default is a dry run; `--apply` deletes.
 
 Usage:
-    python scripts/clean_caches.py
-    python scripts/clean_caches.py --apply
+    python scripts/maintenance/clean_caches.py
+    python scripts/maintenance/clean_caches.py --apply
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 from collections.abc import Iterable
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 CACHE = ROOT / ".cache"
 LEGACY = [
     ROOT / ".pytest_cache",

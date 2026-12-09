@@ -133,7 +133,7 @@ erDiagram
 ## 四、设计阶段交付的数据库脚本
 
 设计交付物带一份 MySQL 8 脚本（十四条 `CREATE TABLE`、键与索引、四行物种种子数据）。它由
-`server/app/models.py` 生成而不是手写，因为仓库里 schema 只有一个真相源：`scripts/init_db.py` 用
+`server/app/models.py` 生成而不是手写，因为仓库里 schema 只有一个真相源：`scripts/maintenance/init_db.py` 用
 SQLAlchemy 元数据建表、以加列方式升级，仓库不跟踪任何 `.sql` 文件。
 
 该脚本是课程交付物，留在仓库之外；仓库只保留模型定义。表发生变化时由模型重新生成脚本，绝不直接改脚本。

@@ -3,7 +3,7 @@
 ADR 0013 puts a delivered version in `models/<version_name>/` — `best.pt`, `labels.txt` and
 `metrics.json`, tracked — so that a clone can register the version and run detection. This file is
 the half of that acceptance which needs no torch and no camera: it reads the directory git would
-hand a clone, it runs the real `scripts/init_db.py` against an empty database, and it checks what a
+hand a clone, it runs the real `scripts/maintenance/init_db.py` against an empty database, and it checks what a
 fresh installation ends up pointing at. The other half — that the weights actually load and produce
 the same boxes as a manual run — is `tests/test_detect_real.py`, which needs ultralytics.
 
@@ -104,7 +104,7 @@ def test_a_fresh_database_registers_the_delivered_version_with_a_portable_path(
     result = subprocess.run(
         [
             sys.executable,
-            str(REPO / "scripts" / "init_db.py"),
+            str(REPO / "scripts" / "maintenance" / "init_db.py"),
             "--dsn",
             dsn,
             "--admin-password",
@@ -165,7 +165,7 @@ def test_the_development_database_online_version_points_at_the_delivered_weight(
         # everyone whose dev database predates the delivery.
         pytest.skip(
             f"{DEV_DB.name} serves no model: no version is online. "
-            "Register the delivered one with `python scripts/register_model.py`."
+            "Register the delivered one with `python scripts/maintenance/register_model.py`."
         )
     row = online[0]
     assert not Path(row.weight_path).is_absolute(), (

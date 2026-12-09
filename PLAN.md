@@ -17,7 +17,7 @@ Phase status lives here. Why it moved lives in `PROGRESS.md`.
   is the only thing here meant to be expensive to move.
 - A task added from here on states its acceptance as something that can fail — a number, a named file, a
   command — because §5.2 makes a tick a claim until something proves it. Older tasks whose acceptance is
-  phrased otherwise are reported by `scripts/check-plan.py`, not rewritten.
+  phrased otherwise are reported by `scripts/checks/check-plan.py`, not rewritten.
 
 ## 2. Lanes
 
@@ -63,7 +63,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 
 ### P1 — skeleton
 
-- [x] **P1-01** DDL script and species dictionary seed · @Gtechson · done when `scripts/init_db.py`
+- [x] **P1-01** DDL script and species dictionary seed · @Gtechson · done when `scripts/maintenance/init_db.py`
       runs on an empty database and four classes are seeded
 - [x] **P1-02** FastAPI skeleton: every contract route, envelope, error codes, JWT · @Gtechson ·
       closes when the queue consumer, the two detection routes and the reviewed statistics are real —
@@ -93,7 +93,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       `P3-17`, because `GATE P1` measures software (uvicorn, health, the tables, the pages) and a
       workbench task was holding it open. Nothing was dropped - the assembly is `P3-17` with the parts
       list intact
-      - **camera.** `scripts/probe_exposure.py --index 1` exits 0 on the arrival camera: 1080p, exposure
+      - **camera.** `scripts/probes/probe_exposure.py --index 1` exits 0 on the arrival camera: 1080p, exposure
         lockable, 5 fps, 20 pinned frames inside a 0.5 % spread (11-10)
       - **panel and link.** The OLED at `0x3C` draws and answers, the serial command path works, and the
         five screens were driven over it without a button (11-10)
@@ -102,7 +102,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 
 - [x] **GATE P1** — `uvicorn app.main:app` starts on a clean machine, `/api/health` answers, 14 tables
       exist, 13 pages render · **passed 11-11**, all four criteria run rather than argued:
-      `scripts/init_db.py` exits 0 on an empty database, a real `uvicorn` process answers
+      `scripts/maintenance/init_db.py` exits 0 on an empty database, a real `uvicorn` process answers
       `{"status": "ok", "database": "ok", "routes": 47, "contract_routes": 45}`, the database holds the
       fourteen tables by name, and all thirteen templates answer 200
 
@@ -166,7 +166,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         - **`7:2:1` does not apply here.** It is the ratio of the *dataset-export feature* (FR-M4-04,
           SRS §5 table `split_ratio`), a different thing that the application writes at run time. The
           earlier wording of this task copied it onto the training split and was wrong
-        - `scripts/prepare_dataset.py` needs `--seed` and a manifest; the grouping hash it already uses
+        - `scripts/data/prepare_dataset.py` needs `--seed` and a manifest; the grouping hash it already uses
           stays, because the test plan requires dropping test images that nearly duplicate training ones
         - the manifest is `tests/fixtures/test-manifest.txt`, one `filename md5` per line, committed — the test plan
           already promised it
@@ -181,14 +181,14 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
           0.770, mAP@0.5:0.95 0.561, mean recall 0.692, 499 fps, 3.14 M params; `train_experiment`
           row 1; weights under `runs/detect/data/models/baseline-e0/weights/best.pt`
       - **P2-06c** the weights registered and loadable through `model_version`, which unblocks `P2-05b`
-        - delivered 11-10: `model_version` row 1 `v8n-E0-exploratory` is online; `scripts/register_model.py`
+        - delivered 11-10: `model_version` row 1 `v8n-E0-exploratory` is online; `scripts/maintenance/register_model.py`
           turns `metrics.json` into that row; a captured frame went through `POST /api/detect/frames`
           with the P2-05b branch and matched a manual run of the same weights
       - **P2-06d** the delivered weight set, in the repository as ADR 0013 decides, so that a clone can
         register it and run it
         - delivered 11-12: `models/v8n-E0-exploratory/` holds `best.pt`, `labels.txt` and
-          `metrics.json`, all three tracked; `scripts/init_db.py` registers the delivered version on a
-          fresh database and puts it online, and `scripts/register_model.py` stores the weight path
+          `metrics.json`, all three tracked; `scripts/maintenance/init_db.py` registers the delivered version on a
+          fresh database and puts it online, and `scripts/maintenance/register_model.py` stores the weight path
           relative to the repository root. `tests/test_delivered_weights.py` holds the layout and the
           class order without needing torch; `tests/test_detect_real.py` runs the delivered weights for
           real on this machine (3 passed, not skipped)
@@ -363,12 +363,12 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - with the route's exclusivity and metrics rules disabled the file reports
         `assert ['v8n-E0-candidate', 'v8n-E1-candidate'] == ['v8n-E1-candidate']` and `200 == 409`
       - the AC-23 conflict went to the user rather than being decided here: the SRS demanded a refused
-        duplicate while `scripts/register_model.py` updates in place and `scripts/init_db.py`
+        duplicate while `scripts/maintenance/register_model.py` updates in place and `scripts/maintenance/init_db.py`
         re-registers on every run. **Decided: keep idempotent registration**; AC-23 now states the
         outcome - a version name always has exactly one row and re-registering updates it (SRS V1.13)
 - [x] **P3-04** Account management · @Gtechson · closes AC-03, AC-04 · **delivered 11-12**: `POST
       /api/users` exists - until today an administrator could disable, restore and reset, but not
-      **create**: the only account a fresh database ever had was the one `scripts/init_db.py` writes.
+      **create**: the only account a fresh database ever had was the one `scripts/maintenance/init_db.py` writes.
       The route takes name, phone, role and either an initial password or none (the server then
       generates one and returns it exactly once), refuses a duplicate username, phone or email with an
       "already exists" message, and records who created it. `tests/test_accounts.py` holds AC-03 end to
@@ -446,7 +446,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         old code it fails with `the report counted 5 frames at the exclusive end, the dashboard counted
         4`. The contract now states that an instant period's upper bound is exclusive.
 - [x] **P3-08** Retention cleanup and reference nulling · @FrozenYty · **delivered 11-27**:
-      `scripts/cleanup_retention.py` previews by default and acts under `--apply`. It deletes an expired
+      `scripts/maintenance/cleanup_retention.py` previews by default and acts under `--apply`. It deletes an expired
       thumbnail, nulls the reference that pointed at it, and prunes `frames/live/`; it never touches a
       `file_path` original and prints every action. `tests/test_cleanup_retention.py` holds seven cases
       on a temporary data root, and runbook §11 is the operator's page · closes AC-09 · it is the file
@@ -469,7 +469,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         that ever wrote a row**, so the unread count was permanently zero
       - "messages kept 30 days" is the same business rule's other half and belongs to `P3-08`'s cleanup
 - [x] **P3-10** Performance budget, measured · @FrozenYty · **delivered 11-28**: a committed script
-      (`scripts/measure_performance.py`) seeds NFR-P-05's design capacity - 100,000 image assets and
+      (`scripts/maintenance/measure_performance.py`) seeds NFR-P-05's design capacity - 100,000 image assets and
       5,000,000 detected objects, plus 200 batch tasks and 100,000 task items - in a throwaway SQLite
       database and times the four paginated list routes in-process and the real single-frame route 100
       times. Measured: list P90 12.8 / 9.0 / 143.8 / 7.6 ms per route (worst 143.8 ms, budget 2,000);
@@ -637,10 +637,10 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         Firmware, SRS table 2-3, the wiring table, the firmware README and a new section 10 of the state
         machine all moved together for the lamps, and for the display again, and **the firmware compiles**
         under the pinned toolchain
-      - done when `python scripts/probe_rig.py --index N --minutes 10` reports the three numbers the
+      - done when `python scripts/probes/probe_rig.py --index N --minutes 10` reports the three numbers the
         design fixed - left/right brightness ratio >= 0.7, a 5 cm target 45-300 px at 640 input, no
         flicker - and
-        `python scripts/probe_rig_link.py --port COM<n> --scan` finds `3C` for the OLED. **The scan tool
+        `python scripts/probes/probe_rig_link.py --port COM<n> --scan` finds `3C` for the OLED. **The scan tool
         was added 11-13**: until then `CMD SCAN` existed in the
         firmware and nothing on the PC could send it, so that half of the acceptance had no way to run.
         It expected `49` beside `3C` until 11-14, when the sensor left and the expectation went with it
@@ -756,7 +756,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - testable without the bench: a test double that raises on the first read and reopens on the next
         attempt, with the reconnect interval asserted rather than slept
 - [x] **P3-25** A schema change without a wipe · @Gtechson · **delivered 11-12**: `server/app/db.py`
-      gains `add_missing_columns`, and `scripts/init_db.py` calls it right after `create_all` - the one
+      gains `add_missing_columns`, and `scripts/maintenance/init_db.py` calls it right after `create_all` - the one
       command the README already tells a machine to run now also upgrades an existing database. The rule
       is **add, never rewrite**: every column the models declare and the table lacks is added with the
       model's default, in place, no row touched, nothing dropped or retyped; a column that cannot be
@@ -831,7 +831,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       zoom and page survive a refresh, asserted as a pure function that serialises and restores them
       - a reviewer interrupted mid-set currently starts again from the first frame
 - [x] **P3-33** The acceptance matrix cannot go quiet · @IkeaFyj · **delivered 11-12**:
-      `scripts/check-ac-coverage.py`, wired into CI and into both gate inventories, fails when an item has
+      `scripts/checks/check-ac-coverage.py`, wired into CI and into both gate inventories, fails when an item has
       no owning task, when a ticked claim names no test that exists, when a claim names a file that has
       moved, and when a claim points at an item the SRS does not define. All 36 items are owned and every
       closed one names a test that exists; `tests/test_ac_coverage.py` proves each failure path on
@@ -850,7 +850,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       guards it - a `tests/*.py` or `tests/*.mjs` file (optionally `::test_name`), an ADR for a
       decision-record closure, the document for a `minor, documentation` entry, or, for the firmware
       line parser which has no host harness, a written bench procedure in `firmware/README.md` with the
-      `manual:` form. `scripts/check-defect-evidence.py` fails when a closed entry names nothing, names
+      `manual:` form. `scripts/checks/check-defect-evidence.py` fails when a closed entry names nothing, names
       a file that does not exist, or when the log loses its closure markers; `tests/test_defect_evidence.py`
       proves each failure, and CI runs the check · done when the defect log names
       the test that fails if the defect returns, and a check fails when a defect has none
@@ -958,7 +958,7 @@ minute rather than a meeting:
 | If this goes wrong | The prepared move | Covered by |
 |---|---|---|
 | a metric misses its `AL` threshold | report the miss with its cause beside the best ablation row; never retune the test set to pass | P4-04 |
-| the rig or the camera dies on the day | the `rig-serial` fallback, and the recorded-frame path `scripts/demo.py` already supports | P4-07, P4-18 |
+| the rig or the camera dies on the day | the `rig-serial` fallback, and the recorded-frame path `scripts/demo/demo.py` already supports | P4-07, P4-18 |
 | the demo laptop is offline or a font is missing | static assets and local fonts only, rehearsed once with the radio off | P4-19 |
 | the database or the dataset is lost | the tagged tree plus a restore drill, not a hope that the backup works | P4-15, P4-17 |
 
@@ -1162,7 +1162,7 @@ minute rather than a meeting:
       `git archive` of the same tree. `checks.txt` in the same folder records the run at that commit:
       the full suite (**585 passed**), the nine document checks exiting 0, `check-defect-evidence`
       reporting 21 entries / 16 closed, and the document index resolving (83 references, 0 missing) -
-      enforced since this delivery by `scripts/check-index.py` and `tests/test_docs_index.py`, so a
+      enforced since this delivery by `scripts/checks/check-index.py` and `tests/test_docs_index.py`, so a
       renamed document now fails CI instead of leaving a dead row. `tests/test_ac_coverage.py` holds the
       36 acceptance items' ownership side. "The same commit" is the hash in the manifest, not a
       recollection · closes AC-35 · done when the SRS, the traceability
@@ -1198,7 +1198,7 @@ minute rather than a meeting:
       cosmetic, zero blocker, zero major open). §7 gives the commands to reproduce every number · done
       when it states the plan, what was executed, what passed, what was skipped and why, and the defects
       found with their severity - a reader can reproduce the number rather than trust it
-- [x] **P4-12** A demo driver, not a memory · @IkeaFyj · **delivered 11-12**: `scripts/demo.py` runs the
+- [x] **P4-12** A demo driver, not a memory · @IkeaFyj · **delivered 11-12**: `scripts/demo/demo.py` runs the
       slice against a fresh scratch database and prints a table plus a machine-readable summary -
       frames captured, boxes, per-class counts, per-step elapsed time, and the statistics total, which
       it fails on if it disagrees with the box count. It calls the real `init_db.py` as a subprocess
@@ -1214,7 +1214,7 @@ minute rather than a meeting:
       container** in CI instead. The course file (`database-script-v1.0.sql`, 24,296 B, SHA-256
       `6a1937c1…aada8`) is committed byte-for-byte as `tests/fixtures/database-script-v1.0.sql` with a
       provenance note; the `mysql` job creates the database, loads the script, runs
-      `scripts/verify_mysql_schema.py`, and always prints `SHOW TABLES`, the species rows, the foreign-key
+      `scripts/maintenance/verify_mysql_schema.py`, and always prints `SHOW TABLES`, the species rows, the foreign-key
       rows and the table-level unique rows as the job-log evidence. The green run
       (actions/runs/46612787118/job/142522009296) prints: DDL exit code 0; tables 14 expected 14 OK;
       species_dict rows 4 expected 4 OK; foreign keys 16 expected 16 OK; table-level unique constraints 2
@@ -1229,7 +1229,7 @@ minute rather than a meeting:
 - [x] **P4-14** The five demo screens, drilled · @chemflowers · **delivered 12-08 by the lead**: the
       harness's capture wait was clicking `#btn-open` before the page module had bound its handler, so a
       live camera was available and the socket never opened. Waiting for `readyState` and the handler
-      fixed it; `scripts/demo_dry_run.py --camera-index 0 --frame web/static/mock/samples/sample-01.jpg`
+      fixed it; `scripts/demo/demo_dry_run.py --camera-index 0 --frame web/static/mock/samples/sample-01.jpg`
       now passes all five screens in 1.719 / 0.329 / 0.219 / 0.203 / 0.203 s, one click each, no mock,
       no placeholder, zero browser console and zero server ERROR entries; the capture screen's origin
       list includes `ws://127.0.0.1`. Evidence: the report at `tmp/demo-run2` and this harness change ·
@@ -1237,7 +1237,7 @@ minute rather than a meeting:
       touches opens from a cold start in at most two clicks, shows no mock data and no placeholder text,
       logs no console error, and is timed at under twenty seconds per screen
       - **11-30 rehearsal: three screens failed.** From the overview, each screen took one click.
-        Run `python scripts/demo_dry_run.py --frame web/static/mock/samples/sample-01.jpg`.
+        Run `python scripts/demo/demo_dry_run.py --frame web/static/mock/samples/sample-01.jpg`.
         The real capture API stored the recorded frame; mock mode was off. The checker exited 1:
         capture waited for a live frame, and result detail and review showed image placeholders
         at the 20-second limit. The trend and report preview rendered in 0.134 s and 0.141 s.
@@ -1250,7 +1250,7 @@ minute rather than a meeting:
         `GET /api/frames/{frame_id}/image` serves the stored JPEG (contract 49 -> 50; permission matrix
         and every count/prose site moved). Because an `<img src>` cannot send the Authorization header,
         login also sets an HttpOnly `av_token` cookie that only `GET`/`HEAD` may use; state-changing
-        requests still need the header. Re-running `scripts/demo_dry_run.py --frame
+        requests still need the header. Re-running `scripts/demo/demo_dry_run.py --frame
         web/static/mock/samples/sample-01.jpg` now passes result-detail, review, statistics and reports
         (0.297 s, 0.234 s, 0.218 s, 0.219 s) with zero console errors; capture still needs the live
         camera, and that run is the remaining drill. `tests/test_frame_image.py` holds the route, the
@@ -1270,7 +1270,7 @@ minute rather than a meeting:
       called passed · done when the written basis's every criterion has a row naming its evidence — a
       document section, a test file, or a minute of the demo — and a row without evidence becomes a
       defect rather than an argument
-- [x] **P4-17** Backup and restore drill · @FrozenYty · **delivered 11-27**: `scripts/drill_restore.py` takes
+- [x] **P4-17** Backup and restore drill · @FrozenYty · **delivered 11-27**: `scripts/maintenance/drill_restore.py` takes
       the runbook §5 `VACUUM INTO` copy into a scratch file, opens both sides read-only, and compares the
       `sys_user`/`detect_object`/`detect_task` counts and the `/api/stats` totals that the route functions
       themselves compute; it says PostgreSQL is not covered rather than passing. `tests/test_drill_restore.py`
@@ -1299,7 +1299,7 @@ minute rather than a meeting:
 
 - [x] **P4-20** Demo dry-run harness · @chemflowers · added 11-30 · the five demo screens are drilled by a
       person in `P4-14` and by the presenter in `P4-07`; this task makes the drill a command that can fail;
-      done when `scripts/demo_dry_run.py` starts a throwaway server and one headless browser from a cold
+      done when `scripts/demo/demo_dry_run.py` starts a throwaway server and one headless browser from a cold
       state, walks the demo's five screens (capture, result detail, review, statistics, reports) in order,
       and asserts per screen: reachable from the overview in at most two clicks, no mock data on the real
       server, no console error, no error-level server log, every asset served from the repository (no
@@ -1310,12 +1310,12 @@ minute rather than a meeting:
       `P4-19` cite instead of a stopwatch alone.
       - Evidence: `python -m pytest tests/test_demo_dry_run.py -q -rs` drives a real browser through a
         working page and a page missing its required element. Run
-        `python scripts/demo_dry_run.py --camera-index N --frame path/to/recorded.jpg` for the live drill.
+        `python scripts/demo/demo_dry_run.py --camera-index N --frame path/to/recorded.jpg` for the live drill.
         The recorded-frame preflight returned 1 with three image checks failing. Its statistics and report
         screens both rendered in under one second. P4-14 and P4-19 own the rehearsal verdicts.
 - [x] **P4-21** Metric table generator · @Gtechson · **delivered 12-01 by the lead**: lane B had not
       started this task, so the lead executed it to unblock the metric chain - the tool is
-      `scripts/report_metrics.py`, with `tests/test_report_metrics.py` (19 tests) and
+      `scripts/maintenance/report_metrics.py`, with `tests/test_report_metrics.py` (19 tests) and
       `tests/fixtures/experiments.json` (E0, E1, E2, E3 and an E0 repeat, deliberately out of order).
       It reads `train_experiment` rows through the repo's own DSN helpers or a JSON export, and emits
       Markdown + JSON: the AL-01..AL-07 table with targets, an AL-03 per-class table that says the
@@ -1328,7 +1328,7 @@ minute rather than a meeting:
       A CRLF checkout keeps CRLF; a second `--apply` does nothing. `P4-04` and `P4-08` paste its tables
       instead of typing them · added 11-30 · the seven metrics, the ablation deltas and
       the reproducibility comparison are currently to be typed by hand after the runs, which is how a
-      table and its evidence drift apart; done when `scripts/report_metrics.py` reads the recorded runs
+      table and its evidence drift apart; done when `scripts/maintenance/report_metrics.py` reads the recorded runs
       (run manifests or the experiment table) and emits: AL-01..AL-07 per class, the ablation table with
       each improvement's delta against E0, and the reproducibility pair with per-metric differences; it
       refuses (non-zero exit) when a metric column is missing, a run is duplicated, an ablation row has no

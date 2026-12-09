@@ -27,7 +27,7 @@ Three commands, in this order, from the repository root.
 
 ```bash
 python -m pip install -r requirements-server.txt
-python scripts/init_db.py
+python scripts/maintenance/init_db.py
 python -m uvicorn app.main:app --app-dir server --port 8000
 ```
 
@@ -130,7 +130,7 @@ compares the row counts of `sys_user`, `detect_object` and `detect_task` plus th
 computes; one line per figure, then `PASS` or `FAIL`.
 
 ```bash
-python scripts/drill_restore.py
+python scripts/maintenance/drill_restore.py
 ```
 
 It opens the source read-only, refuses an existing scratch copy unless `--force`, deletes nothing
@@ -173,7 +173,7 @@ because the database was reachable and one column was missing. That happened her
 Since `P3-25`, one command closes the gap:
 
 ```bash
-python scripts/init_db.py
+python scripts/maintenance/init_db.py
 ```
 
 It creates what is missing, then adds each column the models declare and the table lacks, with the
@@ -249,8 +249,8 @@ older than `retention_days` and nulls the `media_asset.thumb_path` references th
 deletes one.
 
 ```bash
-python scripts/cleanup_retention.py            # dry run: print the cleanup list, change nothing
-python scripts/cleanup_retention.py --apply    # delete the files and null their references
+python scripts/maintenance/cleanup_retention.py            # dry run: print the cleanup list, change nothing
+python scripts/maintenance/cleanup_retention.py --apply    # delete the files and null their references
 ```
 
 It reads `retention_days` **when it runs** - the `sys_param` value, or `AV_RETENTION_DAYS` when no row

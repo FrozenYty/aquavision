@@ -6,7 +6,7 @@ adding `sys_user.token_epoch` in `P3-20` made every development database on ever
 `no such column`, and the fix was a hand-written `ALTER TABLE` that nobody wrote down.
 
 The previous schema is reconstructed by dropping the newest column, which is what the release before
-the catch-up really had. The upgrade runs through the documented command - `scripts/init_db.py` - so
+the catch-up really had. The upgrade runs through the documented command - `scripts/maintenance/init_db.py` - so
 the test covers the route an operator takes, not just a helper.
 """
 
@@ -54,7 +54,7 @@ def _previous_schema(path: Path) -> str:
 
 def _run_init_db(dsn: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "init_db.py"), "--dsn", dsn],
+        [sys.executable, str(ROOT / "scripts" / "maintenance" / "init_db.py"), "--dsn", dsn],
         capture_output=True,
         text=True,
         check=False,

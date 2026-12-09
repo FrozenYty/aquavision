@@ -2,7 +2,7 @@
 
 FR-M1-03 says administrators **create**, disable and restore accounts and reset passwords. Disable,
 restore and reset existed; there was no way to create one at all - the only account a fresh database
-ever had was the one `scripts/init_db.py` writes - so "one account per person" was a promise the API
+ever had was the one `scripts/maintenance/init_db.py` writes - so "one account per person" was a promise the API
 could not keep.
 
 AC-03 names the three things the tests below hold: a disabled account cannot sign in, its history stays

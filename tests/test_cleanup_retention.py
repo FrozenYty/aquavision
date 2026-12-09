@@ -20,7 +20,7 @@ from app.models import MediaAsset
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "cleanup_retention.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "maintenance" / "cleanup_retention.py"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 NOW = datetime(2026, 11, 1, 12, 0, tzinfo=SHANGHAI)
 RETENTION_DAYS = 30

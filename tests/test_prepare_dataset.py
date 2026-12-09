@@ -1,4 +1,4 @@
-"""Tests for scripts/prepare_dataset.py (P0-01).
+"""Tests for scripts/data/prepare_dataset.py (P0-01).
 
 The one rule that must never break: frames in the same hash group may never
 land in different splits.
@@ -11,7 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "data"))
 
 import prepare_dataset as prep
 

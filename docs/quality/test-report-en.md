@@ -63,7 +63,7 @@ Its steps are the repository's fixed checks, not a selection made for this repor
 | Dependencies | `python -m pip install -r requirements-server.txt` | nothing else; the pins decide the versions every other step runs |
 | Style | `ruff check .` and `ruff format --check .` | the same file |
 | Document checks | the ten `python scripts/check-*.py` — bilingual, language, progress, paths, ADR index, plan, mermaid, acceptance coverage, defect evidence, frontend budget | nothing beyond the server requirements |
-| Commit messages | `python scripts/check-commit-messages.py --range origin/<base>..HEAD` | a full checkout (`fetch-depth: 0`); pull requests only |
+| Commit messages | `python scripts/checks/check-commit-messages.py --range origin/<base>..HEAD` | a full checkout (`fetch-depth: 0`); pull requests only |
 | Tests | `pytest -q` | a GitHub-hosted Ubuntu image, Python 3.11, Node and `g++` already installed |
 | Firmware | `pio run` in `firmware/main` | PlatformIO and the cached ESP32 toolchain, in a second job |
 
@@ -101,10 +101,10 @@ one, so the three rows do not add up to 36; every item is touched by at least on
 | Python suite | `python -m pytest -v -p no:cacheprovider -o addopts=""` | 563 passed |
 | Document checks | the ten `scripts/check-*.py` | ten checks, all exit 0 |
 | Node page suites | `node tests/*.mjs` | 8 suites, all exit 0 |
-| Acceptance coverage | `python scripts/check-ac-coverage.py` | all 36 items owned; every closed item names a test that exists |
+| Acceptance coverage | `python scripts/checks/check-ac-coverage.py` | all 36 items owned; every closed item names a test that exists |
 | Demo driver and measurement | `tests/test_demo_driver.py` and `tests/test_measure_performance.py` | passed, on throwaway databases seeded by the tests themselves |
 
-The coverage number is checked, not asserted: `scripts/check-ac-coverage.py` fails when an item has no
+The coverage number is checked, not asserted: `scripts/checks/check-ac-coverage.py` fails when an item has no
 owning task, when a ticked claim names no test, and when a claim names a file that has moved. The
 full-scale performance run — 100,000 assets and 5,000,000 objects — is not part of this suite; its
 numbers are in `PROGRESS.md` (2026-11-28), and §6.1 records the defect it found.
@@ -156,7 +156,7 @@ is a number instead of a silence:
 `docs/quality/test-plan-en.md` §6 fixes the classes: blocker is a system unusable, data loss or metrics
 unmet; major is a core path blocked or a permission bypass; minor is cosmetic or non-critical. At
 `3259dfb` the counts are **0 blocker, 0 major open, 15 major closed**, every closure naming the check
-that fails if the defect returns. `scripts/check-defect-evidence.py` reads the same log as **21 defect
+that fails if the defect returns. `scripts/checks/check-defect-evidence.py` reads the same log as **21 defect
 entries, 16 closed**, because several entries group more than one finding; the defects inside them are
 what this section counts. Ten minor findings are closed and one cosmetic one remains open, inside the
 five-open budget §6 allows.
@@ -223,22 +223,22 @@ node tests/species_thresholds.mjs
 node tests/stats_view.mjs
 
 # the ten document checks CI runs on every push
-python scripts/check-ac-coverage.py
-python scripts/check-adr-index.py
-python scripts/check-bilingual.py
-python scripts/check-defect-evidence.py
-python scripts/check-frontend-budget.py
-python scripts/check-language.py
-python scripts/check-mermaid.py
-python scripts/check-paths.py
-python scripts/check-plan.py
-python scripts/check-progress.py
+python scripts/checks/check-ac-coverage.py
+python scripts/checks/check-adr-index.py
+python scripts/checks/check-bilingual.py
+python scripts/checks/check-defect-evidence.py
+python scripts/checks/check-frontend-budget.py
+python scripts/checks/check-language.py
+python scripts/checks/check-mermaid.py
+python scripts/checks/check-paths.py
+python scripts/checks/check-plan.py
+python scripts/checks/check-progress.py
 
 # the two scripts the suite exercises on small inputs; the full runs are the report's evidence
-python scripts/demo.py
-python scripts/measure_performance.py
-python scripts/measure_performance.py --frames 45000 --objects 135000
-python scripts/measure_performance.py --detect-only
+python scripts/demo/demo.py
+python scripts/maintenance/measure_performance.py
+python scripts/maintenance/measure_performance.py --frames 45000 --objects 135000
+python scripts/maintenance/measure_performance.py --detect-only
 ```
 
 | Number | Produced by | Taken at |
@@ -246,7 +246,7 @@ python scripts/measure_performance.py --detect-only
 | 563 collected, 563 passed | `python -m pytest -v …` in a clone | `3259dfb` |
 | 6 skip under CI's environment | the same suite after `pip install -r requirements-server.txt`, with no `data/` | `3259dfb` |
 | 8 page suites, ten document checks | `node tests/*.mjs`, `scripts/check-*.py` | `3259dfb` |
-| 357,241 ms then 143.8 ms for `/api/hard-samples` | `python scripts/measure_performance.py` | 2026-11-28, recorded in `PROGRESS.md` |
+| 357,241 ms then 143.8 ms for `/api/hard-samples` | `python scripts/maintenance/measure_performance.py` | 2026-11-28, recorded in `PROGRESS.md` |
 
 The interpreter matters as much as the command: `datetime.UTC` needs Python 3.11 or newer, and the
 pins in `requirements-server.txt` are what CI verifies. A run in another environment can report a

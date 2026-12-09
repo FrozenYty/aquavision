@@ -97,7 +97,7 @@ def check(rows, *, js_limit=JS_LIMIT, css_limit=CSS_LIMIT) -> int:
 
 
 def main() -> int:
-    web = Path(__file__).resolve().parents[1] / "web"
+    web = Path(__file__).resolve().parents[2] / "web"
     try:
         rows = [measure(page, web) for page in sorted((web / "templates").glob("*.html"))]
     except (OSError, ValueError) as error:

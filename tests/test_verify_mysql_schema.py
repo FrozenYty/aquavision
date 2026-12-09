@@ -1,6 +1,6 @@
 """The MySQL schema check arithmetic, plus a live case only when a server is configured (P4-13).
 
-`scripts/verify_mysql_schema.py` is what CI's `mysql` job runs against a MySQL 8.0 service
+`scripts/maintenance/verify_mysql_schema.py` is what CI's `mysql` job runs against a MySQL 8.0 service
 container. Everything decidable without a server lives in ``check``: four counts in, a list of
 mismatches out. Those tests always run, so a wrong expectation or a broken comparison fails the
 ordinary suite. The end-to-end case is skipped unless a MySQL client and ``MYSQL_PWD`` are present,
@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 def _load() -> object:
     spec = importlib.util.spec_from_file_location(
-        "verify_mysql_schema", REPO / "scripts" / "verify_mysql_schema.py"
+        "verify_mysql_schema", REPO / "scripts" / "maintenance" / "verify_mysql_schema.py"
     )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

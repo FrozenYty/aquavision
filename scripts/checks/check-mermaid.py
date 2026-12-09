@@ -13,7 +13,7 @@ What is checked, and deliberately only this:
 - every other diagram type: fences balanced and the body not empty. Their grammars are larger and a
   hand-written parser would give false confidence, so this does not pretend to parse them.
 
-Usage: python scripts/check-mermaid.py
+Usage: python scripts/checks/check-mermaid.py
 Exit code: 0 when every block is well formed, 1 otherwise.
 """
 
@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 DOCS = ROOT / "docs"
 FENCE = re.compile(r"^\s*```\s*([A-Za-z0-9_-]*)\s*$")
 ATTRIBUTE = re.compile(

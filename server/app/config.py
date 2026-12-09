@@ -25,7 +25,7 @@ class Settings(BaseSettings):
         env_prefix="AV_", env_file=".env", extra="ignore", populate_by_name=True
     )
 
-    # Shared with scripts/init_db.py — do not rename without changing it too.
+    # Shared with scripts/maintenance/init_db.py — do not rename without changing it too.
     db_dsn: str = Field(default="sqlite:///data/app.db", validation_alias="DB_DSN")
 
     # The secret is deliberately weak by default so a fresh clone runs; deployment must override it,
