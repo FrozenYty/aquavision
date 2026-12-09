@@ -21,7 +21,7 @@ The consequence surfaced on 2026-11-11 while bringing the rig up. A machine that
 and installed `requirements-server.txt` had no model to register, so `POST /api/detect/frames` could
 answer nothing but "no model weights are registered", and the P2 acceptance — press capture, see boxes
 and counts — could not be demonstrated by anyone who was not sitting at the machine that trained the
-model. The `model_version` table records a `weight_path`, and `tests/test_detect_real.py` resolves a
+model. The `model_version` table records a `weight_path`, and `tests/training/test_detect_real.py` resolves a
 relative path against the repository root, so the design already expected a weight file that travels
 with the code; only the rule forbade it.
 

@@ -76,12 +76,7 @@ jobs:
         run: python scripts/checks/check-frontend-budget.py
 
       - name: Tests
-        run: |
-          if compgen -G "tests/test_*.py" > /dev/null; then
-            pytest -q -rs
-          else
-            echo "no tests yet"
-          fi
+        run: pytest -q -rs
 
   firmware:
     runs-on: ubuntu-latest

@@ -370,7 +370,7 @@ def verdict(
     **Derived from the sections and from nothing else.** An earlier version kept a counter of its own
     beside the loop that filled it, and printed `Fail: 0 of 5 connects did not reach Streaming` directly
     under `5 of 5 reached Streaming` - a summary that can disagree with the lines above it is worse than
-    no summary. `tests/test_rig_ble.py` pins exactly that case.
+    no summary. `tests/rig/test_rig_ble.py` pins exactly that case.
     """
     problems: list[str] = []
     if unreachable:

@@ -119,7 +119,7 @@ names where they are (§6).
   pin-by-pin wiring is `docs/figures/rig-wiring.svg`, drawn by `scripts/maintenance/draw_wiring.py`. Mermaid cannot show the
   order of a header's pins, and that order is exactly what a person holding a jumper wire needs. The
   exception is only defensible because it is reproducible: the script is committed beside the picture, the
-  picture is text rather than a bitmap, and `tests/test_wiring_document.py` holds both the table and the
+  picture is text rather than a bitmap, and `tests/rig/test_wiring_document.py` holds both the table and the
   script to `firmware/main/src/config.h`, so a pin that moves cannot leave a drawing behind.
 - Never commit:
 

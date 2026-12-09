@@ -46,7 +46,7 @@ checked.
 - Steps: submit a wrong password five times; then submit the correct password.
 - Expected: the fifth failure returns a lockout message with the remaining seconds; the correct
   password during the lock is refused with the same remaining time.
-- Where: `tests/test_api_skeleton.py::test_wrong_password_counts_down_then_locks` — the countdown, the
+- Where: `tests/api/test_api_skeleton.py::test_wrong_password_counts_down_then_locks` — the countdown, the
   lock code, and the correct password refused while locked. Not asserted: the remaining-seconds
   sentence a later attempt receives; the lock itself reports its duration in minutes.
 
@@ -61,15 +61,15 @@ checked.
 - Precondition: signed in as the collector role; one registered model version exists.
 - Steps: call `POST /api/models/{id}/activate` with the collector's token.
 - Expected: 403 in the standard envelope; a rejection row appears in the operation log.
-- Where: `tests/test_forbidden_is_logged.py::test_a_route_level_guard_logs_the_attempt_too` — the 403
+- Where: `tests/api/test_forbidden_is_logged.py::test_a_route_level_guard_logs_the_attempt_too` — the 403
   and one `forbidden` row naming the user and the route. The wider matrix is
-  `tests/test_permission_matrix.py::test_the_matrix_is_honoured_in_both_directions`.
+  `tests/api/test_permission_matrix.py::test_the_matrix_is_honoured_in_both_directions`.
 
 **TC-PERM-02** — AC-02 · unauthenticated access · automated
 - Precondition: no token.
 - Steps: call `POST /api/capture/sessions/{id}/frames`.
 - Expected: 401 in the standard envelope; no frame is written.
-- Where: `tests/test_capture_local_only.py::test_a_remote_call_without_a_token_is_still_a_401` — the 401
+- Where: `tests/api/test_capture_local_only.py::test_a_remote_call_without_a_token_is_still_a_401` — the 401
   and its envelope code, answered before the locality guard. Not asserted: "no frame is written" —
   the refusal is checked, and the frame list is never read back.
 
@@ -84,7 +84,7 @@ checked.
 - Precondition: one account already uses a phone number.
 - Steps: create a second account with the same number.
 - Expected: refused with a message naming the conflict; no new row appears.
-- Where: `tests/test_accounts.py::test_a_duplicate_identifier_is_refused_with_the_message` — the
+- Where: `tests/api/test_accounts.py::test_a_duplicate_identifier_is_refused_with_the_message` — the
   duplicate phone is refused with `409` and a message naming the field. Not asserted: no new row
   appears; the test reads the refusal, not the table.
 
@@ -92,7 +92,7 @@ checked.
 - Precondition: one frame with a review pending.
 - Steps: delete one box and submit the review; query the operation log for that frame.
 - Expected: an entry carrying the operator, the time and the before/after values of the change.
-- Where: `tests/test_review_versions.py::test_two_submissions_appear_newest_first_with_their_counts_and_authors`
+- Where: `tests/api/test_review_versions.py::test_two_submissions_appear_newest_first_with_their_counts_and_authors`
   — operator, timestamp and the before/after box counts read back from the stored log. Not asserted:
   the same rows through `/api/logs`; the test reads them through the version route.
 
@@ -109,8 +109,8 @@ checked.
 - Precondition: the capture device is disconnected.
 - Steps: start the system; look for any path that would put an image into the detection queue.
 - Expected: none exists; the interface reports the device as unavailable and produces no record.
-- Where: `tests/test_ws_capture.py::test_a_server_without_a_camera_closes_with_1011` — the live socket
-  closes and sends no frame, and `tests/test_api_skeleton.py::test_detect_frame_rejects_a_frame_that_never_came_through_capture`
+- Where: `tests/api/test_ws_capture.py::test_a_server_without_a_camera_closes_with_1011` — the live socket
+  closes and sends no frame, and `tests/api/test_api_skeleton.py::test_detect_frame_rejects_a_frame_that_never_came_through_capture`
   — detection refuses an image that did not come through capture. Not asserted: the page's own
   unavailable state.
 
@@ -118,7 +118,7 @@ checked.
 - Precondition: the capture device connected.
 - Steps: submit a frame whose capture time is six seconds behind the server clock.
 - Expected: refused with the reason recorded; no row is written.
-- Where: `tests/test_api_skeleton.py::test_a_frame_with_a_skewed_clock_is_refused` — the refusal code and
+- Where: `tests/api/test_api_skeleton.py::test_a_frame_with_a_skewed_clock_is_refused` — the refusal code and
   the five-second rule in the message. Not asserted: that no row was written (the refusal precedes the
   insert).
 
@@ -126,7 +126,7 @@ checked.
 - Precondition: one session open.
 - Steps: submit the same frame twice with the same identifier.
 - Expected: one row; the second call reports success without creating a duplicate.
-- Where: `tests/test_api_skeleton.py::test_capture_scores_the_frame_and_is_idempotent` — the same
+- Where: `tests/api/test_api_skeleton.py::test_capture_scores_the_frame_and_is_idempotent` — the same
   `frame_id` twice, then one row in the list.
 
 **TC-CAP-04** — AC-06 · scheduled capture · uncovered
@@ -147,8 +147,8 @@ checked.
 - Expected: the defocused frame scores below 60, is stored, is marked needs-retake and does not enter
   the detection queue; the sharp one does.
 - Where: manual — the score and the verdict are covered by
-  `tests/test_capture.py::test_flat_frame_is_a_retake` and
-  `tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`, but the queue half
+  `tests/api/test_capture.py::test_flat_frame_is_a_retake` and
+  `tests/api/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`, but the queue half
   fails today: `/api/detect/batches` selects every frame not yet detected and never filters
   `quality_flag`, so a needs-retake frame does enter a batch.
 
@@ -164,7 +164,7 @@ checked.
 - Steps: filter by site, date range and quality together; then open a batch.
 - Expected: only matching batches return; opening one lists its frames; selecting frames carries the
   selection into job creation.
-- Where: `tests/test_frames_filters.py::test_the_four_filters_combine_as_an_intersection` and
+- Where: `tests/api/test_frames_filters.py::test_the_four_filters_combine_as_an_intersection` and
   `::test_the_total_counts_the_filtered_set_not_the_page`. Not implemented: carrying a frame selection
   into job creation — a batch is created from a count, not from selected frames.
 
@@ -184,14 +184,14 @@ checked.
 - Expected: boxes on screen within three seconds; the elapsed time is recorded with the result.
 - Where: manual — a stopwatch on the deployment machine for the three-second half. The endpoint and the
   recorded latency are covered by
-  `tests/test_detect_real.py::test_one_real_inference_matches_a_manual_run_of_the_same_weights`, which
+  `tests/training/test_detect_real.py::test_one_real_inference_matches_a_manual_run_of_the_same_weights`, which
   needs torch and the development database.
 
 **TC-DET-02** — AC-10 · source enforcement · automated
 - Precondition: a local image that never passed through capture.
 - Steps: attempt to submit it for detection by any route.
 - Expected: refused with a source-mismatch message.
-- Where: `tests/test_api_skeleton.py::test_detect_frame_rejects_a_frame_that_never_came_through_capture`
+- Where: `tests/api/test_api_skeleton.py::test_detect_frame_rejects_a_frame_that_never_came_through_capture`
   — an unknown frame id is a 404 and no box is invented.
 
 **TC-DET-03** — AC-11 · batch progress · automated
@@ -199,17 +199,17 @@ checked.
 - Steps: start detection; watch progress; cancel at frame 40; retry one failed frame.
 - Expected: progress advances frame by frame; the cancel takes effect within five seconds and stops
   adding results; the retry produces a new result for that frame only.
-- Where: `tests/test_worker.py::test_queue_runs_100_frames_to_done`,
+- Where: `tests/api/test_worker.py::test_queue_runs_100_frames_to_done`,
   `::test_cancel_at_frame_40_stops_within_five_seconds` and `::test_failure_is_retryable`; progress read
   through the API while the task runs is
-  `tests/test_batch_acceptance.py::test_progress_is_queryable_while_a_batch_task_runs`.
+  `tests/api/test_batch_acceptance.py::test_progress_is_queryable_while_a_batch_task_runs`.
 
 **TC-DET-04** — AC-12 · threshold effect · manual
 - Precondition: one frame with several detections near the threshold.
 - Steps: run with confidence 0.5, then 0.2.
 - Expected: the second run returns more boxes on the same frame.
 - Where: manual — the case's two runs against the loaded model. No test compares two thresholds on one
-  frame; `tests/test_worker.py::test_a_task_runs_with_its_own_inference_parameters` only shows the
+  frame; `tests/api/test_worker.py::test_a_task_runs_with_its_own_inference_parameters` only shows the
   parameters reach the model.
 
 **TC-DET-05** — AC-12 · frozen parameters · manual
@@ -217,14 +217,14 @@ checked.
 - Steps: attempt to change its confidence threshold through every route in the contract.
 - Expected: no route allows it; the recorded parameters still match what was used.
 - Where: manual — walk the contract. No test asserts the record is immutable. Adding a mutating route
-  fails `tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`, but that guards
+  fails `tests/api/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`, but that guards
   the route set, not this claim.
 
 **TC-DET-06** — AC-13 · count consistency · automated
 - Precondition: a job with results across all four classes.
 - Steps: read the per-class counts; filter by one class.
 - Expected: the total equals the number of list rows; filtering updates counts and chart together.
-- Where: `tests/test_api_skeleton.py::test_boxes_come_back_by_frame_id` — the counts equal the rows
+- Where: `tests/api/test_api_skeleton.py::test_boxes_come_back_by_frame_id` — the counts equal the rows
   returned and the same box set detection wrote. Not asserted: the single-class filter and the chart.
 
 **TC-DET-07** — AC-14 · export · automated
@@ -232,7 +232,7 @@ checked.
 - Steps: export CSV; open it in Excel.
 - Expected: N data rows plus a header; Chinese class names render correctly; coordinates are
   normalised.
-- Where: `tests/test_result_csv.py::test_comma_quote_newline_and_chinese_survive_a_round_trip`,
+- Where: `tests/web/test_result_csv.py::test_comma_quote_newline_and_chinese_survive_a_round_trip`,
   `::test_the_bytes_are_utf8_so_chinese_opens_in_excel` and `::test_the_header_is_the_servers_field_names`.
   Not asserted: "coordinates are normalised" — the columns are copied from the box unchanged.
 
@@ -242,8 +242,8 @@ checked.
 - Precondition: a frame with one false positive and one miss.
 - Steps: delete the false box; draw a box for the miss; submit.
 - Expected: the count falls by one then rises by one; the automatic result remains viewable.
-- Where: `tests/test_api_skeleton.py::test_review_submission_returns_the_documented_result` — the added
-  counter; `tests/test_review_versions.py::test_rollback_marks_removed_boxes_rejected_instead_of_deleting_them`
+- Where: `tests/api/test_api_skeleton.py::test_review_submission_returns_the_documented_result` — the added
+  counter; `tests/api/test_review_versions.py::test_rollback_marks_removed_boxes_rejected_instead_of_deleting_them`
   — a dropped box stays a queryable row. Not asserted: one submission that both deletes and draws, with
   both counters checked.
 
@@ -252,7 +252,7 @@ checked.
 - Steps: submit a second review; roll back to the earlier version.
 - Expected: two versions exist; after rollback the result matches the target version exactly and both
   versions remain listed.
-- Where: `tests/test_review_versions.py::test_two_submissions_appear_newest_first_with_their_counts_and_authors`
+- Where: `tests/api/test_review_versions.py::test_two_submissions_appear_newest_first_with_their_counts_and_authors`
   and `::test_rollback_restores_the_target_box_set_as_a_new_version` — the restored set is compared box
   by box, class and coordinates.
 
@@ -260,7 +260,7 @@ checked.
 - Precondition: the corrected frame from TC-REV-01.
 - Steps: open the pool; remove one entry.
 - Expected: the frame is present with source `corrected`; after removal it no longer appears.
-- Where: `tests/test_hard_samples.py::test_a_review_correction_enters_the_pool_with_its_origin`,
+- Where: `tests/api/test_hard_samples.py::test_a_review_correction_enters_the_pool_with_its_origin`,
   `::test_the_pool_lists_each_frame_once_and_keeps_the_origins_filterable` and
   `::test_removal_empties_the_pool_entry_and_keeps_the_evidence`.
 
@@ -269,9 +269,9 @@ checked.
 - Steps: export twice with the same seed; then export a range with the unreviewed frame included.
 - Expected: the two file lists are identical; the third export is refused and names the unreviewed
   frame.
-- Where: `tests/test_api_skeleton.py::test_dataset_export_is_deterministic_and_keeps_groups_together` and
+- Where: `tests/api/test_api_skeleton.py::test_dataset_export_is_deterministic_and_keeps_groups_together` and
   `::test_export_without_reviewed_frames_is_refused`; the burst rule is
-  `tests/test_datasets.py::test_a_snapshot_keeps_a_burst_out_of_two_splits`. Not asserted: the refusal
+  `tests/training/test_datasets.py::test_a_snapshot_keeps_a_burst_out_of_two_splits`. Not asserted: the refusal
   names the condition, not the offending frame.
 
 ### 3.5 Statistics
@@ -280,7 +280,7 @@ checked.
 - Precondition: results with both automatic and reviewed states.
 - Steps: open the composition chart; switch the basis.
 - Expected: the figures change and the stated basis changes with them; shares sum to 100 %.
-- Where: `tests/test_api_skeleton.py::test_stats_figures_follow_the_rows_detection_and_review_wrote` —
+- Where: `tests/api/test_api_skeleton.py::test_stats_figures_follow_the_rows_detection_and_review_wrote` —
   both bases, the figures moving with the basis, and the shares summing to one.
 
 **TC-STA-02** — AC-20 · distribution · uncovered
@@ -302,7 +302,7 @@ checked.
 - Precondition: a dashboard with non-zero figures.
 - Steps: generate a report; compare figures; read the footer.
 - Expected: report figures equal the dashboard; the footer states the model version and the basis.
-- Where: manual — the comparison in step 2. `tests/test_api_skeleton.py::test_report_is_generated_from_the_same_figures_as_the_dashboard`
+- Where: manual — the comparison in step 2. `tests/api/test_api_skeleton.py::test_report_is_generated_from_the_same_figures_as_the_dashboard`
   asserts the footer labels and the file's title, not that a figure equals the dashboard's.
 
 ### 3.6 Models
@@ -311,8 +311,8 @@ checked.
 - Precondition: one registered version.
 - Steps: register a second version without metrics; then register one with an existing name.
 - Expected: both refused, each naming the missing or conflicting field.
-- Where: `tests/test_model_activation.py::test_a_version_without_metrics_cannot_go_online` for the
-  missing metrics and `tests/test_register_model.py::test_registration_is_idempotent_and_can_stay_candidate`
+- Where: `tests/training/test_model_activation.py::test_a_version_without_metrics_cannot_go_online` for the
+  missing metrics and `tests/training/test_register_model.py::test_registration_is_idempotent_and_can_stay_candidate`
   for the repeated name. Not asserted: a refusal for the name — AC-23 words it as one row updated in
   place, and that is what the test checks.
 
@@ -321,7 +321,7 @@ checked.
 - Steps: activate the other; create a job; roll back; create another job.
 - Expected: both jobs record the version in force at their creation, and the rollback restores the
   earlier one.
-- Where: `tests/test_model_activation.py::test_a_task_records_the_version_that_was_online_when_it_was_created`
+- Where: `tests/training/test_model_activation.py::test_a_task_records_the_version_that_was_online_when_it_was_created`
   — each job's recorded version, and the rollback as an activation of the earlier one.
 
 **TC-MOD-03** — AC-25 · experiment comparison · manual
@@ -330,8 +330,8 @@ checked.
 - Expected: both runs appear in one table with relative deltas; the two identical runs differ by less
   than 1 %.
 - Where: manual — the reproducibility half needs two real training runs. The table and its deltas are
-  covered for one row by `tests/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`;
-  the per-frame comparison is covered by `tests/test_compare_frames.py`, and the reproduction itself
+  covered for one row by `tests/api/test_api_skeleton.py::test_experiments_list_reports_metrics_and_baseline`;
+  the per-frame comparison is covered by `tests/api/test_compare_frames.py`, and the reproduction itself
   stays manual.
 
 **TC-MOD-04** — AC-26 · dictionary guards · manual
@@ -339,7 +339,7 @@ checked.
 - Steps: add a species whose code is absent from it; then change one threshold and start a new job.
 - Expected: the add is refused with the differing entries listed; the new job uses the new threshold.
 - Where: manual — the class-order guard is
-  `tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`, which skips
+  `tests/training/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`, which skips
   without torch and a copied database. The threshold half cannot hold yet: `species_dict.conf_thr` is
   stored and patched, and no detection path reads it.
 
@@ -349,7 +349,7 @@ checked.
 - Precondition: one parameter change, for example the concurrency limit.
 - Steps: change it; start jobs until the limit binds; read the log.
 - Expected: no more than the configured number run at once; the log holds before and after values.
-- Where: `tests/test_params_live.py::test_a_limit_changed_at_the_page_binds_the_claims_that_follow` —
+- Where: `tests/api/test_params_live.py::test_a_limit_changed_at_the_page_binds_the_claims_that_follow` —
   one task at a time under a limit of one, and the audit row holding both values.
 
 **TC-SYS-02** — AC-28 · monitoring · manual
@@ -357,13 +357,13 @@ checked.
 - Steps: submit a large batch; watch the panel; fill the disk past the threshold.
 - Expected: queue length rises visibly within one refresh; the disk item turns red with a note.
 - Where: manual — the disk half is a person filling a disk. The queue figures are covered by
-  `tests/test_failure_messages.py::test_a_dead_worker_is_reported_with_the_tasks_it_is_not_advancing`.
+  `tests/web/test_failure_messages.py::test_a_dead_worker_is_reported_with_the_tasks_it_is_not_advancing`.
 
 **TC-SYS-03** — AC-29 · message deduplication · automated
 - Precondition: a capture failure can be triggered on demand.
 - Steps: trigger it twice within an hour.
 - Expected: one unread message, one increment, and the second failure adds nothing.
-- Where: `tests/test_messages.py::test_repeated_failures_within_the_hour_add_nothing` — three failures
+- Where: `tests/web/test_messages.py::test_repeated_failures_within_the_hour_add_nothing` — three failures
   of one capture session leave one unread message and one row; a second session is a second message.
 
 ### 3.8 Algorithm
@@ -421,7 +421,7 @@ checked.
 - Steps: walk the deliverable list in SRS §7.3.
 - Expected: every entry either exists or has a recorded reason for its absence.
 - Where: manual — walk SRS §7.3. The bilingual pair check is the only part automated
-  (`tests/test_bilingual_structure.py::test_the_repository_pairs_are_in_sync`).
+  (`tests/system/test_bilingual_structure.py::test_the_repository_pairs_are_in_sync`).
 
 **TC-DEMO-01** — AC-36 · live chain · manual
 - Precondition: the assembled rig, a charged battery of targets, a fresh database.

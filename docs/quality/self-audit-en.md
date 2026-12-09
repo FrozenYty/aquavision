@@ -38,11 +38,11 @@ GPU and rehearsal items; the rehearsal-facing ones are demonstrated at GATE P3/P
 |---|---|---|
 | Requirements baseline | `docs/srs-en/zh.md`; the acceptance table is the basis above | complete |
 | Design and architecture | `docs/design-en/zh.md`, `docs/architecture-en/zh.md`, `docs/data-model-en/zh.md` | complete |
-| Interface contract | `docs/api-contract-en/zh.md`; `tests/test_api_skeleton.py` ties the mounted operations to the table | complete (50 operations) |
+| Interface contract | `docs/api-contract-en/zh.md`; `tests/api/test_api_skeleton.py` ties the mounted operations to the table | complete (50 operations) |
 | Traceability matrix | `docs/traceability-en/zh.md`; the thirteen figures are current (revision 1.6) | complete; `tests/test_traceability.py` holds the row rules |
 | Test documentation | `docs/test-plan-en/zh.md`, `docs/test-cases-en/zh.md`, `docs/test-report-en/zh.md` | complete; the report names what ran, what skipped and what is manual |
 | Demo materials | `docs/demo-script-en/zh.md`, `docs/demo-kit-card-en/zh.md`, the print-ready card in the project's private deliverables folder | complete; the rehearsal is `P4-07`'s |
-| Operations | `docs/runbook-en/zh.md`; `scripts/maintenance/drill_restore.py` and `tests/test_drill_restore.py` | complete; the PostgreSQL side is declared out of scope rather than passed |
+| Operations | `docs/runbook-en/zh.md`; `scripts/maintenance/drill_restore.py` and `tests/system/test_drill_restore.py` | complete; the PostgreSQL side is declared out of scope rather than passed |
 | Plan and progress | `PLAN.md`, `PROGRESS.md`; `scripts/checks/check-plan.py` and `check-progress.py` enforce their shape | complete |
 | Submission package | the project's private companion repository, `submissions/2026-11-29-final/` with `MANIFEST.md`, hashes and `checks.txt` | **defect: built at `5e4ca7e`, must be rebuilt at the freeze commit (`P4-15`)** |
 | Source archive | the `git archive` inside that package | follows the package defect |

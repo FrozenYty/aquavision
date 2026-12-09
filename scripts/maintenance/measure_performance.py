@@ -39,7 +39,7 @@ named); 2 the run could not set itself up (bad arguments, an unwritable scratch 
 miss (1) outranks an unavailable part (3): a red budget is actionable even when the other half cannot
 run. ``--list-only`` and ``--detect-only`` measure one half; a part that was not requested is not a
 missing measurement. ``--list-budget-ms`` and ``--frame-budget-ms`` override the two budgets, which is
-how ``tests/test_measure_performance.py`` proves the check can fail.
+how ``tests/training/test_measure_performance.py`` proves the check can fail.
 
 Usage:
     python scripts/maintenance/measure_performance.py

@@ -88,7 +88,7 @@ there. Inventing a null class would push the special case into every query that 
   architecture, both READMEs, the handover and the plan's gate. Every one of those says *tables*; the
   repository also counts **thirteen pages**, which is a different number about a different thing and does
   not move.
-- `EXPECTED_COLUMNS` in `tests/test_init_db.py` grows by one entry, and the schema test fails on a
+- `EXPECTED_COLUMNS` in `tests/system/test_init_db.py` grows by one entry, and the schema test fails on a
   half-applied change — which is what it is for.
 - The SRS revision history records the change, as ADR 0008's precedent requires when §4.1 moves.
 - A task now allocates rows at creation, so a batch of a few thousand frames writes a few thousand item

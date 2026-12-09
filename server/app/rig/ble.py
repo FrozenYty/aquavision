@@ -8,7 +8,7 @@ is `Streaming`, and not otherwise**. `link.py` is not edited for this, because t
 invariant one layer down - a transport exists if and only if its state is `OPEN`.
 
 The seven states, the ten events and every cell between them are §7 of the document, transcribed below
-and checked cell by cell in `tests/test_rig_ble.py`:
+and checked cell by cell in `tests/rig/test_rig_ble.py`:
 
 | State \\ Event | C1 request | C2 seen | C3 scan timeout | C4 connected | C5 failed | C6 subscribed | C7 sub timeout | C8 line in | C9 link lost | C10 backoff |
 |---|---|---|---|---|---|---|---|---|---|---|

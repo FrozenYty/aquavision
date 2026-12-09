@@ -36,11 +36,11 @@ GATE P3/P4 和 `P4-07` 中现场演示。
 |---|---|---|
 | 需求基线 | `docs/srs-en/zh.md`；验收表就是上面的基准 | 完整 |
 | 设计与架构 | `docs/design-en/zh.md`、`docs/architecture-en/zh.md`、`docs/data-model-en/zh.md` | 完整 |
-| 接口契约 | `docs/api-contract-en/zh.md`；`tests/test_api_skeleton.py` 把挂载的操作与表绑定 | 完整（50 个操作） |
+| 接口契约 | `docs/api-contract-en/zh.md`；`tests/api/test_api_skeleton.py` 把挂载的操作与表绑定 | 完整（50 个操作） |
 | 追溯矩阵 | `docs/traceability-en/zh.md`；十三张图是当前构建（修订 1.6） | 完整；`tests/test_traceability.py` 守行规则 |
 | 测试文档 | `docs/test-plan-en/zh.md`、`docs/test-cases-en/zh.md`、`docs/test-report-en/zh.md` | 完整；报告写明跑了什么、跳过了什么、哪些是人工 |
 | 演示材料 | `docs/demo-script-en/zh.md`、`docs/demo-kit-card-en/zh.md`、项目私有交付物目录里的打印卡片 | 完整；彩排是 `P4-07` 的事 |
-| 运维 | `docs/runbook-en/zh.md`；`scripts/maintenance/drill_restore.py` 与 `tests/test_drill_restore.py` | 完整；PostgreSQL 部分声明不在范围内，而不是假装通过 |
+| 运维 | `docs/runbook-en/zh.md`；`scripts/maintenance/drill_restore.py` 与 `tests/system/test_drill_restore.py` | 完整；PostgreSQL 部分声明不在范围内，而不是假装通过 |
 | 计划与进度 | `PLAN.md`、`PROGRESS.md`；`scripts/checks/check-plan.py` 与 `check-progress.py` 守其形状 | 完整 |
 | 提交包 | 项目私有伴生仓库的 `submissions/2026-11-29-final/`，含 `MANIFEST.md`、哈希与 `checks.txt` | **缺陷：构建于 `5e4ca7e`，必须在冻结提交上重建（`P4-15`）** |
 | 源码归档 | 该包内的 `git archive` | 随提交包的缺陷 |
