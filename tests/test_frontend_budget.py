@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def tool():
-    path = Path(__file__).resolve().parents[1] / "scripts/check-frontend-budget.py"
+    path = Path(__file__).resolve().parents[1] / "scripts/checks/check-frontend-budget.py"
     spec = importlib.util.spec_from_file_location("frontend_budget", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -49,7 +49,9 @@ def test_budget_command_returns_failure_for_an_oversized_asset(tmp_path, monkeyp
     (templates / "index.html").write_text('<script src="big.js"></script>')
     asset = templates / "big.js"
     asset.write_text(" " * (module.JS_LIMIT + 1))
-    monkeypatch.setattr(module, "__file__", str(tmp_path / "scripts/check-frontend-budget.py"))
+    monkeypatch.setattr(
+        module, "__file__", str(tmp_path / "scripts/checks/check-frontend-budget.py")
+    )
     assert module.main() == 1
     asset.write_text("// small")
     assert module.main() == 0

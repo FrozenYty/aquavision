@@ -10,7 +10,7 @@ are the reproducible part. The run needs the CUDA training environment, not the 
 environment.
 
 Usage:
-    python scripts/train_baseline.py
+    python scripts/training/train_baseline.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import random
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "server"))
 
 from app.db import Base, dsn_from_env, engine_from_dsn  # noqa: E402
 from app.models import TrainExperiment  # noqa: E402

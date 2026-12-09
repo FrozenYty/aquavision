@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 import httpx
 from websockets.sync.client import connect
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SCREENS = {
     "capture": ("#live img", "#btn-close"),
     "result-detail": ("#stage img", "#btn-review"),
@@ -360,7 +360,7 @@ def run(binary, work, args, rows, log):
     if args.camera_index is not None:
         env["AV_CAMERA_INDEX"] = str(args.camera_index)
     init = subprocess.run(
-        [sys.executable, "scripts/init_db.py", "--admin-password", password],
+        [sys.executable, "scripts/maintenance/init_db.py", "--admin-password", password],
         cwd=ROOT,
         env=env,
         capture_output=True,

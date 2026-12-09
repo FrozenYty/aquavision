@@ -52,7 +52,7 @@ authors answer it five ways and the answers disagree — which is exactly how th
 makes behaviour depend on the machine's configuration: the same database, queried by two servers in
 different zones, answers two different questions. This repository already treats machine-dependence as a
 defect — `server/app/db.py` anchors a relative DSN to the repository root rather than the working
-directory for exactly this reason, and `scripts/check-paths.py` exists to keep machine-specific paths out
+directory for exactly this reason, and `scripts/checks/check-paths.py` exists to keep machine-specific paths out
 of documents.
 
 **A hardcoded `+08:00` offset.** Correct today, since Beijing has no daylight saving. Rejected because it

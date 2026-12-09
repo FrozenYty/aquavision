@@ -12,7 +12,7 @@
 | 单元 | 质量评分、坐标换算、阈值判断 | `pytest` | 每次提交 |
 | 接口 | 响应封装、错误码、权限、分页 | `pytest` + `httpx` | 每个 PR |
 | 端到端 | 采集 → 识别 → 复核 → 报告 | 手工走查 | 每周 |
-| 模型 | mAP、分类别召回、计数偏差 | `scripts/train_baseline.py` | 每个模型版本 |
+| 模型 | mAP、分类别召回、计数偏差 | `scripts/training/train_baseline.py` | 每个模型版本 |
 
 覆盖率不作为目标。规则更简单：**任何可能悄悄算错数的分支都必须有测试。** 也就是质量评分、
 坐标换算、去重与统计——不是 CRUD 接口。
@@ -47,7 +47,7 @@
 
 在 1111 张冻结测试集上，+0.03 的差距接近随机波动。基线模型与改进模型各跑三个随机种子，报均值 ± 标准差。
 
-`test-cases-zh.md` 中的 TC-PERF-02 按 NFR-P-05 定义的设计容量测量：10 万条影像资源、500 万条检测目标记录，以及由此产生的 200 个批量任务与 10 万条任务项。`scripts/measure_performance.py` 默认按该容量造库；它另有一个较小的日常负载检查——30 天运行包络（三个监测点 × 每点每天 500 帧 = 45,000 帧、约 135,000 条检测框），用 `--frames 45000 --objects 135000` 选择。
+`test-cases-zh.md` 中的 TC-PERF-02 按 NFR-P-05 定义的设计容量测量：10 万条影像资源、500 万条检测目标记录，以及由此产生的 200 个批量任务与 10 万条任务项。`scripts/maintenance/measure_performance.py` 默认按该容量造库；它另有一个较小的日常负载检查——30 天运行包络（三个监测点 × 每点每天 500 帧 = 45,000 帧、约 135,000 条检测框），用 `--frames 45000 --objects 135000` 选择。
 
 ## 四、测试数据与夹具
 
@@ -61,11 +61,11 @@
 ruff check .            # 静态检查
 ruff format --check .   # 格式检查
 pytest -q               # 全部测试
-python scripts/train_baseline.py   # 训练后在冻结测试集上评估
-python scripts/check-bilingual.py
+python scripts/training/train_baseline.py   # 训练后在冻结测试集上评估
+python scripts/checks/check-bilingual.py
 ```
 
-评估目前尚未与训练分离。`scripts/train_baseline.py` 先训练基线，再在冻结的测试集上评估最佳权重，把 `metrics.json` 写进运行目录；`scripts/register_model.py` 读取该文件并写入 `model_version` 行，保证“版本”与“数字”不分离。
+评估目前尚未与训练分离。`scripts/training/train_baseline.py` 先训练基线，再在冻结的测试集上评估最佳权重，把 `metrics.json` 写进运行目录；`scripts/maintenance/register_model.py` 读取该文件并写入 `model_version` 行，保证“版本”与“数字”不分离。
 
 ## 六、缺陷处理
 

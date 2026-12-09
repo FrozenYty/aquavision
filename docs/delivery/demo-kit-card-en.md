@@ -31,7 +31,7 @@ the same day, not the memory of it.
 
 ## 3. On arrival
 
-- [ ] Camera opens: `python scripts/probe_exposure.py --index N` exits 0, where N is the USB camera's current index (procurement §3).
+- [ ] Camera opens: `python scripts/probes/probe_exposure.py --index N` exits 0, where N is the USB camera's current index (procurement §3).
 - [ ] Offline database copy is runbook §5's `VACUUM INTO` copy, frames beside it: `/api/health` answers, one frame opens.
 - [ ] Power: the lamp is on USB, not on its battery; every plug is in the strip, one socket free.
 - [ ] Cable: the camera cable is seated, not strained; the rig's cable and the spare are in reach.

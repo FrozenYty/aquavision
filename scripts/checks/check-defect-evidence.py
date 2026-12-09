@@ -29,7 +29,7 @@ in prose ("four majors closed outside the audit's list"); those are reported by 
 accompanies this check, not read as closures here, so an entry that is closed only in prose is not
 required to name evidence. When such an entry gains the marker, this check enforces it.
 
-Usage: python scripts/check-defect-evidence.py
+Usage: python scripts/checks/check-defect-evidence.py
 Exit code: 0 when every closed entry names existing evidence and no entry names a missing path, 1 otherwise.
 """
 
@@ -39,7 +39,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 PLAN = ROOT / "PLAN.md"
 
 #: A task line. The defect log runs from P4-05's task line to the next task line.

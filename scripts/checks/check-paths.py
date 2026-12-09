@@ -5,7 +5,7 @@ An absolute path in a shared file is a dead link on every other machine, and it 
 person's disk happens to be arranged. Commands belong relative to the repository root, and the
 interpreter is written ``python``.
 
-Usage: python scripts/check-paths.py
+Usage: python scripts/checks/check-paths.py
 Exit code: 0 when every document is portable, 1 otherwise.
 """
 
@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 # Drive letters, UNC shares, POSIX home directories, and the conda environment names this team uses.
 PATTERNS = [

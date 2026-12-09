@@ -52,7 +52,7 @@ the server never imports it. Use the full file only on a machine that trains.
 ### 4. Create the database
 
 ```bash
-python scripts/init_db.py
+python scripts/maintenance/init_db.py
 ```
 
 It creates the fourteen tables, seeds the four species, and — on an empty database only — creates the
@@ -116,7 +116,7 @@ Honest list, because a README that overstates is worse than a short one.
   over `/ws/capture` as api-contract §7 defines it, with polling only the fallback when the socket
   cannot be served. The rig link's PC half exists (`server/app/rig/`) and stays dormant until
   `AV_RIG_PORT` names a port or `AV_RIG_TRANSPORT=ble` asks for the cable-free rig; the two wires are in
-  `docs/spec/rig-transport-en.md`, and `scripts/probe_rig_link.py` is the first thing to run when a board is
+  `docs/spec/rig-transport-en.md`, and `scripts/probes/probe_rig_link.py` is the first thing to run when a board is
   plugged in.
 
 ### Prototype mode, no backend
@@ -200,7 +200,7 @@ If you are an AI assistant, read [AGENTS.md](AGENTS.md) first — it tells you w
 `models/<version_name>/` is where the model this project delivers goes - `best.pt`, `labels.txt` and
 `metrics.json` - tracked here rather than published elsewhere, so that a clean clone can register a
 version and run detection. **`models/v8n-A3/` holds the delivered, online version.** `python
-scripts/init_db.py` registers it on a fresh database and makes it the online version, so an install
+scripts/maintenance/init_db.py` registers it on a fresh database and makes it the online version, so an install
 that has nothing but this repository and `requirements-server.txt` can capture a frame and see boxes.
 The decision, and what it costs, is in [ADR 0013](docs/adr/0013-weights-in-the-repository.md).
 
@@ -210,7 +210,7 @@ The decision, and what it costs, is in [ADR 0013](docs/adr/0013-weights-in-the-r
   exploratory baseline.
 - **Where it came from.** Trained by this team on the DUO dataset. **No DUO image is redistributed
   here** - `datasets/` is ignored - only the weights learned from it.
-- **How to use another version.** `python scripts/register_model.py models/<version_name>` registers a
+- **How to use another version.** `python scripts/maintenance/register_model.py models/<version_name>` registers a
   delivered directory; `--no-activate` leaves it a candidate for an administrator to activate. The
   layout is in [data model](docs/spec/data-model-en.md) section 5.
 - **Licence and citation.** The code is MIT. These weights are offered under the same terms by this

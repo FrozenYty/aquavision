@@ -25,7 +25,7 @@ PAIR = [
     REPO / "docs" / "delivery" / "procurement-en.md",
     REPO / "docs" / "delivery" / "procurement-zh.md",
 ]
-DRAWING = REPO / "scripts" / "draw_wiring.py"
+DRAWING = REPO / "scripts" / "maintenance" / "draw_wiring.py"
 
 #: The terminal names in the wiring table that are ESP32 GPIO numbers rather than rails.
 ESP_PIN = re.compile(r"ESP32\s*`(\d{1,2})`")
@@ -119,7 +119,7 @@ def test_both_languages_of_the_wiring_table_agree_on_the_pins() -> None:
 def test_the_drawing_script_draws_the_pins_the_firmware_declares() -> None:
     """The picture is a third copy of the pin numbers, so it gets held to the same source.
 
-    `docs/figures/rig-wiring.svg` is generated from `scripts/draw_wiring.py`, whose `USED` table names the pins it
+    `docs/figures/rig-wiring.svg` is generated from `scripts/maintenance/draw_wiring.py`, whose `USED` table names the pins it
     draws. Without this check a pin could move in `config.h`, be fixed in the table and still be drawn
     wrong - and the drawing is the copy a person actually wires from.
     """

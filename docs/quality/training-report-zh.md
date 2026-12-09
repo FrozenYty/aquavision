@@ -6,7 +6,7 @@
 
 ## 一、这份报告回答什么
 
-`P4-04` 要求把 SRS 表 6-1 的七项指标（AL-01..AL-07）记录在交付版本上——凡逐类指标就逐类记录——并对每一处未达标写明原因。`P4-08` 要求同一配置跑两次时每个指标的差异都小于 1%。指标表来自 `scripts/report_metrics.py` 的输出与已交付的指标文件：脚本打印 AL-01..AL-07 与逐类召回，而第四节里逐类的精确率与 mAP 列直接取自 `models/v8n-A3/metrics.json` 和 `models/v8n-E0/metrics.json`（两次调用，见第八节）。每个数字都能从这些文件复现，读者是核对而不是相信。台账是对已记录运行的计数，不是脚本打印的表。
+`P4-04` 要求把 SRS 表 6-1 的七项指标（AL-01..AL-07）记录在交付版本上——凡逐类指标就逐类记录——并对每一处未达标写明原因。`P4-08` 要求同一配置跑两次时每个指标的差异都小于 1%。指标表来自 `scripts/maintenance/report_metrics.py` 的输出与已交付的指标文件：脚本打印 AL-01..AL-07 与逐类召回，而第四节里逐类的精确率与 mAP 列直接取自 `models/v8n-A3/metrics.json` 和 `models/v8n-E0/metrics.json`（两次调用，见第八节）。每个数字都能从这些文件复现，读者是核对而不是相信。台账是对已记录运行的计数，不是脚本打印的表。
 
 ## 二、交付版本
 
@@ -84,17 +84,17 @@ AL-07 是 AC-33 的人工计数：拿一段真实水箱视频，人工数一遍�
 ## 八、复现这些表
 
 ```bash
-python scripts/report_metrics.py --db sqlite:///data/app.db \
+python scripts/maintenance/report_metrics.py --db sqlite:///data/app.db \
   --per-class models/v8n-A3/metrics.json --per-class-run A3 \
   --exclude E0-exploratory --allow-reproducibility-miss
-python scripts/report_metrics.py --db sqlite:///data/app.db \
+python scripts/maintenance/report_metrics.py --db sqlite:///data/app.db \
   --per-class models/v8n-E0/metrics.json --per-class-run E0 \
   --exclude E0-exploratory --allow-reproducibility-miss
 ```
 
 第一条打印上面用到的 A3 各列；第二条打印第四节里 E0 的逐类列。
 
-每次运行的记录由它自己的配置重新生成，例如 `python scripts/train_experiment.py --config configs/experiments/A3.yaml`；交付行用 `python scripts/register_model.py models/v8n-A3` 注册。`--exclude E0-exploratory` 去掉战役前在 1800 张子集上训练的旧运行，它的数字不可比。
+每次运行的记录由它自己的配置重新生成，例如 `python scripts/training/train_experiment.py --config configs/experiments/A3.yaml`；交付行用 `python scripts/maintenance/register_model.py models/v8n-A3` 注册。`--exclude E0-exploratory` 去掉战役前在 1800 张子集上训练的旧运行，它的数字不可比。
 
 ## 九、哪些没有达成，以及为什么
 

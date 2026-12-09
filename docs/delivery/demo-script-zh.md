@@ -15,7 +15,7 @@
 |---|---|---|
 | −10:00 | 拿笔按清单逐行打勾，不凭记忆 | `docs/delivery/demo-kit-card-zh.md` 第一至三节 |
 | −8:00 | 离线数据库副本恢复完毕，能打开一帧 | 用品卡第三节；`docs/delivery/runbook-zh.md` 第五节 |
-| −7:00 | 摄像头在当前枚举到的 USB 索引可用（1920×1080、5 fps），镜头侧偏振片已装好 | `python scripts/probe_exposure.py --index N`（采购文档第 3 节：索引会变） |
+| −7:00 | 摄像头在当前枚举到的 USB 索引可用（1920×1080、5 fps），镜头侧偏振片已装好 | `python scripts/probes/probe_exposure.py --index N`（采购文档第 3 节：索引会变） |
 | −6:00 | 在仓库根目录启动服务 | `docs/delivery/runbook-zh.md` 第三节 |
 | −5:00 | 关无线、100 % 缩放、演示分辨率、控制台无报错 | `PLAN.md` P4-19 |
 | −4:00 | 演示要用的每一页都打开过一次并已登录 | `PLAN.md` P4-14 |
@@ -68,7 +68,7 @@
 | 18–25 | 等第一帧 | 框和质量分回来 |
 | 25–30 | 说出恢复那句，停下动作 | 一个恢复的页面，而不是转圈 |
 
-恢复那句是：“二十五秒回来——会话重启了，报告一行没丢。”如果第 20 秒还没有帧，改说：“摄像头没回来，我用这次彩排覆盖过的录制帧路径”，并使用 `conda run -n aquavision python scripts/demo.py`，它的输出会说明这一帧来自摄像头还是录制文件（`PLAN.md` 风险表；P4-12）。三十秒的界，是屏幕上出现一个数字，不是一台活着的摄像头。
+恢复那句是：“二十五秒回来——会话重启了，报告一行没丢。”如果第 20 秒还没有帧，改说：“摄像头没回来，我用这次彩排覆盖过的录制帧路径”，并使用 `conda run -n aquavision python scripts/demo/demo.py`，它的输出会说明这一帧来自摄像头还是录制文件（`PLAN.md` 风险表；P4-12）。三十秒的界，是屏幕上出现一个数字，不是一台活着的摄像头。
 
 ## 六、十个问题
 
@@ -90,11 +90,11 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ### 问题五——模型加载不了会怎样？
 
-服务照样启动，不需要推理的页面照样能用。检测器在启动时只加载一次；没有它时，单帧接口用加载器自己的那句话返回 `501`，不编造任何框；批量任务记为失败，错误信息是同一句话，目标数为零。演示驱动会打印 `no model loaded`，并说明检测未测量，而不是猜一个数。依据：`server/app/routers/detect.py`；`tests/test_api_skeleton.py::test_detection_without_weights_says_why`；`tests/test_worker.py::test_a_missing_model_uses_the_loaders_reason`；`scripts/demo.py`。
+服务照样启动，不需要推理的页面照样能用。检测器在启动时只加载一次；没有它时，单帧接口用加载器自己的那句话返回 `501`，不编造任何框；批量任务记为失败，错误信息是同一句话，目标数为零。演示驱动会打印 `no model loaded`，并说明检测未测量，而不是猜一个数。依据：`server/app/routers/detect.py`；`tests/test_api_skeleton.py::test_detection_without_weights_says_why`；`tests/test_worker.py::test_a_missing_model_uses_the_loaders_reason`；`scripts/demo/demo.py`。
 
 ### 问题六——为什么是四个类别？
 
-海参、海胆、扇贝是海洋牧场的经济物种，海星是扇贝的主要敌害；四类在 DUO 里都有标注，所以标签可以直接复用（SRS 第 3.5 节）。海洋垃圾类在 V1.3 中被删掉：没有公开标签，自有数据也支撑不起一条独立的指标。依据：`docs/spec/srs-zh.md` 第 2.6 与 3.5 节、变更记录 V1.3；`scripts/prepare_dataset.py`；`tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`。
+海参、海胆、扇贝是海洋牧场的经济物种，海星是扇贝的主要敌害；四类在 DUO 里都有标注，所以标签可以直接复用（SRS 第 3.5 节）。海洋垃圾类在 V1.3 中被删掉：没有公开标签，自有数据也支撑不起一条独立的指标。依据：`docs/spec/srs-zh.md` 第 2.6 与 3.5 节、变更记录 V1.3；`scripts/data/prepare_dataset.py`；`tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`。
 
 ### 问题七——质量分怎么算，为什么是 60？
 
@@ -106,11 +106,11 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ### 问题九——50 条路由和 ADR 怎么核？
 
-契约列出 50 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 50`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 0017 在 11-27 取代了 ADR 0016 的两条规则，所以评委可能读到的是 16——`scripts/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
+契约列出 50 个操作，有一个测试把这张表和实际挂载的操作双向比对：少一条会失败，多一条没报备也会失败；`/api/health` 还会报告挂载数，以及 `contract_routes: 50`（`server/app/main.py`）。决策记录现在是 17 篇——ADR 0017 在 11-27 取代了 ADR 0016 的两条规则，所以评委可能读到的是 16——`scripts/checks/check-adr-index.py` 检查每篇都出现在两份架构文档的表里、表里每条都真有文件、索引里的 `adr/01-NN` 范围等于最新一篇。依据：`tests/test_api_skeleton.py::test_every_contract_route_is_mounted`；`tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`；`scripts/checks/check-adr-index.py`；`docs/INDEX-zh.md` 文档地图里的 `adr/01-17`。
 
 ### 问题十——现场摄像头或装置坏了怎么办？
 
-和第 5 节是同一个预案：页面说明实时连接已断、已改为轮询，线插回去，会话重启；摄像头若没有重新枚举，就用录制帧路径 `scripts/demo.py` 打印同一条切片。装置保留了 `rig-serial` 版本，只要一根线、不要射频，所以 BLE 出问题损失三十秒和一根备用线，不损失演示（ADR 0016、ADR 0017）。自动回退现在是成立的（`P3-12`）：socket 断开后页面会继续轮询该会话的最新帧，并如实显示这一状态；主持人点那两下只是为了把摄像头带回来。依据：`PLAN.md` 的 P4 风险表和 P3-12；`docs/delivery/runbook-zh.md` 第九节；`scripts/demo.py`；`docs/adr/0016-rig-cable-free-over-ble.md`；`tests/test_rig_link.py`。
+和第 5 节是同一个预案：页面说明实时连接已断、已改为轮询，线插回去，会话重启；摄像头若没有重新枚举，就用录制帧路径 `scripts/demo/demo.py` 打印同一条切片。装置保留了 `rig-serial` 版本，只要一根线、不要射频，所以 BLE 出问题损失三十秒和一根备用线，不损失演示（ADR 0016、ADR 0017）。自动回退现在是成立的（`P3-12`）：socket 断开后页面会继续轮询该会话的最新帧，并如实显示这一状态；主持人点那两下只是为了把摄像头带回来。依据：`PLAN.md` 的 P4 风险表和 P3-12；`docs/delivery/runbook-zh.md` 第九节；`scripts/demo/demo.py`；`docs/adr/0016-rig-cable-free-over-ble.md`；`tests/test_rig_link.py`。
 
 ## 七、幻灯片提纲
 

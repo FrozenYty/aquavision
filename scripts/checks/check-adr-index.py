@@ -9,7 +9,7 @@ It also checks the range written in the documentation index, `adr/0001-NNNN`, si
 the same way. Both directions are checked: a file missing from the table, and a table row pointing
 at a file that is not there.
 
-    python scripts/check-adr-index.py
+    python scripts/checks/check-adr-index.py
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 ADR_DIR = ROOT / "docs" / "adr"
 ARCHITECTURE = (
     ROOT / "docs" / "spec" / "architecture-en.md",

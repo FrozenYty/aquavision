@@ -1,4 +1,4 @@
-"""Tests for scripts/train_experiment.py (P4-01b).
+"""Tests for scripts/training/train_experiment.py (P4-01b).
 
 The GPU parts are exercised by the runs; these tests pin what must not drift: the config digest, the
 run manifest's pins, the parser that turns the ultralytics result into the per-class table, and the
@@ -22,7 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "training"))
 import train_experiment as harness  # noqa: E402
 
 CONFIG = yaml.safe_load((REPO / "configs" / "experiments" / "E0.yaml").read_text(encoding="utf-8"))
@@ -90,7 +90,7 @@ def test_a_dry_run_needs_no_torch(tmp_path: Path) -> None:
     completed = subprocess.run(
         [
             sys.executable,
-            str(REPO / "scripts" / "train_experiment.py"),
+            str(REPO / "scripts" / "training" / "train_experiment.py"),
             "--dry-run",
             "--config",
             str(path),
@@ -166,7 +166,7 @@ def test_deliver_only_copies_an_existing_run(tmp_path: Path) -> None:
     result = subprocess.run(
         [
             sys.executable,
-            str(REPO / "scripts" / "train_experiment.py"),
+            str(REPO / "scripts" / "training" / "train_experiment.py"),
             "--config",
             str(config),
             "--deliver-only",

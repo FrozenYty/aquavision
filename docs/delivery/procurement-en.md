@@ -42,7 +42,7 @@ day after the lamp was checked — ADR 0010.
 
 ## 3. Things to verify before assembly
 
-- **Camera exposure lock — verified on arrival, 11-10, and re-verified 11-29.** `python scripts/probe_exposure.py --index N` exits
+- **Camera exposure lock — verified on arrival, 11-10, and re-verified 11-29.** `python scripts/probes/probe_exposure.py --index N` exits
   0: 1080p, exposure controllable, lock holds a 0.5 % frame-to-frame spread, 5 fps. Three things the unit
   taught us that no datasheet said:
   - **The index is not a constant — identify the unit, not the number.** On the machine this was written
@@ -103,8 +103,8 @@ Assemble and power on in four steps, one at a time, so a fault is localised imme
    `PASS`, `RETAKE` and the fault windows `Err1`-`Err4` (`Err0` is retired and not reused). **The button has
    one meaning - a press captures - so the fault windows cannot be performed on demand**: they appear when
    their event happens, and on a bench where nothing is failing the serial log is where they are seen.
-4. Camera — exposure lock, `python scripts/probe_exposure.py --index N` exits 0; then
-   `python scripts/probe_rig.py --index N --minutes 10` exits 0, which measures the left/right
+4. Camera — exposure lock, `python scripts/probes/probe_exposure.py --index N` exits 0; then
+   `python scripts/probes/probe_rig.py --index N --minutes 10` exits 0, which measures the left/right
    brightness ratio, the 5 cm target width and the brightness drift of a ten-minute run under a fixed
    light level. **Both are required**: the first asks whether the camera can be used, the second
    whether the picture is good enough to detect on. **`--index N` is not decoration**: it is the USB

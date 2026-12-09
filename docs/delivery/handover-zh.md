@@ -75,13 +75,13 @@
 ### 2.2 数据集与第一次基线（任务 `P2-06`）
 
 `P2-06` 已交付：划分确定且已落盘（6671 张非测试图按 85:15 划分，官方 1111 张冻结）；
-`tests/fixtures/test-manifest.txt` 已提交，共 1111 行 `filename md5`；`scripts/prepare_dataset.py` 接受 `--seed` 与
+`tests/fixtures/test-manifest.txt` 已提交，共 1111 行 `filename md5`；`scripts/data/prepare_dataset.py` 接受 `--seed` 与
 `--manifest`；探索性基线（YOLOv8n，1800 训练 / 200 验证，30 轮，种子 42）已记入 `train_experiment`，
 mAP@0.5 0.770、mAP@0.5:0.95 0.561、平均召回 0.692；其版本已登记并在线，名为 `v8n-E0-exploratory`。
 `tests/test_prepare_dataset.py` 约束确定性与清单两项主张。
 
 **权重已经在仓库里。** `models/v8n-E0-exploratory/` 放着 `best.pt`、`labels.txt` 与 `metrics.json`，
-按 ADR 0013 纳入版本库。`scripts/init_db.py` 会在空库上注册该版本并置为在线，所以只拿到这个仓库与
+按 ADR 0013 纳入版本库。`scripts/maintenance/init_db.py` 会在空库上注册该版本并置为在线，所以只拿到这个仓库与
 `requirements-server.txt` 的克隆就能跑识别；`tests/test_delivered_weights.py` 约束三个文件的布局、
 类别顺序与 `species_dict` 的一致性以及相对仓库根的路径，`tests/test_detect_real.py` 则在装有
 ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `P2-13` 与 `GATE P2` 仍在等 `P2-20` 与镜头前的真实靶标；`PLAN.md` 仍未关闭

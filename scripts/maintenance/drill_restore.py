@@ -14,8 +14,8 @@ says so and exits without pretending to pass. The frame archive is the other hal
 is copied separately, as runbook section 5 says.
 
 Usage:
-    python scripts/drill_restore.py
-    python scripts/drill_restore.py --source data/app.db --scratch data/drill/backup.db --force
+    python scripts/maintenance/drill_restore.py
+    python scripts/maintenance/drill_restore.py --source data/app.db --scratch data/drill/backup.db --force
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # The script runs from anywhere; the app package lives two levels up.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "server"))
 
 from app.config import get_settings  # noqa: E402
 from app.db import PROJECT_ROOT, dsn_from_env  # noqa: E402

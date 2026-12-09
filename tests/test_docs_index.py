@@ -1,6 +1,6 @@
 """The document index resolves, and the check says so when it does not (P4-09).
 
-`scripts/check-index.py` is the gate for "the document index lists nothing that does not exist": it
+`scripts/checks/check-index.py` is the gate for "the document index lists nothing that does not exist": it
 reads both index files and treats every path they name as a reference that must exist. These tests run
 it against this repository, then against indexes written here, so a failure has two independent ways to
 show up - a dead reference in the real map, or a check that stopped noticing dead references.
@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 def _load() -> object:
     spec = importlib.util.spec_from_file_location(
-        "check_index", REPO / "scripts" / "check-index.py"
+        "check_index", REPO / "scripts" / "checks" / "check-index.py"
     )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

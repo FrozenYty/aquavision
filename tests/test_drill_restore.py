@@ -21,7 +21,7 @@ from app.db import Base, engine_from_dsn
 from app.models import DetectObject, DetectTask, MediaAsset, SpeciesDict, SysUser
 from sqlalchemy.orm import sessionmaker
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "drill_restore.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "maintenance" / "drill_restore.py"
 
 #: The labels the drill compares, in the order it prints them. A renamed figure fails here too.
 ROW_FIGURES = ("sys_user", "detect_object", "detect_task")

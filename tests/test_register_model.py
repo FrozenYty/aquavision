@@ -11,7 +11,7 @@ from app.models import ModelVersion
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts" / "maintenance"))
 
 import register_model as register  # noqa: E402
 

@@ -18,8 +18,8 @@ read it, then pass `--apply`. The cutoff is calendar arithmetic in `AV_TIMEZONE`
 `retention_days` is read when the run starts - the `sys_param` value when a row exists, otherwise
 `AV_RETENTION_DAYS` (ADR 0015).
 
-    python scripts/cleanup_retention.py
-    python scripts/cleanup_retention.py --apply
+    python scripts/maintenance/cleanup_retention.py
+    python scripts/maintenance/cleanup_retention.py --apply
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 # The script runs from anywhere; the app package lives two levels up.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "server"))
 
 from app import timebase  # noqa: E402
 from app.config import get_settings  # noqa: E402

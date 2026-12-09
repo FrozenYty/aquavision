@@ -11,7 +11,7 @@
 | Unit | Quality scoring, coordinate conversion, threshold logic | `pytest` | Every commit |
 | API | Envelope, error codes, permissions, pagination | `pytest` + `httpx` | Every PR |
 | End-to-end | Capture → detect → review → report | Manual walkthrough | Weekly |
-| Model | mAP, per-class recall, counting deviation | `scripts/train_baseline.py` | Each model version |
+| Model | mAP, per-class recall, counting deviation | `scripts/training/train_baseline.py` | Each model version |
 
 Coverage is not a target. The rule is simpler: **any module with a branch that can silently
 produce a wrong number must have a test.** That means quality scoring, coordinate conversion,
@@ -51,7 +51,7 @@ committed; the images themselves are not.
 A single +0.03 margin sits close to run-to-run noise on the 1,111-image frozen test set. Run the
 baseline and the improved model with three seeds and report mean ± standard deviation.
 
-TC-PERF-02 in `test-cases-en.md` measures at the design capacity NFR-P-05 defines: 100,000 image assets and 5,000,000 detected objects, with the 200 batch tasks and 100,000 task items those frames imply. `scripts/measure_performance.py` seeds that database by default; its smaller routine-load check is the 30-day operating envelope (three monitoring points × 500 frames per point per day = 45,000 frames, ~135,000 boxes), selected with `--frames 45000 --objects 135000`.
+TC-PERF-02 in `test-cases-en.md` measures at the design capacity NFR-P-05 defines: 100,000 image assets and 5,000,000 detected objects, with the 200 batch tasks and 100,000 task items those frames imply. `scripts/maintenance/measure_performance.py` seeds that database by default; its smaller routine-load check is the 30-day operating envelope (three monitoring points × 500 frames per point per day = 45,000 frames, ~135,000 boxes), selected with `--frames 45000 --objects 135000`.
 
 ## 4. Test data and fixtures
 
@@ -68,13 +68,13 @@ TC-PERF-02 in `test-cases-en.md` measures at the design capacity NFR-P-05 define
 ruff check .            # lint
 ruff format --check .   # formatting
 pytest -q               # all tests
-python scripts/train_baseline.py   # train, then evaluate on the frozen test split
-python scripts/check-bilingual.py
+python scripts/training/train_baseline.py   # train, then evaluate on the frozen test split
+python scripts/checks/check-bilingual.py
 ```
 
-Evaluation is not separated from training yet. `scripts/train_baseline.py` trains the baseline and
+Evaluation is not separated from training yet. `scripts/training/train_baseline.py` trains the baseline and
 then evaluates the best weights on the frozen test split, writing `metrics.json` into the run
-directory; `scripts/register_model.py` reads that file and writes the `model_version` row, so a
+directory; `scripts/maintenance/register_model.py` reads that file and writes the `model_version` row, so a
 version and its numbers are never separated.
 
 ## 6. Defect handling

@@ -51,7 +51,7 @@ python -m pip install -r requirements-server.txt
 ### 四、创建数据库
 
 ```bash
-python scripts/init_db.py
+python scripts/maintenance/init_db.py
 ```
 
 它建十四张表、灌入四个物种，并**只在空库上**创建第一个账号。**密码只打印一次，请立刻记下。**
@@ -106,7 +106,7 @@ pytest -q
 
 - **能用**：登录与角色、帧列表与详情、复核提交、统计分析、数据集导出、系统设置——都走真实数据表与真实数据库。
 - **没有硬件也能用**：以上全部；采集相关页面会退化为空列表。
-- **还不能**：批量识别尚未满足 `P3-01` 的验收（一百帧、运行中可查进度、重启后继续），但接口本身已经会建排队任务；采集页按 api-contract 第七节走 `/ws/capture` 实时流，轮询只是 socket 无法提供时的兜底。装置链路的 PC 端已经存在（`server/app/rig/`），但只有设置了 `AV_RIG_PORT` 或 `AV_RIG_TRANSPORT=ble` 才会启动；两种载体见 `docs/spec/rig-transport-zh.md`，插上板子后第一件事是跑 `scripts/probe_rig_link.py`。
+- **还不能**：批量识别尚未满足 `P3-01` 的验收（一百帧、运行中可查进度、重启后继续），但接口本身已经会建排队任务；采集页按 api-contract 第七节走 `/ws/capture` 实时流，轮询只是 socket 无法提供时的兜底。装置链路的 PC 端已经存在（`server/app/rig/`），但只有设置了 `AV_RIG_PORT` 或 `AV_RIG_TRANSPORT=ble` 才会启动；两种载体见 `docs/spec/rig-transport-zh.md`，插上板子后第一件事是跑 `scripts/probes/probe_rig_link.py`。
 
 ### 不想起后端：原型模式
 
@@ -184,11 +184,11 @@ tests/       测试
 
 ## 模型权重
 
-`models/<version_name>/` 是本项目交付的模型要放的地方——`best.pt`、`labels.txt` 与 `metrics.json`——纳入版本库而不是另行发布，这样一份干净的克隆也能注册版本并跑起识别。**`models/v8n-A3/` 就是已交付、在线的版本。** `python scripts/init_db.py` 会在空库上注册它并置为在线版本，因此一份只装了 `requirements-server.txt` 的干净克隆可以直接采集一帧并看到检测框。这项决定及其代价见 [ADR 0013](docs/adr/0013-weights-in-the-repository.md)。
+`models/<version_name>/` 是本项目交付的模型要放的地方——`best.pt`、`labels.txt` 与 `metrics.json`——纳入版本库而不是另行发布，这样一份干净的克隆也能注册版本并跑起识别。**`models/v8n-A3/` 就是已交付、在线的版本。** `python scripts/maintenance/init_db.py` 会在空库上注册它并置为在线版本，因此一份只装了 `requirements-server.txt` 的干净克隆可以直接采集一帧并看到检测框。这项决定及其代价见 [ADR 0013](docs/adr/0013-weights-in-the-repository.md)。
 
 - **交付的是什么。** `v8n-A3` 是已交付、在线的版本；`models/v8n-E0/` 与 `models/v8n-E0-exploratory/` 保留用于复现和对比。交付指标及其未达标项见[训练报告](docs/quality/training-report-zh.md)，不要用探索性基线的数字代替。
 - **它从哪来。** 本项目团队在 DUO 数据集上训练得到。**本仓库不再分发任何 DUO 图像**——`datasets/` 在忽略列表里——只分发从中学到的权重。
-- **怎么用别的版本。** `python scripts/register_model.py models/<version_name>` 注册一个交付目录；加 `--no-activate` 时只登记为候选，由管理员再激活。目录布局见[数据模型](docs/spec/data-model-zh.md)第五节。
+- **怎么用别的版本。** `python scripts/maintenance/register_model.py models/<version_name>` 注册一个交付目录；加 `--no-activate` 时只登记为候选，由管理员再激活。目录布局见[数据模型](docs/spec/data-model-zh.md)第五节。
 - **许可与引用。** 代码为 MIT。权重由本项目团队以同样条款提供。DUO 数据集归其作者所有且未声明自身许可，因此使用这些权重时请引用 [DUO 论文](https://arxiv.org/abs/2106.05681)。
 
 ## 许可证

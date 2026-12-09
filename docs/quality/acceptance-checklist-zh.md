@@ -33,7 +33,7 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | AC-06 | 十分钟内六次采集产生六个批次；失败的一次把该轮记为失败。 | TC-CAP-04、TC-CAP-05 | `tests/test_schedule.py::test_six_firings_produce_six_batches_at_the_interval` 与 `::test_an_unavailable_device_fails_that_batch_with_its_reason_and_the_schedule_goes_on`；定时采集默认关闭，用 `AV_SCHEDULE_*` 打开（`docs/delivery/runbook-zh.md` 第 12 节） | closed |
 | AC-07 | 失焦帧低于 60 分并留在队列外；重拍帧被标成自己的记录。 | TC-CAP-06、TC-CAP-07 | 队列那一半：`tests/test_batch_quality.py`、`tests/test_capture.py::test_flat_frame_is_a_retake`、`tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`；重拍标记没有写入方：`server/app/routers/capture.py` 每帧写 `is_retake=0` | open |
 | AC-08 | 四个筛选条件正确组合；批次能下钻到帧；勾选的帧成为任务。 | TC-CAP-08 | `tests/test_frames_filters.py::test_the_four_filters_combine_as_an_intersection`、`::test_the_total_counts_the_filtered_set_not_the_page`；`tests/test_batch_selection.py`（用例里的 `Not implemented` 条款，P4-05 已关闭） | closed |
-| AC-09 | 清理把引用置空、释放磁盘；默认策略下原图不动。 | TC-CAP-09 | `scripts/cleanup_retention.py`；`tests/test_cleanup_retention.py`（用例写成之后才交付） | closed |
+| AC-09 | 清理把引用置空、释放磁盘；默认策略下原图不动。 | TC-CAP-09 | `scripts/maintenance/cleanup_retention.py`；`tests/test_cleanup_retention.py`（用例写成之后才交付） | closed |
 | AC-10 | 触发到出现框不超过 3 秒；不是从采集进来的图被拒。 | TC-DET-01、TC-DET-02 | `tests/test_api_skeleton.py::test_detect_frame_rejects_a_frame_that_never_came_through_capture`；`tests/test_detect_real.py`（缺 torch 或开发库时跳过）；3 秒那一半是部署机上的秒表（TC-DET-01） | manual |
 | AC-11 | 100 帧任务实时更新；取消 5 秒内生效；失败帧可重试。 | TC-DET-03 | `tests/test_worker.py::test_queue_runs_100_frames_to_done`、`::test_cancel_at_frame_40_stops_within_five_seconds`、`::test_failure_is_retryable`；`tests/test_batch_acceptance.py::test_progress_is_queryable_while_a_batch_task_runs` | closed |
 | AC-12 | 改阈值改变结果数；任务参数事后不可编辑。 | TC-DET-04、TC-DET-05 | 无自动化：同一帧跑两个阈值、以及参数不可改的逐条走查都要人工（TC-DET-04、TC-DET-05） | manual |
@@ -58,8 +58,8 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | AC-31 | 四类的召回不低于 0.75、精确率不低于 0.70。 | TC-ALG-02 | `../reports/training-report-en.md` §4：扇贝召回 0.5622 未达 0.75，其余三类通过 | manual |
 | AC-32 | 相对基线 mAP@0.5 至少 +0.03，FPS 至少保持 90 %。 | TC-ALG-03 | 对比已于 12-08 交付，mAP 那一半未达标（`../reports/training-report-en.md` §5）：+0.0039 对 +0.03，AL-05 以 E0 的 97.8 % 通过 | manual |
 | AC-33 | 去重计数与人工读数偏差不超过 15 %。 | TC-ALG-04 | 未测量：没有带标注的水箱视频，测试集不能顶替（`../reports/training-report-en.md` §9） | manual |
-| AC-34 | 单帧端到端 GPU 上不超过 1.5 秒；列表接口 P90 不超过 2 秒。 | TC-PERF-01、TC-PERF-02 | `python scripts/measure_performance.py --detect-only` 与 `--list-only` 在部署机上打印数字；`tests/test_measure_performance.py` 守的是脚本的算术，不是机器的速度 | manual |
-| AC-35 | 矩阵覆盖全部 29 条需求，每条都有验收项；过程文档齐全。 | TC-DOC-01、TC-DOC-02 | `scripts/check-ac-coverage.py`（归属与所点测试存在）；逐行走矩阵与 SRS 第 7.3 节要人工（TC-DOC-01、TC-DOC-02） | manual |
+| AC-34 | 单帧端到端 GPU 上不超过 1.5 秒；列表接口 P90 不超过 2 秒。 | TC-PERF-01、TC-PERF-02 | `python scripts/maintenance/measure_performance.py --detect-only` 与 `--list-only` 在部署机上打印数字；`tests/test_measure_performance.py` 守的是脚本的算术，不是机器的速度 | manual |
+| AC-35 | 矩阵覆盖全部 29 条需求，每条都有验收项；过程文档齐全。 | TC-DOC-01、TC-DOC-02 | `scripts/checks/check-ac-coverage.py`（归属与所点测试存在）；逐行走矩阵与 SRS 第 7.3 节要人工（TC-DOC-01、TC-DOC-02） | manual |
 | AC-36 | 从采集到报告的链路不中断地现场跑通；模型迭代环能讲清并展示关键步骤。 | TC-DEMO-01、TC-DEMO-02 | `docs/delivery/demo-script-zh.md` 第 4 节（0:50–6:50）及它讲迭代环的收尾段；三次彩排（`PLAN.md` P4-07） | manual |
 
 ## 四、未闭环的行
@@ -75,7 +75,7 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | AC | 11-12 的用例结论 | 今天的证据 | 由谁交付 |
 |---|---|---|---|
 | `AC-08` | automated，附 `Not implemented: carrying a frame selection into job creation` | `tests/test_batch_selection.py` | P4-05，11-28 |
-| `AC-09` | uncovered | `scripts/cleanup_retention.py`、`tests/test_cleanup_retention.py` | P3-08，11-27 |
+| `AC-09` | uncovered | `scripts/maintenance/cleanup_retention.py`、`tests/test_cleanup_retention.py` | P3-08，11-27 |
 | `AC-20` | uncovered | `tests/test_stats_windows.py`、`tests/test_stats_view.py`；`docs/spec/api-contract-zh.md` 第六节列出 `GET /api/stats/sites` | P3-02，11-29 |
 | `AC-21` | uncovered | `tests/stats_view.mjs`，由 `tests/test_stats_view.py` 运行 | P3-02 的统计工作 |
 | `AC-22` | manual | `tests/test_report_dashboard_agree.py` | P3-07，11-28 |
@@ -85,10 +85,10 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 
 ## 六、这一页怎么自检
 
-- `python scripts/check-ac-coverage.py` 退出 0：36 条都有任务归属，且每个声称已闭环的任务都点了存在的测试。
+- `python scripts/checks/check-ac-coverage.py` 退出 0：36 条都有任务归属，且每个声称已闭环的任务都点了存在的测试。
 - 每个编号恰好出现一次为行：`grep -cE '^\| AC-[0-9]{2} \|' docs/quality/acceptance-checklist-zh.md` 打印 36，对英文文件跑同一条也打印 36。
 - 证据列点到的每个测试路径都在 `tests/` 里存在；第三节点到的演示分钟是 `docs/delivery/demo-script-zh.md` 第 4 节的刻度。
-- 这一对通过 `python scripts/check-bilingual.py`，且两份文件都列在 `docs/INDEX-zh.md` 与 `docs/INDEX-en.md` 里。
+- 这一对通过 `python scripts/checks/check-bilingual.py`，且两份文件都列在 `docs/INDEX-zh.md` 与 `docs/INDEX-en.md` 里。
 
 ## 七、这一页不做什么
 

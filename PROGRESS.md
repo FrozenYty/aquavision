@@ -36,7 +36,7 @@
   The report's ledger
   now counts the audit's own read (10; 12 with the two pre-campaign evaluations).
 
-- **P4-04: the metric report learns to read the delivered per-class table.** `scripts/report_metrics.py`
+- **P4-04: the metric report learns to read the delivered per-class table.** `scripts/maintenance/report_metrics.py`
   gains `--per-class models/<version>/metrics.json --per-class-run A3`: it reads the delivered
   four-class recalls, judges AL-03 class by class in section 1.1 (the other runs keep their average
   and say so), and `--per-class` without that flag still reports the split as missing rather than
@@ -56,7 +56,7 @@
 - **P4-08 reproducibility: E0 is repeated with one key changed, the seed.**
   `configs/experiments/E0-repeat.yaml` is E0's configuration with seed 42 -> 43 and everything else
   pinned (same frozen digest `fdef4650...`, schedule and augment); the pair E0 / E0-repeat is what
-  `scripts/report_metrics.py` compares against its 1 % tolerance. Both rows have been evaluated once
+  `scripts/maintenance/report_metrics.py` compares against its 1 % tolerance. Both rows have been evaluated once
   on the frozen test split (campaign evaluation count 9). The result is the next entry.
 
 - **P4-08 measured: the repeat is not within 1 % on three of five metrics.** `E0-repeat` (seed 43,
@@ -67,7 +67,7 @@
   moves with load), parameters identical (0 %). P4-08's done-when ("less than 1 % on every metric")
   is therefore **not met**: the seed is a real source of variation on this dataset and the FPS
   measurement is load-sensitive. The pair is reported with an explicit `NOT MET` line
-  (`scripts/report_metrics.py --allow-reproducibility-miss`); the default stays a refusal, so no one
+  (`scripts/maintenance/report_metrics.py --allow-reproducibility-miss`); the default stays a refusal, so no one
   can print a pass that did not happen. No retuning follows; the delivery stands on the A3 row and
   this miss is reported beside it.
 
@@ -82,7 +82,7 @@
   `best.pt`, `labels.txt`, `metrics.json` and the local `best.onnx` (12.8 MB), `results.csv` and
   `report.md`. The delivered `metrics.json` names the delivered weight and the ONNX export relative
   to the repository root; `deliver` now rewrites those fields itself, which closes the E0 follow-up.
-  `scripts/register_model.py models/v8n-A3` registered `model_version 3` and made it the only online
+  `scripts/maintenance/register_model.py models/v8n-A3` registered `model_version 3` and made it the only online
   row; the exploratory version and E0 are candidates (status 2). **Choice:** A3 is the only improved
   run that is above E0 on both mAP metrics and loads without a custom class; A2 is higher on
   mAP@0.5:0.95 but carries the `ema` import dependency and a smaller mAP@0.5 gain. AL-04's +0.03 is
@@ -90,7 +90,7 @@
 
 ## 2026-12-06
 
-- **P4-02 E3: the WIoU v3 box loss and its guard are ready; the run follows.** `scripts/wiou.py`
+- **P4-02 E3: the WIoU v3 box loss and its guard are ready; the run follows.** `scripts/training/wiou.py`
   replaces the CIoU term of ultralytics' `BboxLoss` with Wise-IoU v3: the IoU loss is weighted by a
   dynamic focusing factor built from the distance between the prediction and target centres relative
   to the enclosing box, normalised by a running mean; DFL is untouched. `train_experiment.py` patches
@@ -129,7 +129,7 @@
   measured a custom distance-weighted IoU loss, not AR-03. The 0.8298 test row is not E3: its run
   directory is renamed `runs/detect/runs/E3-wrong-loss-2026-12-06`, row `exp_id 5` is deleted, and
   its single test-set evaluation is counted (campaign total becomes 6 after the new E3).
-  `scripts/wiou.py` now follows the paper: beta = detached IoU loss over its running mean (momentum
+  `scripts/training/wiou.py` now follows the paper: beta = detached IoU loss over its running mean (momentum
   0.01, updated only with gradients on), r = beta/(3*1.9**(beta-3)), R_WIoU =
   exp(d_center^2/(W_g^2+H_g^2)) with the enclosing box and the box term detached; DFL unchanged.
   Tests pin the paper's non-monotonic r values, the enclosing-box ratio and the loss magnitude
@@ -220,7 +220,7 @@
   directory is `runs/detect/runs/E2-invalid-2026-12-05`, its row was deleted so the table cannot show
   a non-EMA run under the E2 name, and its single test-set evaluation is counted (campaign total so
   far: E0 one, E1 one, this attempt one). The fix installs the wrapper in a `DetectionTrainer.get_model`
-  override (`scripts/ema.py: trainer_class`), after the rebuild and the weight transfer; the harness
+  override (`scripts/training/ema.py: trainer_class`), after the rebuild and the weight transfer; the harness
   passes that trainer class to `YOLO.train`. E2 is re-run from this branch; its row and delta follow.
 
 - **P4-02 E2: the attention block also loses to E0, by a little.** The clean re-run (100 epochs, same
@@ -234,11 +234,11 @@
 
 ## 2026-12-04
 
-- **P4-02 E1: the colour-correction operator and its dataset copy are ready.** `scripts/color_correct.py`
+- **P4-02 E1: the colour-correction operator and its dataset copy are ready.** `scripts/data/color_correct.py`
   implements AR-01's three operators deterministically; a first version (full grey-world, red
   compensation 0.5) turned algae-covered rock magenta on a sample pair, so the operator blends
   grey-world at 0.5 and compensates red at 0.2, with CLAHE 2.0/8 on the LAB lightness - channel means
-  move from 89/171/82 to 93/133/97 without the cast. `scripts/prepare_color_dataset.py` applies it
+  move from 89/171/82 to 93/133/97 without the cast. `scripts/data/prepare_color_dataset.py` applies it
   once to the frozen lists and the unchanged test split, producing `data/dataset-e1`
   (5639/990/1111); `configs/experiments/E1.yaml` is E0's configuration with only the identity fields
   and the data path changed (`labels` points at E0's byte-identical file). Four tests pin
@@ -252,7 +252,7 @@
   `exp_id 3` carries the run; the improvement claim must come from E2/E3 and the ablation.
 
 - **P4-01c: the official E0 is trained on the frozen snapshot, evaluated once and registered.**
-  `scripts/train_experiment.py --config configs/experiments/E0.yaml --deliver` trained YOLOv8n for 100
+  `scripts/training/train_experiment.py --config configs/experiments/E0.yaml --deliver` trained YOLOv8n for 100
   epochs (SGD, lr0 0.01, batch 16, 640, seed 42) on the frozen 5639/990 split (dataset digest
   `fdef4650...`) and evaluated the test split **once**: mAP@0.5 **0.8400**, mAP@0.5:0.95 **0.6400**,
   mean recall 0.7747, 472 fps, 3.139 M params. Row `exp_id 2` fills every metric and hyperparameter column, has
@@ -260,7 +260,7 @@
   recall, strongylocentrotus 0.854, **chlamys 0.590**, asterias 0.859 - AL-01/AL-02 pass, **AL-03
   misses on chlamys** (217 test boxes against 7201 urchin boxes), recorded rather than averaged away.
   `models/v8n-E0/` holds best.pt, best.onnx (12.8 MB), labels.txt, metrics.json, the training log and
-  the evaluation report; `scripts/register_model.py models/v8n-E0 --no-activate` registered it as a
+  the evaluation report; `scripts/maintenance/register_model.py models/v8n-E0 --no-activate` registered it as a
   candidate. The ONNX export failed inside the run because the environment's onnx/ml_dtypes were
   ABI-mismatched against numpy; it was exported after repairing the environment (numpy 2.4.6, cv2 5.1.0,
   onnx 1.23.2) and the export is recorded here rather than hidden.
@@ -283,7 +283,7 @@
   `fdef46508546b42cffd7d724e336f0dc3fe2f336078a69771001c636a8c91668`; the test split still matches
   `tests/fixtures/test-manifest.txt`, 0 groups cross splits. D2's merged entry is history, not rewritten.
 
-- **P4-01b: one configuration becomes one run and one row.** `scripts/train_experiment.py` reads
+- **P4-01b: one configuration becomes one run and one row.** `scripts/training/train_experiment.py` reads
   `configs/experiments/E0.yaml`, hashes it into a run manifest with the frozen snapshot's digest, the
   commit and a metadata-only environment, trains, evaluates once, writes `metrics.json` and
   `run.json` and inserts the `train_experiment` row; a baseline clears older flags so the metric
@@ -326,14 +326,14 @@
   deliverable kept outside the repository and nothing here has MySQL, so the script is copied
   byte-for-byte to `tests/fixtures/` (SHA-256 `6a1937c1…aada8`, provenance note beside it) and a new
   `mysql` CI job starts a `mysql:8.0` service container, creates the database, loads the script, runs
-  `scripts/verify_mysql_schema.py` and always prints `SHOW TABLES`, the species rows, the foreign-key rows
+  `scripts/maintenance/verify_mysql_schema.py` and always prints `SHOW TABLES`, the species rows, the foreign-key rows
   and the table-level unique rows. The green run (job/142522009296) reports: DDL exit 0; tables 14/14;
   species_dict 4/4; foreign keys 16/16; table-level unique constraints 2/2 - all OK. The verifier's
   arithmetic and refusals are unit-tested without MySQL (9 passed, 1 live skip). No local MySQL is needed,
   and the acceptance stays a run, not a review.
 
 - **P4-21: the metric tables are generated, not typed.** Lane B had not started this task, so the lead
-  executed it to unblock the metric chain: `scripts/report_metrics.py` reads `train_experiment` rows (the
+  executed it to unblock the metric chain: `scripts/maintenance/report_metrics.py` reads `train_experiment` rows (the
   repo's own DSN helpers) or a JSON export and emits Markdown + JSON with the AL-01..AL-07 table, a
   per-class AL-03 table that says the split is missing (only `recall_avg` is stored, so the average is
   printed once), AL-07 as `not recorded` (no column), the ablation table with delta mAP@0.5, delta
@@ -430,8 +430,8 @@
   classroom ceiling lights still cast reflections, which cross-polarisation cannot remove because they
   are not the lamp's polarised light), the USB lamp was left on USB at one taped dimming level, and a
   5 cm square white target was placed at the animal layer against a dark background. Measurements:
-  `scripts/probe_exposure.py --index 0` passes - 1920x1080, exposure writes and reads back, a 0.0 %
-  frame-to-frame spread over 20 frames, 5.0 fps; `scripts/probe_rig.py --index 0 --minutes 10` exits 0
+  `scripts/probes/probe_exposure.py --index 0` passes - 1920x1080, exposure writes and reads back, a 0.0 %
+  frame-to-frame spread over 20 frames, 5.0 fps; `scripts/probes/probe_rig.py --index 0 --minutes 10` exits 0
   with left/right brightness ratio **0.891** (floor 0.70), target **75 px** at 640 input (45-300) and
   a ten-minute brightness drift of **3.8 %** (ceiling 5 %). A 60-frame sample at the locked exposure
   gave a frame-to-frame mean spread of 0.02 % and a flat horizontal brightness profile, so the ceiling
@@ -471,7 +471,7 @@
   embedded, plus `git archive` of that commit, a `MANIFEST.md` naming the commit and each file's
   SHA-256, a `manifest.sha256` in `sha256sum -c` form, and a `checks.txt` recording the run: 585 passed,
   the nine document checks at exit 0, `check-defect-evidence` at 21 entries / 16 closed. The index's
-  "lists nothing that does not exist" half stopped being manual in #239: `scripts/check-index.py`
+  "lists nothing that does not exist" half stopped being manual in #239: `scripts/checks/check-index.py`
   resolves every path in `docs/INDEX-en/zh.md` (83 references, 0 missing) and
   `tests/test_docs_index.py` proves the failure path, with CI, AGENTS §6 and CONTRIBUTING §4 listing it.
 - **P2-13: the P2 rehearsal happened with someone new to the system.** The lead reports that a person who
@@ -621,7 +621,7 @@
   stored-Markdown download landed in #226.
 
 - **P3-10 is measured, and the measurement found a major defect the covering index fixes.**
-  `scripts/measure_performance.py` seeds NFR-P-05's design capacity - 100,000 image assets and
+  `scripts/maintenance/measure_performance.py` seeds NFR-P-05's design capacity - 100,000 image assets and
   5,000,000 detected objects, with the 200 batch tasks and 100,000 task items those frames imply - in a
   throwaway SQLite database, times the four paginated list routes in-process (30 calls each after a
   warm-up) and the real single-frame route 100 times, and prints median/P90 against the requirements'
@@ -645,7 +645,7 @@
   `::test_name`), an ADR where a decision record is the closure, the document that corrects a
   `minor, documentation` entry, or the bench procedure in `firmware/README.md` under the `manual:` form
   for the line parser, which has no host harness (the check prints that closure as a note rather than
-  hiding it). The new `scripts/check-defect-evidence.py` fails on a closed entry with no evidence, on a
+  hiding it). The new `scripts/checks/check-defect-evidence.py` fails on a closed entry with no evidence, on a
   named file that does not exist, and on a log that lost its closure markers;
   `tests/test_defect_evidence.py` (10 cases) proves each path, and `ci.yml`, `AGENTS.md` §6 and
   `CONTRIBUTING.md` §4 list the check. The firmware READMEs also gained the over-long-line bench
@@ -730,7 +730,7 @@
   derived their day from UTC; they now take it from `AV_TIMEZONE` through `timebase.now()`, while the
   stored timestamp stays UTC, so the filter, the id and the directory agree — ADR 0014's one-zone rule.
   `tests/test_time_basis.py::test_a_frame_after_local_midnight_is_named_and_foldered_in_the_operating_day`
-  fails on the old code. `scripts/cleanup_retention.py` is the retention half: a preview by default and
+  fails on the old code. `scripts/maintenance/cleanup_retention.py` is the retention half: a preview by default and
   `--apply` to act, it deletes an expired thumbnail and nulls the reference that pointed at it, prunes
   `frames/live/`, never touches a `file_path` original, and prints every action; seven cases run on a
   temporary root, and runbook §11 describes what the operator sees.
@@ -743,7 +743,7 @@
   gone, or if the card grows past one page. Both index files route to it. The task stays open for the one
   thing a repository cannot do: the first rehearsal ticking it with a pen.
 
-- **P4-17 restore drill: the runbook's backup page became an executable claim.** `scripts/drill_restore.py`
+- **P4-17 restore drill: the runbook's backup page became an executable claim.** `scripts/maintenance/drill_restore.py`
   takes the §5 `VACUUM INTO` copy into `data/drill/`, opens the source and the copy read-only, and compares
   the three table counts and the `/api/stats` totals (species reviewed and raw, quality, corrections) that
   the route functions themselves compute — one line per figure, then `PASS`/`FAIL`, exit 0/1. It refuses an
@@ -791,7 +791,7 @@
   as an entity-attribute key because the DDL calls the constraint UNIQUE; Mermaid's entity grammar accepts
   only `PK`, `FK` and `UK`, so both files showed "Parse error on line 6 … got 'BLOCK_STOP'" in place of the
   diagram while every check stayed green — a fenced block is not a rendered diagram. All ten keys became
-  `UK`, and `scripts/check-mermaid.py` now parses the `erDiagram` subset (entity headers, `<type> <name>
+  `UK`, and `scripts/checks/check-mermaid.py` now parses the `erDiagram` subset (entity headers, `<type> <name>
   [PK|FK|UK]` attributes, relationship endpoints that are declared, closed braces) and fails on anything
   GitHub would refuse; CI runs it. The other diagram types are checked only for a closed fence, because a
   hand-written parser for them would give false confidence.
@@ -812,7 +812,7 @@
   tasks sat below the gate that was supposed to wait for them: `P3-37` and `P3-38` below `GATE P3`, and the
   new `P4-13` below `GATE P4`. §1 says a phase does not start until every box in it is ticked *and the gate
   is ticked*, so a task after the gate cannot block anything. All three now sit inside their phases, and
-  `scripts/check-plan.py` — wired into CI — fails when a task follows a gate, when a phase has no gate, when
+  `scripts/checks/check-plan.py` — wired into CI — fails when a task follows a gate, when a phase has no gate, when
   a task id is duplicated or a number is skipped, or when an owner is not one of the four handles. It also
   reports, without failing, the twenty older tasks whose acceptance is phrased another way; the plan never
   mandated the words "done when".
@@ -830,8 +830,8 @@
 
 
 - **The acceptance commands in the procurement document aimed at the wrong camera, and a failed target
-  check could not say why.** Section 4 step 4 ran `python scripts/probe_exposure.py` and
-  `python scripts/probe_rig.py` with no `--index`, so both measured index 0 - the laptop's built-in
+  check could not say why.** Section 4 step 4 ran `python scripts/probes/probe_exposure.py` and
+  `python scripts/probes/probe_rig.py` with no `--index`, so both measured index 0 - the laptop's built-in
   camera - while section 3 of the same document and the arrived unit both say the rig camera is index
   1; the second command also ran its twelve-second default instead of the ten-minute drift that step
   asks for. Both now carry `--index 1`, the ten-minute run carries `--minutes 10`, and the step says
@@ -864,7 +864,7 @@
   rated for, where 330 Ω puts it at about 28 mA - so whoever asks why 330 and not 240 finds the answer here.
 - **Every document that names the value moved with it**: the procurement table, its wiring diagram and the
   pre-power-on check, the SRS hardware row, the state machine's wiring paragraph, the firmware README (the pin
-  table, the commons paragraph and the panel's unverified item) and the `config.h` comment, `scripts/draw_wiring.py`
+  table, the commons paragraph and the panel's unverified item) and the `config.h` comment, `scripts/maintenance/draw_wiring.py`
   with `docs/figures/rig-wiring.svg` regenerated from it, and `P3-17`, where the panel's last owed part is the display
   module alone. The older entries below still read 240 Ω, because that is what was decided on those days.
 - **Starting a capture now cancels the previous verdict's face timer.** The bench saw `CAP` appear and then snap
@@ -990,7 +990,7 @@
   character is safe to draw.
 - **Nine files moved and no pin did.** `docs/rig-state-machine-{en,zh}.md` (the event table, the matrix, the
   rules, the event list and section 10), `firmware/README.md` and `README-zh.md`, procurement section 4 and its
-  acceptance table, SRS Table 2-3's display row, and `P3-17` in `PLAN.md`. `scripts/draw_wiring.py` and
+  acceptance table, SRS Table 2-3's display row, and `P3-17` in `PLAN.md`. `scripts/maintenance/draw_wiring.py` and
   `docs/figures/rig-wiring.svg` did not change: the segment and common pins are the same fourteen, and the drawing is
   about pins. Two more things moved with the audit: the OLED footer is `v1.13` rather than a session tally
   (there is no tally left in the state), and `CAPTURING` draws a row of six dots sharing the panel's phase,
@@ -1035,7 +1035,7 @@
   `ultralytics` still refused to import, which is the gap the three real-inference tests exist to show.
   The environment is now the `aquavision` conda environment on Python 3.11, holding the whole
   `requirements.txt` stack; 3.11 is the version that file and the CI workflow pin, and it is one per
-  machine rather than one per checkout. The runbook, `scripts/demo.py`'s usage line and
+  machine rather than one per checkout. The runbook, `scripts/demo/demo.py`'s usage line and
   `tests/test_demo_driver.py` name the environment instead of a path inside the repository; that test
   locates it through conda and **skips**, with the reason in the report, where a machine has none.
   `.venv-infer/` is left to the process that owns its deletion.
@@ -1237,12 +1237,12 @@
   The sensor and the shifter left the SRS, the data model, the procurement list, the architecture diagrams,
   the API contract, the prototype notes and the state machine together; section 5 of `procurement` now
   carries ten bar rows and section 10 of the state machine carries what each screen's bar does.
-  `docs/figures/rig-wiring.svg` was rewritten by `scripts/draw_wiring.py`, and the wiring test now holds the table,
+  `docs/figures/rig-wiring.svg` was rewritten by `scripts/maintenance/draw_wiring.py`, and the wiring test now holds the table,
   the drawing and `config.h` to each other for the bar's ten pins as well.
 - **`EVT TURBIDITY` was `E7`, and removing it moved the two timers up one number.** `CMD SCAN` is still
   `E10` - it was `E10` when it was added and it keeps that number - and the bar's own step is `E9`, because a
   redraw in the wrong state is a visible defect and the event table is where that is written down.
-- **The bench scan tool now expects one address, not two.** `scripts/probe_rig_link.py --scan` reports `3C`
+- **The bench scan tool now expects one address, not two.** `scripts/probes/probe_rig_link.py --scan` reports `3C`
   as the OLED and anything else as a part this rig does not have, which is what a bus with one device on it
   should say.
 - **`turbidity_rel` left the documents but not yet the database.** It is gone from the data model, the API
@@ -1286,7 +1286,7 @@
   table, and its transition matrix gained an `E11 verdict expired` column because a verdict clears on its
   own; `firmware/README.md` and `README-zh.md` were rewritten to the panel and to the OLED footer that
   actually exists; SRS Table 2-3's display row is the four-digit module and the status-LED row is gone;
-  procurement section 5 carries the fourteen panel pins. `scripts/draw_wiring.py` was rewritten and
+  procurement section 5 carries the fourteen panel pins. `scripts/maintenance/draw_wiring.py` was rewritten and
   `docs/figures/rig-wiring.svg` regenerated from it rather than edited, and `tests/test_wiring_document.py` now
   reads `SEGMENT_PINS` and `DIGIT_PINS` instead of the names that no longer exist.
 - **The 5 V rail now has no load, and that is a consequence worth writing down.** The lamps and the bar were
@@ -1294,7 +1294,7 @@
   controller's USB cable is the only supply the panel needs. The 12 V adapter and the MB-102 stay on the
   parts list, and the rail is measured once and then left alone.
 - **P3-15 frontend half: species edits are validated and executable.** The user assigned the page and frontend validation to lane C and left job-level threshold application and labels validation with lane B. P-12 orders the real four classes, reports missing/unknown codes, and accepts 0..1 with two decimal places, matching the existing API/storage. `tests/test_species_threshold_ui.py` runs validation, table rendering and the real save handler under Node; a rejected save retains input and re-enables the button. A prototype-key regression was shown red. P3-15 remains open and the interface still states that detection does not read these thresholds yet.
-- **P3-30: every page has a measured asset ceiling.** `scripts/check-frontend-budget.py` prints raw JS/CSS bytes for all thirteen pages, including inline code and deduplicated transitive literal imports (optional mocks included), and fails above 128 KiB JS or 320 KiB CSS. CI runs the gate. `tests/test_frontend_budget.py` proves import cycles do not double-count and that both limits and the command failure path turn red on oversized assets; shrinking the asset restores success. Fonts and images are outside the stated budget.
+- **P3-30: every page has a measured asset ceiling.** `scripts/checks/check-frontend-budget.py` prints raw JS/CSS bytes for all thirteen pages, including inline code and deduplicated transitive literal imports (optional mocks included), and fails above 128 KiB JS or 320 KiB CSS. CI runs the gate. `tests/test_frontend_budget.py` proves import cycles do not double-count and that both limits and the command failure path turn red on oversized assets; shrinking the asset restores success. Fonts and images are outside the stated budget.
 - **P3-31: the report previews the chosen period before generation.** With explicit authorization for the backend addition, `GET /api/reports/preview` reuses the exact generation query without writing a file or history row. The page refreshes on period/basis changes, ignores stale answers and disables generation until the current preview succeeds. Contract pairs, mock, REST client, health route count and permission inventory moved together. `tests/test_report_preview.py` compares displayed numbers with the generated Markdown in both bases, and executes delayed/failing page requests under Node. The missing route was shown red first.
 - **P3-21: business dates keep the server basis.** Formatting preserves the supplied wall clock, milliseconds and offset in every host zone; home trend labels use returned dates. Report presets use the operating date from the trend endpoint and submit calendar dates. With explicit cross-lane authorization, the report parser accepts whole operating dates alongside existing timestamp clients; `timebase.report_bounds` owns conversion, including daylight-saving transitions. `tests/test_operating_time.py` checks three host zones, the whole-day API and a 23-hour day. Reverting report parsing was shown to fail the date test.
 - **P3-29: every page is exercised against three failures.** A 15-second request deadline covers both headers and body, aborts the fetch and clears its timer. Server errors name retry and administrator escalation; expired authentication directs the operator back to sign-in. `tests/test_page_failures.py` executes the actual thirteen page scripts, REST client and UI loader for 500, timeout and 401, checking an actionable message and no remaining spinner. The original login 500 path failed the matrix.
@@ -1310,7 +1310,7 @@
   in the mock, so every reader had to know the field was decorative. Fixed by removing all three
   sites; the tests that asserted the field now assert its absence.
 - **Defect: `init_db.py` reported an installed database as having no online model.** Trigger:
-  re-running `scripts/init_db.py` on a database whose online version already exists - the normal
+  re-running `scripts/maintenance/init_db.py` on a database whose online version already exists - the normal
   thing to do after a schema change. Symptom: the model line printed `(candidate)` and the next
   line advised activating one, while `model_version.is_online = 1` was true in the same database.
   The state was read from this run's intention instead of from the database; it is now read back
@@ -1402,7 +1402,7 @@
 - **The acceptance for `P3-17` had a half with no way to run it.** `CMD SCAN` exists in the firmware
   (`protocol.cpp` walks the bus and prints `EVT I2C <address>`), and the task asks for `EVT I2C 49` - but
   **nothing on the PC could send it**: the link tool only sent `CMD PING`, and the server never sends a
-  scan. `python scripts/probe_rig_link.py --scan` now does, and it prints the addresses it found against the
+  scan. `python scripts/probes/probe_rig_link.py --scan` now does, and it prints the addresses it found against the
   two this rig is built to have. Without it the bench session would have needed a serial terminal to tick
   its own acceptance.
 - **A scan has no completion marker, so the tool says how long it waited.** The firmware prints one line per
@@ -1456,7 +1456,7 @@
   `CONTRIBUTING.md` said diagrams are Mermaid inside Markdown, never image files. Mermaid cannot show the
   order of a header's pins, and that order is what someone holding a jumper wire needs, so
   `docs/figures/rig-wiring.svg` is now the one exception - committed as **SVG, which is text**, beside
-  `scripts/draw_wiring.py`, which regenerates it. A bitmap would have been a blob nobody can review or
+  `scripts/maintenance/draw_wiring.py`, which regenerates it. A bitmap would have been a blob nobody can review or
   rebase; a picture with no generator would have been a copy that drifts silently.
 - **The exception is only defensible because it is tested.** `docs/figures/rig-wiring.svg` is the **third** copy of
   the pin numbers (with `config.h` and the wiring table), so `tests/test_wiring_document.py` now parses the
@@ -1752,7 +1752,7 @@
   exploratory baseline's three artefacts now live in `models/v8n-E0-exploratory/` - `best.pt`,
   `labels.txt`, `metrics.json`, tracked - which is the gap ADR 0013 was written to close: `models/` was
   empty, so whoever cloned the repository got the code and no model, and `P2-13` and `GATE P2` were
-  waiting on a file. `scripts/init_db.py` now registers every delivered version it finds and puts the
+  waiting on a file. `scripts/maintenance/init_db.py` now registers every delivered version it finds and puts the
   only one online on a database that has none, so an install carrying nothing but this repository and
   `requirements-server.txt` reaches detection without a manual step. The restraint that keeps a script
   from doing damage: a re-run never overrides an operator's activation, and a second delivered version
@@ -1813,8 +1813,8 @@
   'v8n-E1-candidate'] == ['v8n-E1-candidate']`) and a metrics-less version answering `200` where `409`
   was expected.
 - **AC-23 asked for something the system never did, and the user decided which half to change.** The
-  SRS said "duplicate names refused"; `scripts/register_model.py` has updated in place since P2-06c,
-  its test asserts exactly that idempotency, and `scripts/init_db.py` registers the delivered version on
+  SRS said "duplicate names refused"; `scripts/maintenance/register_model.py` has updated in place since P2-06c,
+  its test asserts exactly that idempotency, and `scripts/maintenance/init_db.py` registers the delivered version on
   every run - so a refused duplicate would make a fresh install non-repeatable. **Decided: keep the
   idempotent registration** and make AC-23 state the outcome it actually cares about: a version name
   always has exactly one row, and registering an existing name updates it. The SRS moves to V1.13 in
@@ -1973,7 +1973,7 @@
 - **It says what it cannot cover, on purpose.** No migration mechanism, no second application process,
   no hardware, no training - each named with where that knowledge lives instead. A runbook that implies
   more than it knows is worse than a short one.
-- **The acceptance record became a check instead of a promise.** `scripts/check-ac-coverage.py` fails when
+- **The acceptance record became a check instead of a promise.** `scripts/checks/check-ac-coverage.py` fails when
   an acceptance item has no owning task, when a ticked claim names no test that exists, when a claim names
   a file that has moved, and when a claim points at an item the SRS does not define. It runs in CI and is
   named in both gate inventories. **All 36 items are now owned and every closed one names a test that
@@ -1995,7 +1995,7 @@
   frame enters a detection batch because `create_batch` never filters `quality_flag`, so AC-07's "stays out
   of the queue" half is false; a batch cannot be built from a selected set of frames, so AC-08's drill-down
   does not exist; and `species_dict.conf_thr` is still read by nothing.
-- **A rehearsal became a command.** `scripts/demo.py` runs the slice against a fresh scratch database and
+- **A rehearsal became a command.** `scripts/demo/demo.py` runs the slice against a fresh scratch database and
   prints a table with the numbers `P4-07` needs - frames captured, boxes, per-class counts, the statistics
   total and the elapsed time of each step - plus one machine-readable summary line the test asserts on. It
   creates the database by running the real `init_db.py` as a subprocess rather than copying its logic, so
@@ -2008,7 +2008,7 @@
   worker, review submission and the demo reset stay with `P4-07`. A driver that claimed the whole
   demonstration would be the kind of claim this repository has spent the day removing.
 - **An administrator could disable, restore and reset accounts, and not create one.** The only
-  account a fresh database ever had was the one `scripts/init_db.py` writes, so FR-M1-03's first verb
+  account a fresh database ever had was the one `scripts/maintenance/init_db.py` writes, so FR-M1-03's first verb
   - create - had no route at all. `POST /api/users` now takes name, phone, role and either an initial
   password or none; without one the server generates it and returns it exactly once, which is the
   requirement's "one-time initial password" without inventing a column to store it. A duplicate
@@ -2028,7 +2028,7 @@
   `no such column` - which the application then reported as "the database is unreachable", the wrong
   diagnosis - and the fix was a hand-written `ALTER TABLE` per machine that the runbook could only
   describe as something to remember. `add_missing_columns` in `server/app/db.py` now adds what
-  `create_all` cannot, called from `scripts/init_db.py`: the one command the README already tells a
+  `create_all` cannot, called from `scripts/maintenance/init_db.py`: the one command the README already tells a
   machine to run also upgrades an existing database. The rule is add, never rewrite - a column that
   cannot be added to a table with rows is refused by name and the script exits 1, because a
   half-upgraded schema fails on the first query that selects it.
@@ -2040,7 +2040,7 @@
   acceptance check had been noticing the stale schema all along; what was missing was the fix.
 
 - **I was wrong about the camera, and the correction is more useful than the mistake.** I recorded that
-  this machine has no usable camera; it does. `MF200 Camera` is present and `scripts/probe_exposure.py
+  this machine has no usable camera; it does. `MF200 Camera` is present and `scripts/probes/probe_exposure.py
   --index 1` passes on it: 1920x1080 over DirectShow, exposure controllable, 0.1% frame-to-frame spread,
   5.0 fps. My error was testing index 0 - the configured default, which is the laptop camera - and
   generalising from one index.
@@ -2130,7 +2130,7 @@
 
 - **`GATE P1` is passed, on four criteria that were run rather than argued.** A real `uvicorn` process
   answered `/api/health` with `{"status": "ok", "database": "ok", "routes": 47, "contract_routes": 45}`;
-  `scripts/init_db.py` exited 0 against an empty database; the file held the fourteen tables by name;
+  `scripts/maintenance/init_db.py` exited 0 against an empty database; the file held the fourteen tables by name;
   all thirteen templates answered 200. The gate had been open since the first phase while everything
   after it was built ahead of it.
 - **What held it open was a workbench, not the software.** `P1-06` was "hardware arrival check **and rig
@@ -2501,7 +2501,7 @@
   append-only, so the correction is this sentence, not an edit to history.
 - **`P2-17` is finished rather than merely working.** The two unused helpers in `link.py` are gone; the
   wiring now has an end-to-end test (settings -> link -> trigger -> keepalive -> `CMD RESULT`) instead of
-  three modules tested in isolation; and `scripts/probe_rig_link.py` is the bench tool an operator runs
+  three modules tested in isolation; and `scripts/probes/probe_rig_link.py` is the bench tool an operator runs
   first, in the shape of `test_exposure.py` and `test_rig.py` - it prints every line the board says, pings
   every two seconds, and exits 0 only on a real `EVT PONG`.
 - **The wiring test found a setting that lied.** Every field in `config.py` carries an explicit
@@ -2760,7 +2760,7 @@
   needs per-day figures the server does not return. `P3-14` (CSV) is blocked on lane B; see the PR description.
 
 - **The rig's three numbers became a script, so the tank can be judged without an opinion.**
-  `scripts/probe_rig.py` measures lighting uniformity, the width of a 5 cm target at 640 px, and the
+  `scripts/probes/probe_rig.py` measures lighting uniformity, the width of a 5 cm target at 640 px, and the
   brightness drift between the first and last frame of a run; `server/app/vision/rig.py` holds the
   measurement and `tests/test_rig_measure.py` covers it on generated frames. Ten tests, all of which
   state a number from the procurement document rather than a shape of code.
@@ -2803,11 +2803,11 @@
   command on the same commit reproduces the refusal locally. That also confirmed branch protection is
   back: a failing required check stops the merge, which is the state that had to hold after the rewrite.
 - **The rule now lives where it can be enforced.** `CONTRIBUTING.md` §2 forbids attribution footers,
-  `scripts/check-commit-messages.py` fails on one, CI runs it on every pull request, and `AGENTS.md` §6
+  `scripts/checks/check-commit-messages.py` fails on one, CI runs it on every pull request, and `AGENTS.md` §6
   lists it. The check was proved to fail against the old commit and pass against the rewritten history
   before being trusted.
 
-- **The camera arrived and the device half of `P1-03` is closed.** `scripts/probe_exposure.py --index 1`
+- **The camera arrived and the device half of `P1-03` is closed.** `scripts/probes/probe_exposure.py --index 1`
   exits 0 on the real unit: 1080p, exposure controllable and lockable to a 0.5 % frame-to-frame spread,
   5 fps. Twenty frames went through the pipeline, which closed by confirming on disk that the file,
   the quality score and the frame id all agree.
@@ -2847,7 +2847,7 @@
 - **The backend lane has produced nothing since 11-08, and part of that is a scheduling fault of mine.**
   `P2-05` and `P2-06` were assigned as parallel tasks, but detection needs weights and weights come from
   the baseline — they are strictly sequential. Worse, the prerequisite is not on this machine:
-  `scripts/prepare_dataset.py` reads `data/raw/DUO/DUO`, and `data/` does not exist here. A task whose
+  `scripts/data/prepare_dataset.py` reads `data/raw/DUO/DUO`, and `data/` does not exist here. A task whose
   first step is impossible should say so on the first day.
 - **Both tasks are now checkpoints rather than black boxes.** `P2-05` is 05a (queue consumer on
   synthetic rows, unblocked), 05b (detection, waiting on weights) and 05c (statistics verified). `P2-06`
@@ -2901,7 +2901,7 @@
   the class imbalance (sea urchin is about 24x scallop) and the 1800-image subset are the first
   hypotheses. The official E0–E4 stay at P4. The run was interrupted at epoch 20 and resumed from
   `last.pt`; the final row is a continuous 30-epoch run with a dataloader restart.
-- **`P2-06c` registered and activated the baseline weights.** `scripts/register_model.py` turned
+- **`P2-06c` registered and activated the baseline weights.** `scripts/maintenance/register_model.py` turned
   `metrics.json` into `model_version` row 1 (`v8n-E0-exploratory`, mAP@0.5 0.7703, mAP@0.5:0.95
   0.5614, recall 0.6919, 499 fps, 3.14 M parameters) and made it the only online row. The app loaded
   it at start-up from `runs/detect/data/models/baseline-e0/weights/best.pt`; a captured frame went
@@ -3035,7 +3035,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
 - **The decision table in the architecture document stopped at 07.** Three ADRs were added today and
   the table was missed every time, while the README and the folder both said ten. The table now lists
   08, 09 and 10 — with 09 marked superseded, since it is the one ADR that a later one replaced.
-- **`scripts/check-adr-index.py` exists so the next one cannot be missed.** It checks both directions
+- **`scripts/checks/check-adr-index.py` exists so the next one cannot be missed.** It checks both directions
   in both languages (a record missing from the table, a table row pointing at nothing) and the
   `adr/01-NN` range in the documentation index. Demonstrated failing by removing a row, then passing
   again once restored.
@@ -3108,9 +3108,9 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
 - **Page self-check added** (`tests/test_pages.py`, 19 cases): dead links, script-requested ids that
   the markup never defines, duplicate ids, pages that skip the shared shell, and menu entries that
   point nowhere. Proven by planting all three faults in one template and watching them fail.
-- **`scripts/make_samples.py` added**: deterministic synthetic frames for running the capture pipeline
+- **`scripts/data/make_samples.py` added**: deterministic synthetic frames for running the capture pipeline
   where no camera exists. Five of them ran the whole path end to end and the manifest verified.
-- **`python scripts/probe_exposure.py` now exists.** The procurement document had told people to run it
+- **`python scripts/probes/probe_exposure.py` now exists.** The procurement document had told people to run it
   for weeks; the file never did. It answers three questions in order: does the device open, does the
   picture actually change when the exposure property moves, and do 20 pinned frames stay inside the
   10 % spread. Exit codes separate "no camera" (2) from "camera fails the check" (1), so nobody
@@ -3274,7 +3274,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   were already resolved by #43-#46 (P-10 id, badge in the shell).
 - **P1-01 delivered** (`feat/init-db`): the nine tables exist as SQLAlchemy models in
   `server/app/models.py`, transcribed column by column from the dictionary, and
-  `scripts/init_db.py` creates them and seeds the four species on an empty database. The DSN
+  `scripts/maintenance/init_db.py` creates them and seeds the four species on an empty database. The DSN
   order is `--dsn`, then `$DB_DSN`, then a gitignored SQLite default — no path lives in code
   (architecture §8). `EXPECTED_COLUMNS` mirrors the dictionary's column counts and the script
   fails loudly if model and dictionary ever drift apart. Tests run on SQLite (CI stays

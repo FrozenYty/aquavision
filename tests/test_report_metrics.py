@@ -7,7 +7,7 @@ holds, so the JSON path and the SQLite path must agree. The refusal cases are th
 names: a missing or NULL metric, a duplicated run, an ablation row with no baseline, and a repeat
 that differs by 1 % or more.
 
-On a tree without ``scripts/report_metrics.py`` this file cannot even be collected, which is the
+On a tree without ``scripts/maintenance/report_metrics.py`` this file cannot even be collected, which is the
 correct failure: the check is the script.
 """
 
@@ -27,11 +27,11 @@ from app.models import TrainExperiment
 from sqlalchemy.orm import Session
 
 REPO = Path(__file__).resolve().parent.parent
-SCRIPT = REPO / "scripts" / "report_metrics.py"
+SCRIPT = REPO / "scripts" / "maintenance" / "report_metrics.py"
 FIXTURE = REPO / "tests" / "fixtures" / "experiments.json"
 METRIC_IDS = [f"AL-0{index}" for index in range(1, 8)]
 
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "maintenance"))
 
 import report_metrics as report  # noqa: E402
 

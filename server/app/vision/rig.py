@@ -18,9 +18,9 @@ outside this script - it needs the lamp photographed by a phone, not frames from
 None of them needs a model, a database or the API — only frames. That is deliberate: when the rig is
 wrong, the reason should not be buried under three other layers.
 
-    python scripts/probe_rig.py                            # from a camera
-    python scripts/probe_rig.py --index 1 --minutes 10
-    python scripts/probe_rig.py --images data/frames/...   # from captured frames
+    python scripts/probes/probe_rig.py                            # from a camera
+    python scripts/probes/probe_rig.py --index 1 --minutes 10
+    python scripts/probes/probe_rig.py --images data/frames/...   # from captured frames
 """
 
 from __future__ import annotations

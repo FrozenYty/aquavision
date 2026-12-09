@@ -1,4 +1,4 @@
-"""Tests for scripts/color_correct.py (P4-02 E1).
+"""Tests for scripts/data/color_correct.py (P4-02 E1).
 
 The operator is the experiment: if it is not deterministic or does not move the channel balance the
 way AR-01 says, the E1 delta means nothing. These tests pin the three claims without a GPU.
@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "scripts" / "data"))
 
 import color_correct as cc  # noqa: E402
 

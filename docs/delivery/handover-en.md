@@ -85,13 +85,13 @@ client.
 
 `P2-06` is delivered: the split is deterministic and on disk (85:15 over the 6671 non-test images, the
 official 1111 frozen); `tests/fixtures/test-manifest.txt` is committed with 1111 `filename md5` lines;
-`scripts/prepare_dataset.py` takes `--seed` and `--manifest`; the exploratory baseline (YOLOv8n,
+`scripts/data/prepare_dataset.py` takes `--seed` and `--manifest`; the exploratory baseline (YOLOv8n,
 1800 train / 200 val, 30 epochs, seed 42) is recorded in `train_experiment` with mAP@0.5 0.770,
 mAP@0.5:0.95 0.561 and mean recall 0.692; and its version is registered and online as
 `v8n-E0-exploratory`. `tests/test_prepare_dataset.py` holds the determinism and manifest claims.
 
 **The weights are in the repository.** `models/v8n-E0-exploratory/` holds `best.pt`, `labels.txt` and
-`metrics.json`, tracked per ADR 0013. `scripts/init_db.py` registers that version on a fresh database
+`metrics.json`, tracked per ADR 0013. `scripts/maintenance/init_db.py` registers that version on a fresh database
 and puts it online, so the clone that has nothing but this repository and `requirements-server.txt`
 runs detection; `tests/test_delivered_weights.py` holds the three-file layout, the class order
 against `species_dict` and the repository-relative path, and `tests/test_detect_real.py` runs the

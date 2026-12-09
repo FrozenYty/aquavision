@@ -15,7 +15,7 @@ Eight minutes is the bound and seven minutes fifty seconds is the target: the la
 |---|---|---|
 | −10:00 | The kit is ticked line by line with a pen, not from memory | `docs/delivery/demo-kit-card-en.md` §1–§3 |
 | −8:00 | The offline database copy is restored and one frame opens | kit card §3; `docs/delivery/runbook-en.md` §5 |
-| −7:00 | The camera answers at its enumerated USB index (1920×1080, 5 fps) and the lens-side polariser is on | `python scripts/probe_exposure.py --index N` (procurement §3: the index moves) |
+| −7:00 | The camera answers at its enumerated USB index (1920×1080, 5 fps) and the lens-side polariser is on | `python scripts/probes/probe_exposure.py --index N` (procurement §3: the index moves) |
 | −6:00 | The service is started from the repository root | `docs/delivery/runbook-en.md` §3 |
 | −5:00 | Radio off, 100 % zoom, demo resolution, no console error | `PLAN.md` P4-19 |
 | −4:00 | Every page in the run is opened once and signed in | `PLAN.md` P4-14 |
@@ -68,7 +68,7 @@ Say this exact sentence at second 0, with the cable in your hand:
 | 18–25 | Wait for the first frame | Boxes and the quality score return |
 | 25–30 | Say the recovery sentence and stop moving | A recovered page, not a spinner |
 
-The recovery sentence is: "Back in twenty-five seconds — the session restarted and the report never lost a row." If no frame has appeared by second 20, say instead: "The camera did not come back, so I am using the recorded-frame path this rehearsal covers", and use `conda run -n aquavision python scripts/demo.py`, whose output states whether the frame came from a camera or a recorded file (`PLAN.md`'s risk table; P4-12). The thirty-second bound is to a number on screen, not to a live camera.
+The recovery sentence is: "Back in twenty-five seconds — the session restarted and the report never lost a row." If no frame has appeared by second 20, say instead: "The camera did not come back, so I am using the recorded-frame path this rehearsal covers", and use `conda run -n aquavision python scripts/demo/demo.py`, whose output states whether the frame came from a camera or a recorded file (`PLAN.md`'s risk table; P4-12). The thirty-second bound is to a number on screen, not to a live camera.
 
 ## 6. The ten questions
 
@@ -90,11 +90,11 @@ Every calendar question — the frame id's day, its `frames/<site>/<YYYYMMDD>/` 
 
 ### Q5 — What happens when the model cannot load?
 
-The server still starts and every page that does not need inference still works. The detector is loaded once at start-up; when it is absent, the single-frame route answers `501` with the loader's own sentence and invents no box, and a batch task is marked failed with that sentence and zero objects. The demo driver prints `no model loaded` and reports detection as not measured rather than guessing. Evidence: `server/app/routers/detect.py`; `tests/test_api_skeleton.py::test_detection_without_weights_says_why`; `tests/test_worker.py::test_a_missing_model_uses_the_loaders_reason`; `scripts/demo.py`.
+The server still starts and every page that does not need inference still works. The detector is loaded once at start-up; when it is absent, the single-frame route answers `501` with the loader's own sentence and invents no box, and a batch task is marked failed with that sentence and zero objects. The demo driver prints `no model loaded` and reports detection as not measured rather than guessing. Evidence: `server/app/routers/detect.py`; `tests/test_api_skeleton.py::test_detection_without_weights_says_why`; `tests/test_worker.py::test_a_missing_model_uses_the_loaders_reason`; `scripts/demo/demo.py`.
 
 ### Q6 — Why four classes?
 
-Sea cucumber, sea urchin and scallop are the marine ranch's commercial species, and starfish is the scallop's main predator; all four are annotated in DUO, so the labels were reusable (SRS §3.5). The marine-debris class was removed in V1.3 because no public labels existed and in-house data could not support an independent metric for it. Evidence: `docs/spec/srs-en.md` §2.6 and §3.5, change record V1.3; `scripts/prepare_dataset.py`; `tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`.
+Sea cucumber, sea urchin and scallop are the marine ranch's commercial species, and starfish is the scallop's main predator; all four are annotated in DUO, so the labels were reusable (SRS §3.5). The marine-debris class was removed in V1.3 because no public labels existed and in-house data could not support an independent metric for it. Evidence: `docs/spec/srs-en.md` §2.6 and §3.5, change record V1.3; `scripts/data/prepare_dataset.py`; `tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`.
 
 ### Q7 — How is quality scored, and why 60?
 
@@ -106,11 +106,11 @@ Say it plainly, with the row: retake marking (AC-07); the same-frame baseline/im
 
 ### Q9 — How are the 50 routes and the ADR set verified?
 
-The contract lists 50 operations, and one test compares that table with the app's mounted operations in both directions, so a route that disappears and a route that appears unannounced both fail; `/api/health` also reports the mounted count and `contract_routes: 50` (`server/app/main.py`). The decision records are 17 today — ADR 0017 superseded two rules in ADR 0016 on 11-27, which is why an examiner may have read the count as 16 — and `scripts/check-adr-index.py` checks that every file is listed in both architecture documents, that every listed file exists, and that the `adr/01-NN` range in this index matches the latest. Evidence: `tests/test_api_skeleton.py::test_every_contract_route_is_mounted`; `tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`; `scripts/check-adr-index.py`; `docs/INDEX-en.md` map row `adr/01-17`.
+The contract lists 50 operations, and one test compares that table with the app's mounted operations in both directions, so a route that disappears and a route that appears unannounced both fail; `/api/health` also reports the mounted count and `contract_routes: 50` (`server/app/main.py`). The decision records are 17 today — ADR 0017 superseded two rules in ADR 0016 on 11-27, which is why an examiner may have read the count as 16 — and `scripts/checks/check-adr-index.py` checks that every file is listed in both architecture documents, that every listed file exists, and that the `adr/01-NN` range in this index matches the latest. Evidence: `tests/test_api_skeleton.py::test_every_contract_route_is_mounted`; `tests/test_permission_matrix.py::test_the_matrix_covers_every_mounted_route`; `scripts/checks/check-adr-index.py`; `docs/INDEX-en.md` map row `adr/01-17`.
 
 ### Q10 — What happens if the camera or rig dies on stage?
 
-The same prepared move as section 5: the page states that the live link died and it has fallen back to polling, the cable goes back, the session is restarted, and if the camera does not re-enumerate the recorded-frame path `scripts/demo.py` prints the same slice from a recorded frame. The rig keeps a `rig-serial` build that needs a cable and no radio, so a misbehaving BLE link costs thirty seconds and a spare cable rather than the demonstration (ADR 0016 and ADR 0017). Automatic fallback is real now (`P3-12`): the page keeps polling the session's newest frame when the socket dies, and says so; the recovery is the presenter's two clicks only to bring the camera back. Evidence: `PLAN.md`'s P4 risk table and P3-12; `docs/delivery/runbook-en.md` §9; `scripts/demo.py`; `docs/adr/0016-rig-cable-free-over-ble.md`; `tests/test_rig_link.py`.
+The same prepared move as section 5: the page states that the live link died and it has fallen back to polling, the cable goes back, the session is restarted, and if the camera does not re-enumerate the recorded-frame path `scripts/demo/demo.py` prints the same slice from a recorded frame. The rig keeps a `rig-serial` build that needs a cable and no radio, so a misbehaving BLE link costs thirty seconds and a spare cable rather than the demonstration (ADR 0016 and ADR 0017). Automatic fallback is real now (`P3-12`): the page keeps polling the session's newest frame when the socket dies, and says so; the recovery is the presenter's two clicks only to bring the camera back. Evidence: `PLAN.md`'s P4 risk table and P3-12; `docs/delivery/runbook-en.md` §9; `scripts/demo/demo.py`; `docs/adr/0016-rig-cable-free-over-ble.md`; `tests/test_rig_link.py`.
 
 ## 7. Slide outline
 

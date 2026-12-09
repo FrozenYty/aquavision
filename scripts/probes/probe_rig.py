@@ -4,9 +4,9 @@
 The three numbers are in the procurement document, section 6. This script measures them from frames
 instead of asking anyone to eyeball a screen.
 
-    python scripts/probe_rig.py
-    python scripts/probe_rig.py --index 1 --minutes 10
-    python scripts/probe_rig.py --images ../data/frames/A3/20261110/...   # a captured session
+    python scripts/probes/probe_rig.py
+    python scripts/probes/probe_rig.py --index 1 --minutes 10
+    python scripts/probes/probe_rig.py --images ../data/frames/A3/20261110/...   # a captured session
 
 A directory of images has no time axis, so the light-stability check is skipped there rather than passed:
 a check that did not run must not look like a check that held.
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 # The server package is not on the path when a script runs from the repository root.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "server"))
 
 from app.vision import rig  # noqa: E402  (import follows the path setup on purpose)
 from app.vision.probe import Check, render, verdict  # noqa: E402  (reuse the check renderer)

@@ -27,7 +27,7 @@ Use DUO (`github.com/chongweiliu/DUO`) as the only source of public training and
   which edition was used.
 - **Reproducibility.** DUO ships a fixed test split. URPC has no canonical one, so a number produced
   on a self-made split cannot be compared with anything, including our own earlier runs.
-- **Format.** COCO JSON out of the box; `scripts/prepare_dataset.py` reads it without conversion.
+- **Format.** COCO JSON out of the box; `scripts/data/prepare_dataset.py` reads it without conversion.
 
 ## Consequences
 

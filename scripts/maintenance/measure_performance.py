@@ -42,10 +42,10 @@ missing measurement. ``--list-budget-ms`` and ``--frame-budget-ms`` override the
 how ``tests/test_measure_performance.py`` proves the check can fail.
 
 Usage:
-    python scripts/measure_performance.py
-    python scripts/measure_performance.py --frames 45000 --objects 135000 --requests 30 --timings 100
-    python scripts/measure_performance.py --list-only
-    python scripts/measure_performance.py --keep
+    python scripts/maintenance/measure_performance.py
+    python scripts/maintenance/measure_performance.py --frames 45000 --objects 135000 --requests 30 --timings 100
+    python scripts/maintenance/measure_performance.py --list-only
+    python scripts/maintenance/measure_performance.py --keep
 """
 
 from __future__ import annotations
@@ -63,9 +63,9 @@ import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SERVER_DIR = REPO_ROOT / "server"
-SCRIPTS_DIR = REPO_ROOT / "scripts"
+SCRIPTS_DIR = REPO_ROOT / "scripts" / "maintenance"
 
 #: NFR-P-05's design capacity: the database a deployment is expected to carry.
 DESIGN_FRAMES = 100_000
@@ -433,7 +433,7 @@ def prepare(args) -> dict[str, object]:
         shutil.rmtree(scratch)
     scratch.mkdir(parents=True)
     (scratch / MARKER).write_text(
-        "throwaway scratch of scripts/measure_performance.py; deleted unless --keep\n",
+        "throwaway scratch of scripts/maintenance/measure_performance.py; deleted unless --keep\n",
         encoding="utf-8",
     )
     data_dir = scratch / "data"

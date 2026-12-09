@@ -138,7 +138,7 @@ erDiagram
 
 The design deliverable carries a MySQL 8 script (fourteen `CREATE TABLE` statements, the keys and indices,
 and the four species rows). It is generated from `server/app/models.py`, not hand-written, because the
-repository has no second source of truth for the schema: `scripts/init_db.py` creates tables from the
+repository has no second source of truth for the schema: `scripts/maintenance/init_db.py` creates tables from the
 SQLAlchemy metadata and upgrades them by adding columns, and no `.sql` file is tracked.
 
 The script is a course deliverable and stays outside the repository; the repository keeps the models as the

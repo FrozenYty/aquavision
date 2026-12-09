@@ -5,8 +5,8 @@ top of another; the ESP32's pin column keeps its real order so the reader can co
 Colour says which wire it is, and the label on the line says the same thing for a printout. A junction
 carries a dot and a crossing does not, which is the only convention the picture relies on.
 
-    python scripts/draw_wiring.py            # writes docs/figures/rig-wiring.svg
-    python scripts/draw_wiring.py --png      # also writes docs/rig-wiring.png, which is not committed
+    python scripts/maintenance/draw_wiring.py            # writes docs/figures/rig-wiring.svg
+    python scripts/maintenance/draw_wiring.py --png      # also writes docs/rig-wiring.png, which is not committed
 
 The picture is generated from this file on purpose. `CONTRIBUTING.md` asks for Mermaid rather than image
 files, and this is the one exception: Mermaid cannot show a header's pin order, which is the thing a person
@@ -28,7 +28,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 
 W, H = 16.0, 12.0
 #: The diagram lives beside the document that describes the same wiring, so neither can be read alone.
-DOCS = Path(__file__).resolve().parent.parent / "docs"
+DOCS = Path(__file__).resolve().parent.parent.parent / "docs"
 
 C = {
     "3v3": "#D97A00",

@@ -25,7 +25,7 @@
 
 ```bash
 python -m pip install -r requirements-server.txt
-python scripts/init_db.py
+python scripts/maintenance/init_db.py
 python -m uvicorn app.main:app --app-dir server --port 8000
 ```
 
@@ -113,7 +113,7 @@ pg_dump --no-owner --format=custom "$DB_DSN" > backup.dump
 的行数以及 `/api/stats` 算出的合计值；每项打印一行，最后打印 `PASS` 或 `FAIL`。
 
 ```bash
-python scripts/drill_restore.py
+python scripts/maintenance/drill_restore.py
 ```
 
 它以只读方式打开源库；临时副本已存在时，不加 `--force` 就拒绝覆盖；临时目录之外不删除任何东西；
@@ -149,7 +149,7 @@ sqlite3.OperationalError: no such column: sys_user.token_epoch
 自 `P3-25` 起，一条命令就能补上：
 
 ```bash
-python scripts/init_db.py
+python scripts/maintenance/init_db.py
 ```
 
 它先补齐缺的东西，再把模型声明了、表里还没有的列按模型给的默认值就地加上，一行数据不动：
@@ -214,8 +214,8 @@ python -c "import sqlite3; [print(r) for r in sqlite3.connect('data/app.db').exe
 指到的每个文件都会留下，也没有哪个选项会删它。
 
 ```bash
-python scripts/cleanup_retention.py            # 试运行：打印清理清单，什么都不改
-python scripts/cleanup_retention.py --apply    # 真正删除文件并把引用置空
+python scripts/maintenance/cleanup_retention.py            # 试运行：打印清理清单，什么都不改
+python scripts/maintenance/cleanup_retention.py --apply    # 真正删除文件并把引用置空
 ```
 
 它在**运行时**才读 `retention_days`——有 `sys_param` 行就用它，没有就用 `AV_RETENTION_DAYS`
