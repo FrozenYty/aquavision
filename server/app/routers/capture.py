@@ -95,12 +95,37 @@ def list_cameras(request: Request, settings: SettingsDep) -> dict[str, object]:
         return ok({"items": []})
 
 
+def _ownership(request: Request):
+    """The process-local owner registry; created lazily so a bare app still serves capture."""
+    from app.capture_ownership import CaptureOwnership
+
+    registry = getattr(request.app.state, "capture_ownership", None)
+    if registry is None:
+        registry = CaptureOwnership(lambda: getattr(request.app.state, "rig_link", None))
+        request.app.state.capture_ownership = registry
+    return registry
+
+
 @router.post("/capture/sessions", dependencies=[Depends(only_local)])
-def open_session(user: UserDep) -> dict[str, object]:
-    """A session identifier. Nothing is persisted until a frame arrives, so an abandoned session
-    leaves no trace — the alternative is a row per click of a button."""
+def open_session(request: Request, user: UserDep) -> dict[str, object]:
+    """Claim the capture for this page: one owner at a time, and the rig told with CMD CAPTURE.
+
+    The camera is checked after the claim and the claim is released if the check fails; a live
+    socket that is already streaming owns the device, so its session skips the probe. Nothing is
+    persisted until a frame arrives, so an abandoned session leaves no row.
+    """
     session_id = f"s-{uuid.uuid4().hex[:12]}"
-    return ok({"session_id": session_id, "opened_at": serializers.iso(datetime.now(UTC))})
+    ownership = _ownership(request)
+    probe = getattr(request.app.state, "camera_probe", None)
+    check = (lambda: None) if ownership.live_connected or probe is None else probe
+    ownership.open(session_id, user.user_id, check_camera=check)
+    return ok(
+        {
+            "session_id": session_id,
+            "opened_at": serializers.iso(datetime.now(UTC)),
+            "owner": user.user_id,
+        }
+    )
 
 
 @router.get("/capture/sessions", dependencies=[Depends(only_local)])
@@ -154,6 +179,8 @@ def grab_frame(
     # Both names land in the file path; neither may carry `..` or a separator (P3-26).
     _safe_segment("点位编号", body.point_code)
     _safe_segment("会话编号", session_id)
+    # A frame is activity: the lease follows the page that is actually capturing.
+    _ownership(request).touch(session_id)
 
     raw = _decode(body.image_b64)
     if len(raw) > MAX_FRAME_BYTES:
@@ -250,7 +277,16 @@ def grab_frame(
 
 
 @router.post("/capture/sessions/{session_id}/close", dependencies=[Depends(only_local)])
-def close_session(session_id: str, db: SessionDep) -> dict[str, object]:
+def close_session(
+    session_id: str, request: Request, db: SessionDep, user: UserDep
+) -> dict[str, object]:
+    """Close the session: owner only, and the rig returns to READY.
+
+    The owner is released before the frame count is read, so a session without frames still sends
+    `CMD READY` and unlocks the camera even though the answer is 404 (the client asked to close a
+    session it never filled).
+    """
+    _ownership(request).close(session_id, user.user_id)
     frames = db.scalar(
         select(func.count(MediaAsset.asset_id)).where(MediaAsset.session_id == session_id)
     )

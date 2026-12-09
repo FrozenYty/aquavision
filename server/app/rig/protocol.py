@@ -80,6 +80,11 @@ def register_read(command: int) -> str:
     return f"{COMMAND_PREFIX}TREAD {command:02X}\n"
 
 
+def capture() -> str:
+    """`CMD CAPTURE`: the web page owns this shot - CAPTURING on the panel, no `EVT TRIGGER`."""
+    return f"{COMMAND_PREFIX}CAPTURE\n"
+
+
 def ready() -> str:
     return f"{COMMAND_PREFIX}READY\n"
 

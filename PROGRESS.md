@@ -1,3 +1,15 @@
+## 2026-12-09
+
+- **P0 server half: one capture owner and the rig told.** `server/app/capture_ownership.py` holds a
+  process-local owner with a 120 s lease: a second `POST /api/capture/sessions` is 409, only the
+  owner may close (403), and a failed camera check, an expired lease, a close without frames and
+  the live socket going away all release the owner and send `CMD READY`; opening sends
+  `CMD CAPTURE`. `POST .../close` releases before counting frames, so a session with no frames still
+  puts READY on the wire (the answer stays 404). `/api/health` reports
+  `capture: {owner, capturing}`; the session open skips the camera probe while a live socket holds
+  the device. The link is faked in the tests; hardware acceptance is the lead's, and the panel side
+  of the protocol is the firmware PR.
+
 ## 2026-12-08
 
 - **D12 audit: PASS, with the delivered gain at the edge of the observed seed spread and one
