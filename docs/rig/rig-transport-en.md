@@ -289,7 +289,7 @@ Four consequences, and they are the whole interface contract:
 - **The BLE layer does not parse and does not keep time.** It carries bytes in both directions and reports
   its own state changes. The parser, the keepalive and the `Alive`/`Gone` rule stay where they are, which is
   the point of §2.
-- **The bench tool gains a transport selector.** `scripts/test_rig_link.py --port COM<n> --scan` is how a
+- **The bench tool gains a transport selector.** `scripts/probe_rig_link.py --port COM<n> --scan` is how a
   wiring change is tested, and `CMD SCAN` is the only way to see the I2C bus without moving a wire. It has to
   reach the rig over BLE too, or the one tool that tests wiring needs the cable the finished rig does not
   have.

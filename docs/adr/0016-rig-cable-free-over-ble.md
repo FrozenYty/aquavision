@@ -47,7 +47,7 @@ not as a replacement.
 
 **`rig-serial` survives as a build variant, and the wire protocol, the panel and the version string are shared
 between the two targets.** The serial build keeps flashing, keeps being compiled, and keeps owning bench work:
-every wiring change is tested over the cable with `scripts/test_rig_link.py --port COM<n> --scan`, and a
+every wiring change is tested over the cable with `scripts/probe_rig_link.py --port COM<n> --scan`, and a
 misbehaving radio must cost thirty seconds and one cable rather than the demonstration. `rig-ble` writes the
 protocol to BLE and nothing to the UART, so a plugged-in cable cannot look like it is doing something.
 

@@ -144,7 +144,7 @@ def test_write_test_manifest_formats_and_sorts(tmp_path: Path) -> None:
 
 
 def test_committed_test_manifest_is_frozen() -> None:
-    manifest = Path(__file__).resolve().parent.parent / "test-manifest.txt"
+    manifest = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "test-manifest.txt"
     lines = manifest.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 1111
     assert lines == sorted(lines)

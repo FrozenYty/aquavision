@@ -227,7 +227,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=Path("data/dataset"))
     parser.add_argument("--stats", type=Path, default=Path("data/dataset-stats.json"))
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
-    parser.add_argument("--manifest", type=Path, default=Path("test-manifest.txt"))
+    parser.add_argument("--manifest", type=Path, default=Path("tests/fixtures/test-manifest.txt"))
     args = parser.parse_args()
 
     train_all, dropped_ann, unreadable = load_split(

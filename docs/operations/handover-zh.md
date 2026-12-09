@@ -75,7 +75,7 @@
 ### 2.2 数据集与第一次基线（任务 `P2-06`）
 
 `P2-06` 已交付：划分确定且已落盘（6671 张非测试图按 85:15 划分，官方 1111 张冻结）；
-`test-manifest.txt` 已提交，共 1111 行 `filename md5`；`scripts/prepare_dataset.py` 接受 `--seed` 与
+`tests/fixtures/test-manifest.txt` 已提交，共 1111 行 `filename md5`；`scripts/prepare_dataset.py` 接受 `--seed` 与
 `--manifest`；探索性基线（YOLOv8n，1800 训练 / 200 验证，30 轮，种子 42）已记入 `train_experiment`，
 mAP@0.5 0.770、mAP@0.5:0.95 0.561、平均召回 0.692；其版本已登记并在线，名为 `v8n-E0-exploratory`。
 `tests/test_prepare_dataset.py` 约束确定性与清单两项主张。
