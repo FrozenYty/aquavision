@@ -127,7 +127,7 @@ Closed on 2026-11-10 (`P2-18`):
   false, so those labels stay and the notes carry the period. In the prototype, where the rate is today's,
   the note now says so.
 - **The `P-xx` eyebrow has left the page headers.** The screen-to-SRS anchor is now the traceability
-  matrix, and `tests/test_page_names.py` holds the menu, the page titles, SRS §5.2 and the matrix to one
+  matrix, and `tests/web/test_page_names.py` holds the menu, the page titles, SRS §5.2 and the matrix to one
   name per page.
 
 Still open, as polish: the items in §4 (the Latin unit, 被修正, the missing 默认, sentence endings).

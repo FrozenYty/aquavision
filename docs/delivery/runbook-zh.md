@@ -58,7 +58,7 @@ python -m pip install -r requirements.txt
 
 ```bash
 conda activate aquavision
-python -m pytest tests/test_detect_real.py -o addopts="" -q
+python -m pytest tests/training/test_detect_real.py -o addopts="" -q
 ```
 
 那三个测试只在这里跑，在别处一律跳过，因为它们是"交付的权重确实能加载、并且产出 API 所报的那些框"的

@@ -65,7 +65,7 @@ some other environment, which will not find `ultralytics`:
 
 ```bash
 conda activate aquavision
-python -m pytest tests/test_detect_real.py -o addopts="" -q
+python -m pytest tests/training/test_detect_real.py -o addopts="" -q
 ```
 
 Three tests run there that skip everywhere else, because they are the only evidence that the delivered

@@ -16,7 +16,7 @@ scripts/
 
 | Group | Files | What it is for |
 |---|---|---|
-| `checks/` | `check-*.py` | Plan, progress, bilingual, language, paths, ADR index, accepted cover, defect evidence, index, commit messages, frontend budget. |
+| `checks/` | `check_*.py` | Plan, progress, bilingual, language, paths, ADR index, accepted cover, defect evidence, index, commit messages, frontend budget. |
 | `data/` | `prepare_dataset.py`, `prepare_color_dataset.py`, `freeze_dataset.py`, `make_samples.py`, `color_correct.py` | Build the split, apply colour correction, freeze the test manifest under `tests/fixtures/test-manifest.txt`, and generate the small sample set. |
 | `training/` | `train_baseline.py`, `train_experiment.py`, `ema.py`, `wiou.py` | The E0/A2/A3 runs and the two model changes; these need `requirements.txt`. |
 | `demo/` | `demo.py`, `demo_dry_run.py` | The recorded-frame/live demo path and the five-screen drill. |

@@ -46,7 +46,7 @@
 | 复核、难例池 | `routers/review.py`、`routers/hard_samples.py` | 完成 |
 | 数据集、报告、参数 | `routers/datasets.py`、`reports.py`、`system.py` | 完成 |
 | 十四张表 | `server/app/models.py` | 完成；V1.5 加的四张见 ADR 0008，任务项表见 ADR 0012 |
-| 契约覆盖与载荷形状测试 | `tests/test_api_skeleton.py` | 通过——**不许削弱** |
+| 契约覆盖与载荷形状测试 | `tests/api/test_api_skeleton.py` | 通过——**不许削弱** |
 
 检测路由现在都跑 `model_version` 里在线的那个模型：
 
@@ -70,7 +70,7 @@
 **契约 §7 已经定稿，两侧都已实现。** socket 用首条 `auth` 消息鉴权并回 `auth_ok`；token 无效以
 `4401` 关闭，五秒内没有 `auth` 以 `4408` 关闭；二进制 JPEG 紧跟对应的 `frame` 消息；结果按
 `frame_id` 关联；质量分挂在 `frame` 消息上。服务端由 `server/app/routers/live.py` 提供，
-`tests/test_ws_capture.py` 约束服务端，`tests/test_live_socket.py` 约束客户端。
+`tests/api/test_ws_capture.py` 约束服务端，`tests/api/test_live_socket.py` 约束客户端。
 
 ### 2.2 数据集与第一次基线（任务 `P2-06`）
 
@@ -78,12 +78,12 @@
 `tests/fixtures/test-manifest.txt` 已提交，共 1111 行 `filename md5`；`scripts/data/prepare_dataset.py` 接受 `--seed` 与
 `--manifest`；探索性基线（YOLOv8n，1800 训练 / 200 验证，30 轮，种子 42）已记入 `train_experiment`，
 mAP@0.5 0.770、mAP@0.5:0.95 0.561、平均召回 0.692；其版本已登记并在线，名为 `v8n-E0-exploratory`。
-`tests/test_prepare_dataset.py` 约束确定性与清单两项主张。
+`tests/training/test_prepare_dataset.py` 约束确定性与清单两项主张。
 
 **权重已经在仓库里。** `models/v8n-E0-exploratory/` 放着 `best.pt`、`labels.txt` 与 `metrics.json`，
 按 ADR 0013 纳入版本库。`scripts/maintenance/init_db.py` 会在空库上注册该版本并置为在线，所以只拿到这个仓库与
-`requirements-server.txt` 的克隆就能跑识别；`tests/test_delivered_weights.py` 约束三个文件的布局、
-类别顺序与 `species_dict` 的一致性以及相对仓库根的路径，`tests/test_detect_real.py` 则在装有
+`requirements-server.txt` 的克隆就能跑识别；`tests/training/test_delivered_weights.py` 约束三个文件的布局、
+类别顺序与 `species_dict` 的一致性以及相对仓库根的路径，`tests/training/test_detect_real.py` 则在装有
 ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `P2-13` 与 `GATE P2` 仍在等 `P2-20` 与镜头前的真实靶标；`PLAN.md` 仍未关闭
 `P2-20`，它是这两项的解锁前提。
 
@@ -93,8 +93,8 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 
 ### 2.3 每条路由的契约测试（任务 `P2-07`）
 
-`P2-07` 已交付：`tests/test_api_skeleton.py` 断言封装、守卫以及 P0 每条路由返回载荷的文档形状；
-`tests/test_api_js.py` 在客户端一侧对照契约检查导出函数。整套测试只用 SQLite，不需要数据库服务器。
+`P2-07` 已交付：`tests/api/test_api_skeleton.py` 断言封装、守卫以及 P0 每条路由返回载荷的文档形状；
+`tests/api/test_api_js.py` 在客户端一侧对照契约检查导出函数。整套测试只用 SQLite，不需要数据库服务器。
 **两个测试都不许削弱。** 背后的规则：测的是 `docs/spec/api-contract-en.md` 里本项目的承诺，不是框架。
 
 ## 三、给孙健恒：界面
@@ -105,7 +105,7 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 ### 3.1 让 `api.js` 说真话（任务 `P2-10`）
 
 客户端对契约是诚实的：`api.js` 里没有任何 `provisional` 标记，每个导出函数都能在
-`docs/spec/api-contract-en.md` §6 找到对应路由，任何一条不再成立时 `tests/test_api_js.py` 都会失败。
+`docs/spec/api-contract-en.md` §6 找到对应路由，任何一条不再成立时 `tests/api/test_api_js.py` 都会失败。
 仍有三条契约路由没有前端调用方（`auth/me`、`tasks/{id}`、`detect/frames`）——
 它们列在那里是给后端的，不要去编造调用；`compare/frames` 已在结果详情页有了调用方（`P4-10`）。
 
@@ -113,7 +113,7 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 
 登录已接真实接口：页面调用 `POST /api/auth/login`，存下 token 并以 `Authorization: Bearer` 发送；
 被拒时显示服务端返回的那句话（带剩余尝试次数与锁定时间）；任何页面收到 401 都会把用户送回登录表单。
-锁定、JWT 与审计行由 `tests/test_api_skeleton.py` 覆盖。
+锁定、JWT 与审计行由 `tests/api/test_api_skeleton.py` 覆盖。
 
 ### 3.3 加载、空、失败三态（任务 `P2-12`）
 
@@ -128,8 +128,8 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 同一批消息里的值，不出现第二个数据源；模拟路径仍可通过 `USE_MOCK` 打开。
 
 **契约 §7 与客户端一致。** token 走首条 `auth` 消息，不进 URL；`auth_ok`、`4401`、`4408` 都已处理；
-二进制 JPEG 紧跟对应的 `frame` 消息；结果带 `frame_id` 与质量分。`tests/test_live_socket.py` 约束
-客户端，`tests/test_ws_capture.py` 约束服务端。`auth_ok` 之后 socket 才断开时，页面会交由 REST
+二进制 JPEG 紧跟对应的 `frame` 消息；结果带 `frame_id` 与质量分。`tests/api/test_live_socket.py` 约束
+客户端，`tests/api/test_ws_capture.py` 约束服务端。`auth_ok` 之后 socket 才断开时，页面会交由 REST
 轮询接管（`P3-12`：`web/static/js/live.js`），所以演示中拔掉摄像头留下的是「已改为轮询」的页面，
 而不是只报「已关闭」、随后停住。
 
@@ -166,7 +166,7 @@ SRS 与矩阵都使用它：
 | 数据导出 | 统计分析 | 巡检报告 | 模型实验 |
 | 系统设置 | | | |
 
-`tests/test_page_names.py` 让四份清单保持一致，任何一份漂移、或两个模板名只差一个字符，测试都会失败。
+`tests/web/test_page_names.py` 让四份清单保持一致，任何一份漂移、或两个模板名只差一个字符，测试都会失败。
 **不要改功能名：** `FR-M4-01` 在 SRS 里仍是「复核工作台」；页面名、需求名、路由名与表名是四件事。
 
 ### 3.8 文案审阅

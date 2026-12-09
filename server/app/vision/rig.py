@@ -219,7 +219,7 @@ def target_check(frames: list[np.ndarray]) -> tuple[bool, Measurement]:
 def flicker_check(first: np.ndarray, last: np.ndarray) -> tuple[bool, Measurement]:
     """Light stability: brightness drift between the first and last frame of a continuous run.
 
-    The symbol keeps its old name because `tests/test_rig_measure.py` imports it; the check it performs
+    The symbol keeps its old name because `tests/rig/test_rig_measure.py` imports it; the check it performs
     is light stability, while flicker is the phone-camera row procurement §6 measures with a phone.
     """
     drift = brightness_ratio(first, last)

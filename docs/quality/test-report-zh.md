@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 单元 | 质量评分、坐标换算、阈值逻辑、去重、统计 | `docs/quality/test-plan-zh.md` 第一节 | `pytest`，`tests/` 下 74 个文件 |
 | 接口 | 封装、错误码、权限、分页、真实路由 | `docs/quality/test-plan-zh.md` 第一节与 `docs/spec/api-contract-zh.md` | `pytest`，用 starlette 的测试客户端 |
-| 文档 | 双语成对文档、计划的规则、进度日志、可移植路径、ADR 索引、验收覆盖、缺陷证据、前端体积预算 | `docs/quality/test-plan-zh.md` 第五节与 `CONTRIBUTING.md` | 十个 `scripts/check-*.py`，全部接进 CI |
+| 文档 | 双语成对文档、计划的规则、进度日志、可移植路径、ADR 索引、验收覆盖、缺陷证据、前端体积预算 | `docs/quality/test-plan-zh.md` 第五节与 `CONTRIBUTING.md` | 十个 `scripts/checks/check_*.py`，全部接进 CI |
 | Node 页面套件 | 纯页面函数：画布撤销、CSV、统计视图、报告预览、页面故障、键盘、选点、运行时长 | `docs/quality/test-plan-zh.md` 第一节与 `docs/spec/design-zh.md` | `node tests/*.mjs`，由 pytest 唤起 |
 | 人工 | 需要硬件、工作台、部署机、训练运行或彩排装置的用例 | `docs/quality/test-cases-zh.md` 第三节 | 由人对着已播种的数据库执行 |
 
@@ -49,8 +49,8 @@
 |---|---|---|
 | 依赖 | `python -m pip install -r requirements-server.txt` | 不需要别的；后续每一步跑的都是这份固定版本 |
 | 风格 | `ruff check .` 与 `ruff format --check .` | 同一个文件 |
-| 文档检查 | 十个 `python scripts/check-*.py`——双语、语言、进度、路径、ADR 索引、计划、Mermaid、验收覆盖、缺陷证据、前端体积预算 | 除服务器依赖之外不需要别的 |
-| 提交信息 | `python scripts/checks/check-commit-messages.py --range origin/<base>..HEAD` | 完整检出（`fetch-depth: 0`）；只在拉取请求上跑 |
+| 文档检查 | 十个 `python scripts/checks/check_*.py`——双语、语言、进度、路径、ADR 索引、计划、Mermaid、验收覆盖、缺陷证据、前端体积预算 | 除服务器依赖之外不需要别的 |
+| 提交信息 | `python scripts/checks/check_commit_messages.py --range origin/<base>..HEAD` | 完整检出（`fetch-depth: 0`）；只在拉取请求上跑 |
 | 测试 | `pytest -q` | GitHub 托管的 Ubuntu 镜像，Python 3.11，Node 与 `g++` 已装 |
 | 固件 | 在 `firmware/main` 执行 `pio run` | PlatformIO 与缓存的 ESP32 工具链，在第二个作业里 |
 
@@ -58,9 +58,9 @@
 
 | 用例 | 跳过条件在代码里的位置 | 什么能让它变成一次运行 |
 |---|---|---|
-| `tests/test_detect_real.py` —— 3 条 | `real_client` 夹具在 `data/app.db` 缺失或 `import ultralytics` 失败时跳过；该文件每条测试都用这个夹具 | 一个恰好只有一行在线 `model_version` 的开发数据库、它指向的权重文件，以及带 torch 的 ultralytics |
-| `tests/test_demo_driver.py` —— 2 条 | 模块级夹具在机器上没有 `aquavision` conda 环境时跳过 | 那个环境，因为驱动是用它的解释器作为子进程运行的 |
-| `tests/test_delivered_weights.py` —— 1 条 | `test_the_development_database_online_version_points_at_the_delivered_weight` 在 `data/app.db` 缺失时跳过；其余四条读 `git ls-files`，任何机器都能跑 | 一个登记了交付版本的开发数据库 |
+| `tests/training/test_detect_real.py` —— 3 条 | `real_client` 夹具在 `data/app.db` 缺失或 `import ultralytics` 失败时跳过；该文件每条测试都用这个夹具 | 一个恰好只有一行在线 `model_version` 的开发数据库、它指向的权重文件，以及带 torch 的 ultralytics |
+| `tests/web/test_demo_driver.py` —— 2 条 | 模块级夹具在机器上没有 `aquavision` conda 环境时跳过 | 那个环境，因为驱动是用它的解释器作为子进程运行的 |
+| `tests/training/test_delivered_weights.py` —— 1 条 | `test_the_development_database_online_version_points_at_the_delivered_weight` 在 `data/app.db` 缺失时跳过；其余四条读 `git ls-files`，任何机器都能跑 | 一个登记了交付版本的开发数据库 |
 
 所以一次 CI 运行是收集 563 条、跳过 6 条、执行 557 条；这六条是由上面的条件推出来的，实测的运行在 3.1 节。**这六条没有一条是因为需要服务器栈而跳过**——缺的是开发数据库、torch 与 ultralytics 训练栈、以及那个 conda 环境。因此一次全绿的 CI 不等于跑了完整套件，日志里的跳过行才是说明哪一部分没跑的唯一诚实方式。
 
@@ -79,12 +79,12 @@
 | 检查 | 命令 | 结果 |
 |---|---|---|
 | Python 套件 | `python -m pytest -v -p no:cacheprovider -o addopts=""` | 563 条通过 |
-| 文档检查 | 十个 `scripts/check-*.py` | 十个检查，全部退出码 0 |
+| 文档检查 | 十个 `scripts/checks/check_*.py` | 十个检查，全部退出码 0 |
 | Node 页面套件 | `node tests/*.mjs` | 8 个套件，全部退出码 0 |
-| 验收覆盖 | `python scripts/checks/check-ac-coverage.py` | 36 项都有人负责；每条已闭环项都点名一条存在的测试 |
-| 演示驱动与测量 | `tests/test_demo_driver.py` 与 `tests/test_measure_performance.py` | 通过；数据库由测试自己播种、用完即弃 |
+| 验收覆盖 | `python scripts/checks/check_ac_coverage.py` | 36 项都有人负责；每条已闭环项都点名一条存在的测试 |
+| 演示驱动与测量 | `tests/web/test_demo_driver.py` 与 `tests/training/test_measure_performance.py` | 通过；数据库由测试自己播种、用完即弃 |
 
-覆盖数字是查出来的，不是声明的：`scripts/checks/check-ac-coverage.py` 在验收项没有归属任务、在已打勾的声明没有点名测试、在点名的文件已经移动时都会失败。满规模性能运行——10 万个资产与 500 万个目标——不属于本次套件，它的数字在 `PROGRESS.md`（2026-11-28），它发现的缺陷记在 6.1 节。
+覆盖数字是查出来的，不是声明的：`scripts/checks/check_ac_coverage.py` 在验收项没有归属任务、在已打勾的声明没有点名测试、在点名的文件已经移动时都会失败。满规模性能运行——10 万个资产与 500 万个目标——不属于本次套件，它的数字在 `PROGRESS.md`（2026-11-28），它发现的缺陷记在 6.1 节。
 
 ## 五、跳过了什么，为什么
 
@@ -99,7 +99,7 @@
 | TC-DET-01 | AC-10 | 在部署机上用秒表量三秒 | 部署机的运行日志，归 `P4-04` |
 | TC-DET-04 | AC-12 | 对同一帧用两个阈值各跑一次加载好的模型 | 部署机的运行日志 |
 | TC-DET-05 | AC-12 | 走查接口文档，找是否有路由能改已完成任务的参数 | 接口走查记录 |
-| TC-STA-04 | AC-22 | 用眼睛比较生成报告与看板的数字；`tests/test_report_dashboard_agree.py` 现已断言相等，判定可重审 | 报告页插图，以及该用例的重审结论 |
+| TC-STA-04 | AC-22 | 用眼睛比较生成报告与看板的数字；`tests/api/test_report_dashboard_agree.py` 现已断言相等，判定可重审 | 报告页插图，以及该用例的重审结论 |
 | TC-MOD-03 | AC-25 | 可复现性那一半需要两次真实训练运行 | `P4-02`、`P4-08` 的实验行 |
 | TC-MOD-04 | AC-26 | 新增一个 `labels.txt` 里没有编码的物种；类别顺序那一半是上面那条只用 torch 的用例 | 部署机上的字典运行，注明日期 |
 | TC-SYS-02 | AC-28 | 把磁盘填过阈值；队列那一半已有测试 | 彩排时的监控面板插图 |
@@ -127,27 +127,27 @@
 
 ## 六、发现的缺陷与级别
 
-`docs/quality/test-plan-zh.md` 第六节固定了级别：阻塞是系统不可用、数据丢失或指标不达标；严重是核心路径被卡住或权限被绕过；轻微是观感或非关键页面。在 `3259dfb` 上，计数是**阻塞 0 条、严重 0 条未闭环、严重 15 条已闭环**，每条闭环都点名了复发时会失败的检查。`scripts/checks/check-defect-evidence.py` 读同一份日志得到的是**21 条缺陷条目、其中 16 条已闭环**，因为若干条目合并了不止一个发现；本节数的是条目里的缺陷本身。轻微问题闭环十条、仍开放一条观感问题，在第六节允许的五条开放预算之内。
+`docs/quality/test-plan-zh.md` 第六节固定了级别：阻塞是系统不可用、数据丢失或指标不达标；严重是核心路径被卡住或权限被绕过；轻微是观感或非关键页面。在 `3259dfb` 上，计数是**阻塞 0 条、严重 0 条未闭环、严重 15 条已闭环**，每条闭环都点名了复发时会失败的检查。`scripts/checks/check_defect_evidence.py` 读同一份日志得到的是**21 条缺陷条目、其中 16 条已闭环**，因为若干条目合并了不止一个发现；本节数的是条目里的缺陷本身。轻微问题闭环十条、仍开放一条观感问题，在第六节允许的五条开放预算之内。
 
 ### 6.1 严重
 
 | 级别 | 缺陷 | 修复 | 旧代码上会失败的回归检查 |
 |---|---|---|---|
-| 严重 | 被判需补拍的帧进入了识别批次；`create_batch` 从不过滤 `quality_flag` | 选取时过滤 `MediaAsset.quality_flag` | `tests/test_batch_quality.py` |
-| 严重 | 无法用操作者勾选的帧建立批次；`BatchBody` 没有 `frame_ids`，Pydantic 把它丢掉了 | 请求体接受 `frame_ids`，按同一套入队规则全有或全无，冲突时以 `40002` 点名该帧拒绝 | `tests/test_batch_selection.py` |
-| 严重 | `AV_RIG_PORT` 为空时不建立 BLE 装置链路，于是无线缆配置根本没有链路 | 链路按传输方式选择，而不是按端口 | `tests/test_rig_ble.py::test_the_application_starts_the_ble_link_with_no_port` |
-| 严重 | `request_id` 出现在每个响应里却从未写进日志，与接口文档第一节相反 | 一个日志过滤器把它加到每条记录上 | `tests/test_request_id_logging.py` |
-| 严重 | 所有校验失败都答 `40001`，于是「字段在但不合法」被报成「缺字段」 | 只有缺字段才是 `40001`，其余 schema 错误答 `40002` | `tests/test_api_skeleton.py::test_validation_errors_use_the_envelope` |
-| 严重 | 质量阈值有两个真相：写死的及格线，与可配置的参数 | `score_frame` 接收当次生效的及格线，实时路由逐帧读取 | `tests/test_capture.py::test_the_pass_mark_is_an_argument_with_a_documented_default` |
-| 严重 | `frame_id` 有两种格式，一种计数器、一种内容哈希前缀，而三份文档只描述一种 | 路由复用 `vision.capture.make_frame_id` | `tests/test_capture.py::test_frame_id_shape` |
+| 严重 | 被判需补拍的帧进入了识别批次；`create_batch` 从不过滤 `quality_flag` | 选取时过滤 `MediaAsset.quality_flag` | `tests/training/test_batch_quality.py` |
+| 严重 | 无法用操作者勾选的帧建立批次；`BatchBody` 没有 `frame_ids`，Pydantic 把它丢掉了 | 请求体接受 `frame_ids`，按同一套入队规则全有或全无，冲突时以 `40002` 点名该帧拒绝 | `tests/api/test_batch_selection.py` |
+| 严重 | `AV_RIG_PORT` 为空时不建立 BLE 装置链路，于是无线缆配置根本没有链路 | 链路按传输方式选择，而不是按端口 | `tests/rig/test_rig_ble.py::test_the_application_starts_the_ble_link_with_no_port` |
+| 严重 | `request_id` 出现在每个响应里却从未写进日志，与接口文档第一节相反 | 一个日志过滤器把它加到每条记录上 | `tests/api/test_request_id_logging.py` |
+| 严重 | 所有校验失败都答 `40001`，于是「字段在但不合法」被报成「缺字段」 | 只有缺字段才是 `40001`，其余 schema 错误答 `40002` | `tests/api/test_api_skeleton.py::test_validation_errors_use_the_envelope` |
+| 严重 | 质量阈值有两个真相：写死的及格线，与可配置的参数 | `score_frame` 接收当次生效的及格线，实时路由逐帧读取 | `tests/api/test_capture.py::test_the_pass_mark_is_an_argument_with_a_documented_default` |
+| 严重 | `frame_id` 有两种格式，一种计数器、一种内容哈希前缀，而三份文档只描述一种 | 路由复用 `vision.capture.make_frame_id` | `tests/api/test_capture.py::test_frame_id_shape` |
 | 严重 | `protocol.cpp` 在超长行上重置缓冲并继续读，把行尾当成新命令解析 | 一个 `discarding` 标志把整行丢弃 | `manual: firmware/README.md` 的工作台步骤——固件没有主机测试夹具 |
 | 严重 | ADR 0016 描述了已退役的掉线风暴规则，并把 `Err0` 当作仍然存在的失败面 | 由 ADR 0017 取代，因为已接受的 ADR 只被取代、不被改写 | `docs/adr/0017-drop-storm-and-err0-retired.md` |
-| 严重 | 四个统计路由用三种不同的窗口算「最近七天」，于是同一个页面印出两个帧总数 | 由 `recent_days` 与 `day_bounds` 构造的唯一 `_window` | `tests/test_stats_windows.py` |
-| 严重 | 报告历史按第一页的实时 `total` 分页，扫描中途新建一份报告就会重复一条、丢掉另一条 | 跟随短页并按 `report_id` 去重 | `tests/report_preview.mjs` |
-| 严重 | 扫描进行中请求的历史刷新被丢弃，于是刚生成的报告永远不出现 | 刷新改为排队 | `tests/report_preview.mjs` |
-| 严重 | 下拉框提供的简要模板在 `_render` 里没有实现 | 简要模板只带周期、物种与页脚 | `tests/test_report_preview.py` |
-| 严重 | 干净克隆根本建不出数据库：`data/` 被忽略，`init_db.py` 不创建父目录 | 文件型 SQLite 的父目录在 `engine_from_dsn` 里创建，PostgreSQL 与 `:memory:` 不创建 | `tests/test_init_db.py` |
-| 严重 | 设计容量下 `GET /api/hard-samples` 每次请求耗时 357,241 毫秒，在五百万行 `detect_object` 上逐行取数且没有覆盖索引 | `detect_object` 声明 `(hard_flag, review_status, frame_id, hard_reason)`，`ensure_indexes` 升级既有数据库，重测 P90 为 143.8 毫秒 | `tests/test_init_db.py` |
+| 严重 | 四个统计路由用三种不同的窗口算「最近七天」，于是同一个页面印出两个帧总数 | 由 `recent_days` 与 `day_bounds` 构造的唯一 `_window` | `tests/api/test_stats_windows.py` |
+| 严重 | 报告历史按第一页的实时 `total` 分页，扫描中途新建一份报告就会重复一条、丢掉另一条 | 跟随短页并按 `report_id` 去重 | `tests/web/report_preview.mjs` |
+| 严重 | 扫描进行中请求的历史刷新被丢弃，于是刚生成的报告永远不出现 | 刷新改为排队 | `tests/web/report_preview.mjs` |
+| 严重 | 下拉框提供的简要模板在 `_render` 里没有实现 | 简要模板只带周期、物种与页脚 | `tests/web/test_report_preview.py` |
+| 严重 | 干净克隆根本建不出数据库：`data/` 被忽略，`init_db.py` 不创建父目录 | 文件型 SQLite 的父目录在 `engine_from_dsn` 里创建，PostgreSQL 与 `:memory:` 不创建 | `tests/system/test_init_db.py` |
+| 严重 | 设计容量下 `GET /api/hard-samples` 每次请求耗时 357,241 毫秒，在五百万行 `detect_object` 上逐行取数且没有覆盖索引 | `detect_object` 声明 `(hard_flag, review_status, frame_id, hard_reason)`，`ensure_indexes` 升级既有数据库，重测 P90 为 143.8 毫秒 | `tests/system/test_init_db.py` |
 
 ### 6.2 轻微
 
@@ -155,13 +155,13 @@
 |---|---|---|---|
 | 轻微，文档 | 第五次登录失败的用例承诺剩余秒数，而锁定消息只报十五分钟 | 用例改为陈述服务器实际回答的内容 | `docs/quality/test-cases-zh.md`，TC-AUTH-01 |
 | 轻微，文档 | 某条用例说没有接口删除 `sys_log` 行，而 `POST /api/demo/reset` 按设计会清空它们 | 用例点名这次重置是例外 | `docs/quality/test-cases-zh.md`，TC-AUD-02 |
-| 轻微 | 计数轴印出小数与 `0.6000000000000001` | 轴按整数格式化 | `tests/stats_view.mjs` |
-| 轻微 | 单日趋势渲染出 `NaN` | 趋势处理单日情形 | `tests/stats_view.mjs` |
-| 轻微 | 统计 mock 回显了错误的 `days` 与 `cn_name` | mock 跟随路由 | `tests/stats_view.mjs` |
-| 轻微 | 报告历史的 mock 行与接口文档的 Report 示例带了 UTC 偏移，而那里应当是运行时区 | 改为运行时区的时刻 | `tests/report_preview.mjs` |
-| 轻微 | 历史筛选器把重叠查询写成了「周期起止」 | 改为点名重叠 | `tests/report_preview.mjs` |
-| 轻微 | 空档案却声称设置了筛选 | 空状态直接说档案为空 | `tests/report_preview.mjs` |
-| 轻微 | 统计的空状态没有给出下一步 | 每个空状态点名下一步 | `tests/stats_view.mjs` |
+| 轻微 | 计数轴印出小数与 `0.6000000000000001` | 轴按整数格式化 | `tests/web/stats_view.mjs` |
+| 轻微 | 单日趋势渲染出 `NaN` | 趋势处理单日情形 | `tests/web/stats_view.mjs` |
+| 轻微 | 统计 mock 回显了错误的 `days` 与 `cn_name` | mock 跟随路由 | `tests/web/stats_view.mjs` |
+| 轻微 | 报告历史的 mock 行与接口文档的 Report 示例带了 UTC 偏移，而那里应当是运行时区 | 改为运行时区的时刻 | `tests/web/report_preview.mjs` |
+| 轻微 | 历史筛选器把重叠查询写成了「周期起止」 | 改为点名重叠 | `tests/web/report_preview.mjs` |
+| 轻微 | 空档案却声称设置了筛选 | 空状态直接说档案为空 | `tests/web/report_preview.mjs` |
+| 轻微 | 统计的空状态没有给出下一步 | 每个空状态点名下一步 | `tests/web/stats_view.mjs` |
 | 轻微 | TM-087、TM-088 与 TM-096 描述的是已经不存在的页面 | 按当前页重写这些行 | `docs/quality/traceability-zh.md` |
 
 ### 6.3 仍然开放
@@ -179,26 +179,26 @@
 python -m pytest -v -p no:cacheprovider -o addopts=""
 
 # 页面套件，套件里也会唤起它们
-node tests/operating_time.mjs
-node tests/page_failures.mjs
-node tests/report_preview.mjs
-node tests/review_history.mjs
-node tests/review_keyboard.mjs
-node tests/review_place.mjs
-node tests/species_thresholds.mjs
-node tests/stats_view.mjs
+node tests/web/operating_time.mjs
+node tests/web/page_failures.mjs
+node tests/web/report_preview.mjs
+node tests/web/review_history.mjs
+node tests/web/review_keyboard.mjs
+node tests/web/review_place.mjs
+node tests/web/species_thresholds.mjs
+node tests/web/stats_view.mjs
 
 # CI 每次推送都跑的十个文档检查
-python scripts/checks/check-ac-coverage.py
-python scripts/checks/check-adr-index.py
-python scripts/checks/check-bilingual.py
-python scripts/checks/check-defect-evidence.py
-python scripts/checks/check-frontend-budget.py
-python scripts/checks/check-language.py
-python scripts/checks/check-mermaid.py
-python scripts/checks/check-paths.py
-python scripts/checks/check-plan.py
-python scripts/checks/check-progress.py
+python scripts/checks/check_ac_coverage.py
+python scripts/checks/check_adr_index.py
+python scripts/checks/check_bilingual.py
+python scripts/checks/check_defect_evidence.py
+python scripts/checks/check_frontend_budget.py
+python scripts/checks/check_language.py
+python scripts/checks/check_mermaid.py
+python scripts/checks/check_paths.py
+python scripts/checks/check_plan.py
+python scripts/checks/check_progress.py
 
 # 套件用小输入跑过的两个脚本；完整运行才是报告的证据
 python scripts/demo/demo.py
@@ -211,7 +211,7 @@ python scripts/maintenance/measure_performance.py --detect-only
 |---|---|---|
 | 收集 563 条，563 条通过 | 在克隆里执行 `python -m pytest -v …` | `3259dfb` |
 | CI 环境下跳过 6 条 | 装好 `requirements-server.txt`、且没有 `data/` 之后跑同一套件 | `3259dfb` |
-| 8 个页面套件、十个文档检查 | `node tests/*.mjs`、`scripts/check-*.py` | `3259dfb` |
+| 8 个页面套件、十个文档检查 | `node tests/*.mjs`、`scripts/checks/check_*.py` | `3259dfb` |
 | `/api/hard-samples` 先 357,241 毫秒、后 143.8 毫秒 | `python scripts/maintenance/measure_performance.py` | 2026-11-28，记录在 `PROGRESS.md` |
 
 解释器与命令同样重要：`datetime.UTC` 需要 Python 3.11 或更新，而 CI 验证的正是 `requirements-server.txt` 里的那组固定版本。换一个环境跑出的计数可能不同，那个差异本身就是一个发现，而不是脚注。

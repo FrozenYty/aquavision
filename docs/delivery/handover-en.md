@@ -52,7 +52,7 @@ What exists and must not be rewritten:
 | Review, hard-example pool | `routers/review.py`, `routers/hard_samples.py` | done |
 | Datasets, reports, parameters | `routers/datasets.py`, `reports.py`, `system.py` | done |
 | Fourteen tables | `server/app/models.py` | done; ADR 0008 explains the four from V1.5, ADR 0012 the task-item table |
-| Contract coverage and payload-shape tests | `tests/test_api_skeleton.py` | passing — **do not weaken it** |
+| Contract coverage and payload-shape tests | `tests/api/test_api_skeleton.py` | passing — **do not weaken it** |
 
 Every detection route now runs the model the `model_version` row puts online:
 
@@ -78,7 +78,7 @@ ignores `class_filter` today, and detection uses the caller's `conf_thr`, not th
 `auth` and answers `auth_ok`; a bad token closes with `4401` and no `auth` within five seconds with
 `4408`; one binary JPEG follows its `frame` message and results are correlated by `frame_id`; the
 quality score rides on the `frame` message. `server/app/routers/live.py` serves it,
-`tests/test_ws_capture.py` holds the server to the contract, and `tests/test_live_socket.py` holds the
+`tests/api/test_ws_capture.py` holds the server to the contract, and `tests/api/test_live_socket.py` holds the
 client.
 
 ### 2.2 Dataset and a first baseline (task `P2-06`)
@@ -88,13 +88,13 @@ official 1111 frozen); `tests/fixtures/test-manifest.txt` is committed with 1111
 `scripts/data/prepare_dataset.py` takes `--seed` and `--manifest`; the exploratory baseline (YOLOv8n,
 1800 train / 200 val, 30 epochs, seed 42) is recorded in `train_experiment` with mAP@0.5 0.770,
 mAP@0.5:0.95 0.561 and mean recall 0.692; and its version is registered and online as
-`v8n-E0-exploratory`. `tests/test_prepare_dataset.py` holds the determinism and manifest claims.
+`v8n-E0-exploratory`. `tests/training/test_prepare_dataset.py` holds the determinism and manifest claims.
 
 **The weights are in the repository.** `models/v8n-E0-exploratory/` holds `best.pt`, `labels.txt` and
 `metrics.json`, tracked per ADR 0013. `scripts/maintenance/init_db.py` registers that version on a fresh database
 and puts it online, so the clone that has nothing but this repository and `requirements-server.txt`
-runs detection; `tests/test_delivered_weights.py` holds the three-file layout, the class order
-against `species_dict` and the repository-relative path, and `tests/test_detect_real.py` runs the
+runs detection; `tests/training/test_delivered_weights.py` holds the three-file layout, the class order
+against `species_dict` and the repository-relative path, and `tests/training/test_detect_real.py` runs the
 weights for real where ultralytics is installed. The weights blocker is gone, but `P2-13` and `GATE P2` still wait
 on `P2-20` and real targets in front of the camera; `PLAN.md` keeps `P2-20` open as their unblocker.
 
@@ -105,8 +105,8 @@ on `P2-20` and real targets in front of the camera; `PLAN.md` keeps `P2-20` open
 
 ### 2.3 Contract tests for every route (task `P2-07`)
 
-`P2-07` is delivered: `tests/test_api_skeleton.py` asserts the envelope, the guards and the documented
-payload shape of every P0 route, and `tests/test_api_js.py` mirrors the contract for the client's
+`P2-07` is delivered: `tests/api/test_api_skeleton.py` asserts the envelope, the guards and the documented
+payload shape of every P0 route, and `tests/api/test_api_js.py` mirrors the contract for the client's
 exports. The suite runs on SQLite with no database server. **Do not weaken either test.** The rule
 behind them: test what `docs/spec/api-contract-en.md` promises, not the framework.
 
@@ -119,7 +119,7 @@ with the backend lane).
 ### 3.1 `api.js` tells the truth (task `P2-10`)
 
 The client is honest about the contract: `api.js` carries no `provisional` markers, every exported
-function maps to a route in `docs/spec/api-contract-en.md` §6, and `tests/test_api_js.py` fails if either
+function maps to a route in `docs/spec/api-contract-en.md` §6, and `tests/api/test_api_js.py` fails if either
 claim stops holding. Three contract routes still have no frontend caller (`auth/me`, `tasks/{id}`,
 `detect/frames`) — they are listed for the backend, not to be invented. `compare/frames` gained its
 caller on the result-detail page (`P4-10`).
@@ -129,7 +129,7 @@ caller on the result-detail page (`P4-10`).
 Sign-in is wired to the real endpoint: the page calls `POST /api/auth/login`, stores the token and
 sends it as `Authorization: Bearer`; a refusal shows the server's own sentence, which carries the
 remaining attempts and the lockout time; and a 401 from any page returns the user to the form. Lockout,
-JWT and the audit row are covered in `tests/test_api_skeleton.py`.
+JWT and the audit row are covered in `tests/api/test_api_skeleton.py`.
 
 ### 3.3 Loading, empty and failure (task `P2-12`)
 
@@ -147,8 +147,8 @@ stream, never a second source, and the mock path stays reachable through `USE_MO
 
 **Contract §7 and the client agree.** The token travels in the first `auth` message, never the URL;
 `auth_ok`, `4401` and `4408` are handled; a binary JPEG follows its `frame` message; and results carry
-the `frame_id` and the quality score. `tests/test_live_socket.py` holds the client to the contract,
-`tests/test_ws_capture.py` the server. A socket that dies after `auth_ok` hands the page to REST
+the `frame_id` and the quality score. `tests/api/test_live_socket.py` holds the client to the contract,
+`tests/api/test_ws_capture.py` the server. A socket that dies after `auth_ok` hands the page to REST
 polling (`P3-12`: `web/static/js/live.js`), so an unplugged camera mid-demo leaves a page that says it
 is polling, not a page that says "closed" and stops.
 
@@ -188,7 +188,7 @@ use them:
 | Data export | Statistics | Inspection reports | Model experiments |
 | System settings | | | |
 
-`tests/test_page_names.py` keeps the four lists equal and fails when a list drifts or when two template
+`tests/web/test_page_names.py` keeps the four lists equal and fails when a list drifts or when two template
 names differ by one character. **Do not rename the features:** `FR-M4-01` is still the review bench,
 and page names, requirement names, routes and table names are separate things.
 

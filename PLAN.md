@@ -17,7 +17,7 @@ Phase status lives here. Why it moved lives in `PROGRESS.md`.
   is the only thing here meant to be expensive to move.
 - A task added from here on states its acceptance as something that can fail — a number, a named file, a
   command — because §5.2 makes a tick a claim until something proves it. Older tasks whose acceptance is
-  phrased otherwise are reported by `scripts/checks/check-plan.py`, not rewritten.
+  phrased otherwise are reported by `scripts/checks/check_plan.py`, not rewritten.
 
 ## 2. Lanes
 
@@ -120,12 +120,12 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         `docs/data-model-*.md` §3.5)
 - [x] **P2-03** Capture and review pages on real data · @chemflowers · closes AC-08, AC-13 · done when no mock data is left
       on those two pages
-      - **evidence:** `tests/test_frames_filters.py` asserts the filtered totals and their intersection, which is AC-08; the class filter's effect on a count is asserted in `tests/test_api_skeleton.py` (AC-13).
+      - **evidence:** `tests/api/test_frames_filters.py` asserts the filtered totals and their intersection, which is AC-08; the class filter's effect on a count is asserted in `tests/api/test_api_skeleton.py` (AC-13).
 - [x] **P2-04** Minimal review loop: delete, add, relabel · @chemflowers @Gtechson · closes AC-17 · done when the
       edit persists and the count updates without a page reload
 
       **Backend and model · @Gtechson**
-      - **evidence:** `tests/test_hard_samples.py` drives a real review correction into the pool and back out again (AC-17).
+      - **evidence:** `tests/api/test_hard_samples.py` drives a real review correction into the pool and back out again (AC-17).
 - [x] **P2-05** Finish P1-02: detection, the queue consumer, reviewed statistics · @Gtechson · closes
       AC-05, AC-07, AC-10, AC-12 · three checkpoints, each its own pull request
       - delivered 11-11: 05a merged 11-10, 05b runs the online weights and writes the results, and
@@ -155,7 +155,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
             and the task statistics, and answers boxes with `model_version` and a measured `latency_ms`;
             the queue consumer was given the same detector and the task's own inference parameters
       - **P2-05c** `/api/stats/*` verified against rows written by 05b, figures equal to the dashboard
-      - **evidence:** `tests/test_api_skeleton.py` covers single-frame registration and its idempotency (AC-05); `tests/test_capture.py` covers quality scoring (AC-07); `tests/test_detect_real.py` measures the detection latency AC-10 bounds - it asserts the measurement is positive, and the three-second bound itself is `P3-10`'s (AC-10); `tests/test_params_live.py` proves a changed threshold binds new work (AC-12).
+      - **evidence:** `tests/api/test_api_skeleton.py` covers single-frame registration and its idempotency (AC-05); `tests/api/test_capture.py` covers quality scoring (AC-07); `tests/training/test_detect_real.py` measures the detection latency AC-10 bounds - it asserts the measurement is positive, and the three-second bound itself is `P3-10`'s (AC-10); `tests/api/test_params_live.py` proves a changed threshold binds new work (AC-12).
 - [x] **P2-06** DUO dataset preparation and a first baseline run · @Gtechson · four checkpoints
       - the dataset is on the **training machine**, not on the lead's: `data/raw/DUO/DUO` (6671 + 1111)
         and `data/dataset` (5671 / 1000 / 1111). Nothing here is blocked by its absence elsewhere
@@ -189,8 +189,8 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         - delivered 11-12: `models/v8n-E0-exploratory/` holds `best.pt`, `labels.txt` and
           `metrics.json`, all three tracked; `scripts/maintenance/init_db.py` registers the delivered version on a
           fresh database and puts it online, and `scripts/maintenance/register_model.py` stores the weight path
-          relative to the repository root. `tests/test_delivered_weights.py` holds the layout and the
-          class order without needing torch; `tests/test_detect_real.py` runs the delivered weights for
+          relative to the repository root. `tests/training/test_delivered_weights.py` holds the layout and the
+          class order without needing torch; `tests/training/test_detect_real.py` runs the delivered weights for
           real on this machine (3 passed, not skipped)
       - this is the **exploratory** run that gives the dashboard real numbers; the official E0–E4 stay
         at `P4-01..03` on the frozen dataset, and the difference is stated in the pull request
@@ -202,7 +202,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 
 - [x] **P2-08** The capture page streams real frames · @Gtechson · delivered 11-11 (#154)
       - **the task was on the wrong lane.** Lane C had already built the client: `live.js` implements
-        contract §7 in full and `tests/test_live_socket.py` holds it to the contract as text. The server
+        contract §7 in full and `tests/api/test_live_socket.py` holds it to the contract as text. The server
         had no WebSocket route at all, and that was the whole gap
       - `/ws/capture` answers §7: auth first, `auth_ok`, `4401` on a bad token, `4408` when no auth
         arrives within five seconds, `start`/`stop`, one binary JPEG immediately after its `frame`
@@ -221,13 +221,13 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         frame is not hardware-verified - no camera and no weights on this machine
 - [x] **P2-09** Dataset export page against the real API · @chemflowers · closes AC-18 · done when a snapshot can be
       exported, listed and refreshed with no mock data, and the split counts match the server
-      - **evidence:** `tests/test_datasets.py` asserts the grouping rule, the counts and the manifest (AC-18). **Two defects found while writing it, both in `server/`:** `GROUP_SECONDS = 10` is defined and never used - `_group_of` groups by the exact second, so a burst spanning two seconds still leaks across splits - and the list view omits splits with no frames while the export answers all three, so a page cannot render a zero row.
+      - **evidence:** `tests/training/test_datasets.py` asserts the grouping rule, the counts and the manifest (AC-18). **Two defects found while writing it, both in `server/`:** `GROUP_SECONDS = 10` is defined and never used - `_group_of` groups by the exact second, so a burst spanning two seconds still leaks across splits - and the list view omits splits with no frames while the export answers all three, so a page cannot render a zero row.
 - [x] **P2-10** `api.js` tells the truth · @chemflowers · done when no `provisional` marker remains, a
       test fails if the word returns, and every exported function maps to a route in the contract
 - [x] **P2-11** Sign-in against the real endpoint · @chemflowers · closes AC-01 · done when the login page calls
       `POST /api/auth/login`, stores the token, shows the server's own lockout message, and a 401 from
       any page returns the user to the form
-      - **evidence:** `tests/test_api_skeleton.py` signs in against the real endpoint, counts a wrong password down and locks the account (AC-01); `tests/test_token_epoch.py` covers what a password change does to an issued token.
+      - **evidence:** `tests/api/test_api_skeleton.py` signs in against the real endpoint, counts a wrong password down and locks the account (AC-01); `tests/api/test_token_epoch.py` covers what a password change does to an issued token.
 - [x] **P2-12** Loading, empty and failure states · @chemflowers · done when every page that calls the
       API renders all three states, and a killed server produces a message rather than a blank screen
 
@@ -248,7 +248,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 - [x] **P2-16** Hold `live.js` to contract §7 · @chemflowers · done when the socket sends the token in
       the first `auth` message rather than the query string, handles `4401` and `4408`, and a test fails
       when the client and §7 disagree about a message type or a field - the mirror of
-      `tests/test_api_js.py`, which is what keeps the REST client honest
+      `tests/api/test_api_js.py`, which is what keeps the REST client honest
 
 - [x] **P2-17** The PC side of the rig link · @FrozenYty · delivered 11-10; the architecture
       draws `MCU -. serial .-> CAP` and no task implements it · done when the server opens the port,
@@ -286,12 +286,12 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 - [x] **P2-20** An environment that can run inference · @Gtechson · unblocks `GATE P2`, `P2-13`,
       `P3-10` and `P4-10` · **delivered 11-27, statement corrected 11-28**: runbook section 4's three
       commands, into a throwaway conda environment built from `requirements.txt`, ran
-      `tests/test_detect_real.py` to **3 passed, 0 skipped** - on top of this checkout's git-ignored
+      `tests/training/test_detect_real.py` to **3 passed, 0 skipped** - on top of this checkout's git-ignored
       `data/app.db` (one online `model_version` row) and a frame it already carried. Section 4 now names
       those four prerequisites, so a missing one is a skip that names it; a clean clone has neither and
       skips 3/3 until a frame is captured · done when
       `pip install -r requirements.txt` into a fresh environment makes
-      `python -m pytest tests/test_detect_real.py -o addopts="" -q` **run and pass** instead of skip, and
+      `python -m pytest tests/training/test_detect_real.py -o addopts="" -q` **run and pass** instead of skip, and
       the command is written down as a step rather than discovered per machine
       - `requirements.txt` already pins `ultralytics`; **no new dependency file is needed** - the path
         existed and nobody had walked it, which is why the weights could be delivered, tracked and
@@ -301,7 +301,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         argument, and the training environment is never installed into
       - the evidence may come from any machine - the training machine already has the stack - and the
         demonstration machine gets it by following the step, which is `P3-23`'s runbook
-      - the three skipped tests in `tests/test_detect_real.py` are the only evidence that inference
+      - the three skipped tests in `tests/training/test_detect_real.py` are the only evidence that inference
         works at all; while they skip, `GATE P2` is a claim rather than a demonstration
 - [x] **GATE P2** — from a cold start, someone who has not seen the system completes the slice in
       three minutes, no restart, no manual database edit · **ticked 11-29 on the lead's report**, with the
@@ -322,7 +322,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 - [x] **P3-01** Batch detection, the pool and progress · @Gtechson · closes AC-11 · done when a
       100-frame task completes, progress is queryable while it runs, and a restart mid-task resumes
       it rather than losing it
-      - **delivered 11-11** (#145, #146). `tests/test_batch_acceptance.py` runs a 100-frame task to
+      - **delivered 11-11** (#145, #146). `tests/api/test_batch_acceptance.py` runs a 100-frame task to
         done, polls `GET /api/tasks/{id}` while it is in flight, and cuts a run short before restarting
         it through `Worker.start()`, after which the task resumes and finishes with one box per frame.
         The mid-flight assertion **was shown red** before it was trusted: with the worker's progress
@@ -330,11 +330,11 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - **the pool defect found while verifying it is closed by ADR 0012** (#146). A task is assigned its
         frames at creation and claims them by compare-and-swap, in the new `detect_task_item` table, so
         the work list is fixed rather than re-discovered. The measurement that exposed it - two tasks,
-        `workers=2`, `asset_count=10` each - now reports `OVERLAP: 0` in `tests/test_batch_pool.py`,
+        `workers=2`, `asset_count=10` each - now reports `OVERLAP: 0` in `tests/api/test_batch_pool.py`,
         where a barrier makes the race deterministic instead of occasional. A frame the model finds
         nothing in finishes with `box_count=0` and is not picked up again by the next task
       - **not covered here:** the 100-frame run uses an injected stub detector, so it proves the queue
-        and not the weights. The real-inference path is `tests/test_detect_real.py`, which skips without
+        and not the weights. The real-inference path is `tests/training/test_detect_real.py`, which skips without
         `ultralytics` on this workstation
 - [x] **P3-02** Statistics dashboard · @chemflowers · closes AC-19, AC-20, AC-21 · **delivered 11-29,
       AC-20 closed**: `GET
@@ -344,22 +344,22 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       per-day drill-down on a row or cell click, and an empty state in both the chart and the table.
       The route moved the contract to 49 REST operations, `contract_routes`, the permission matrix,
       the design/handover prose and the demo script's question 9; AC-20 is closed in the acceptance
-      checklist and TM-089 is Done/Done/Done in the traceability matrix. `tests/test_stats_windows.py`
+      checklist and TM-089 is Done/Done/Done in the traceability matrix. `tests/api/test_stats_windows.py`
       holds the aggregation (both bases, window edges, matrix rows summing to the ranking, dense-first
-      order, empty payload, contract row) and `tests/stats_view.mjs` holds the page (heat-map order
+      order, empty payload, contract row) and `tests/web/stats_view.mjs` holds the page (heat-map order
       equals ranking order, cell counts, drill-down, empty view, demo route); the page suite ran 152
       passed · done when the four
       charts render from `/api/stats/*`, the basis switch changes both the figures and the caption,
       and the empty site shows an empty state rather than a blank chart
 - [x] **P3-03** Model versions and activation · @Gtechson · closes AC-23, AC-24 · **delivered 11-12**:
-      `tests/test_model_activation.py` calls `POST /api/models/{id}/activate` for the first time - two
+      `tests/training/test_model_activation.py` calls `POST /api/models/{id}/activate` for the first time - two
       activations leave exactly one online row and the previous one at status 2; a version missing
       `map50` or `map50_95` is refused with `40901` and writes no audit row; an unknown id answers
       `40401`; the already-online version answers `40901`; observer and analyst answer `40301` while
       algo and admin pass. AC-24 is checked through the API: a task created after an activation records
       that version, and activating the earlier one again (the rollback) switches new tasks back to it.
       The single-frame route's response carries `model_version` and its task records
-      `model_version_id` (a stub detector; the real weights are `tests/test_detect_real.py`)
+      `model_version_id` (a stub detector; the real weights are `tests/training/test_detect_real.py`)
       - with the route's exclusivity and metrics rules disabled the file reports
         `assert ['v8n-E0-candidate', 'v8n-E1-candidate'] == ['v8n-E1-candidate']` and `200 == 409`
       - the AC-23 conflict went to the user rather than being decided here: the SRS demanded a refused
@@ -371,7 +371,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       **create**: the only account a fresh database ever had was the one `scripts/maintenance/init_db.py` writes.
       The route takes name, phone, role and either an initial password or none (the server then
       generates one and returns it exactly once), refuses a duplicate username, phone or email with an
-      "already exists" message, and records who created it. `tests/test_accounts.py` holds AC-03 end to
+      "already exists" message, and records who created it. `tests/api/test_accounts.py` holds AC-03 end to
       end: the new account signs in; a duplicate phone is refused with the message the acceptance
       names; disabling ends the session the account was already holding, refuses the next sign-in and
       leaves its history readable through the log route; restoring lets it in again; and disable and
@@ -385,11 +385,11 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 - [x] **P3-05** Review canvas: drag, zoom, add, delete · @chemflowers · closes AC-15, AC-16 ·
       delivered 11-11 (#137 zoom, #150 the version panel)
       - drag, select, draw and delete were already there; zoom (`#137`) changes the stage's real width
-        inside a scrolling viewport, **never a CSS transform**, and `tests/test_review_canvas.py` runs the
+        inside a scrolling viewport, **never a CSS transform**, and `tests/web/test_review_canvas.py` runs the
         real `canvas.js` under Node, checking the coordinate conversion at two zoom levels
       - the version panel (`#150`) lists a frame's versions and restores one through the `P3-16` routes.
         Its decisions are pure functions in `web/static/js/versions.js`, run under Node by
-        `tests/test_review_versions_page.py` rather than asserted by grepping the page
+        `tests/web/test_review_versions_page.py` rather than asserted by grepping the page
       - **a refused rollback returns before the two lines that write to the canvas**, which is asserted
         as an ordering: `409` is a normal outcome, shows the server's rule sentence, keeps the selection,
         and says the canvas was not touched
@@ -422,7 +422,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - **not covered:** the reset does not stop a running worker, so it assumes a rehearsal starts from a
         still system. Resetting mid-batch can leave the worker writing rows just deleted; `P3-12` is where
         that belongs if it ever bites
-      - **evidence:** `tests/test_demo_reset.py` and `tests/test_mock_demo.py` cover the reset's refusals and its kept state; AC-36's live chain is `P2-13`'s.
+      - **evidence:** `tests/api/test_demo_reset.py` and `tests/web/test_mock_demo.py` cover the reset's refusals and its kept state; AC-36's live chain is `P2-13`'s.
 - [x] **P3-07** Report generation and history · @chemflowers · **delivered 11-28**: Markdown reports
       from the dashboard's own counting queries, a history filtered and paged by the server, a stored
       document served as a download, and an equality test that pins the report's figures to the
@@ -434,13 +434,13 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         `total` counts the filtered set, so the page no longer fetches the whole archive; `GET
         /api/reports/{report_code}/file` serves the stored Markdown as an attachment, with `generating`
         → `40901`, `failed`/unknown/missing → `40401`, and a stored path outside the data root refused.
-        `tests/test_reports_route.py` (12 cases) and `tests/report_preview.mjs` fail on the old code (8 of
+        `tests/api/test_reports_route.py` (12 cases) and `tests/web/report_preview.mjs` fail on the old code (8 of
         10 route cases). TM-096 now says the control exists, and the contract's route table and both
         design and handover documents move from 47 to 48 routes.
       - **11-28, AC-22 closed by a shared-query test:** `_figures` was a second copy of the dashboard's
         queries with an inclusive upper bound. `stats.py` now exports `species_counts` and
         `quality_counts` over the same `[start, until)` window, and the report calls them, so the
-        module's "the same queries" claim is literal. `tests/test_report_dashboard_agree.py` freezes the
+        module's "the same queries" claim is literal. `tests/api/test_report_dashboard_agree.py` freezes the
         clock, previews a report for the last seven operating days and asserts frames, rejected, rate
         and every per-class count equal the dashboard's, including frames at both window edges; on the
         old code it fails with `the report counted 5 frames at the exclusive end, the dashboard counted
@@ -448,7 +448,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 - [x] **P3-08** Retention cleanup and reference nulling · @FrozenYty · **delivered 11-27**:
       `scripts/maintenance/cleanup_retention.py` previews by default and acts under `--apply`. It deletes an expired
       thumbnail, nulls the reference that pointed at it, and prunes `frames/live/`; it never touches a
-      `file_path` original and prints every action. `tests/test_cleanup_retention.py` holds seven cases
+      `file_path` original and prints every action. `tests/system/test_cleanup_retention.py` holds seven cases
       on a temporary data root, and runbook §11 is the operator's page · closes AC-09 · it is the file
       lifecycle of the data root, which is lane A's, not database logic · done when the
       cleanup job removes intermediate files older than the retention period, nulls the references,
@@ -458,11 +458,11 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       and collapses the same type and object inside an hour - the requirement's own rule - in its own
       session and with its errors kept out of the caller's way, so a message can never block the capture
       or the task it reports on. The three events FR-M8-02 names are wired: a frame that could not be
-      stored, a task that failed, and a report that finished. `tests/test_messages.py` reads the unread
+      stored, a task that failed, and a report that finished. `tests/web/test_messages.py` reads the unread
       count back through the API: one message for three failing frames in one session, a second for
       another session, nothing added when the same task fails twice inside the hour, and a read
       message clearing the count. `GET /api/monitor` now reports the failure rate and carries a `note`
-      when the disk passes its threshold; `tests/test_monitoring.py` pins AC-28's two sentences - a
+      when the disk passes its threshold; `tests/api/test_monitoring.py` pins AC-28's two sentences - a
       batch moves the queue figure, and 95 % reads `crit` with a note
       - the parameter half of this task moved to `P3-19`; what was left here was monitoring and the
         message store, and the store had a table, a list route and a mark-read route with **nothing
@@ -482,11 +482,11 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         **357,241 ms** per request at capacity because the pool's filter, grouping and ordering scanned
         the five-million-row table with no covering index. `detect_object` now declares
         `(hard_flag, review_status, frame_id, hard_reason)`, `init_db` creates missing indexes on an
-        existing database as well (`ensure_indexes`, pinned by two tests in `tests/test_init_db.py`),
+        existing database as well (`ensure_indexes`, pinned by two tests in `tests/system/test_init_db.py`),
         and the re-run measured 143.8 ms P90. `/api/datasets` is named as skipped: a list route with no
         page/size to time.
 - [x] **P3-11** The permission matrix, negatively tested · @Gtechson · closes AC-02 · **delivered
-      11-12**: `tests/test_permission_matrix.py` holds a (method, path, allowed roles) table derived
+      11-12**: `tests/api/test_permission_matrix.py` holds a (method, path, allowed roles) table derived
       from SRS Table 2-1, FR-M1-02 and the contract's own sentences, and exercises all four roles
       against every mounted route in both directions - a refused pair answers 403 with `40301`, an
       allowed one never answers 401 or 403, so an implementation that refuses everything fails. Every
@@ -501,11 +501,11 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         test report `observer/analyst/algo was refused GET /api/frames`
 - [x] **P3-12** Failure and recovery · @FrozenYty · **delivered 11-29**: the audit found two of the
       three already built and proven - an unreachable database answers 50001 with the cause and the next
-      step (`tests/test_failure_messages.py::test_an_unreachable_database_answers_with_an_actionable_message`)
+      step (`tests/web/test_failure_messages.py::test_an_unreachable_database_answers_with_an_actionable_message`)
       and a full or unwritable data directory answers 50001 naming the frame that was not stored and what
       to free or move (`::test_a_full_disk_says_the_frame_could_not_be_stored`,
       `::test_an_unwritable_data_root_names_the_permission`), with every page rendering those 500
-      envelopes through the one loader (`tests/page_failures.mjs`). The third - a killed or disabled
+      envelopes through the one loader (`tests/web/page_failures.mjs`). The third - a killed or disabled
       worker - was reported by `/api/monitor` but drawn on no page, so `admin.html`'s monitor tab now shows
       `worker.problem` as an alert above the queue/disk cards
       (`::test_the_admin_monitor_renders_the_worker_problem`,
@@ -514,8 +514,8 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       `web/static/js/live.js` reported `closed` and stopped when the socket died after `auth_ok`; it now
       hands the session to the existing REST poll loop, reports the same `polling` state the start-up
       timeout path uses, keeps the last frame on screen, and excludes deliberate closes (user stop, page
-      hide, 4401/4408). `tests/test_live_socket_fallback.py` + `tests/live_socket_fallback.mjs` fail on
-      the old code (a post-auth close came back as `closed`, no fallback); `tests/test_live_socket.py`
+      hide, 4401/4408). `tests/api/test_live_socket_fallback.py` + `tests/api/live_socket_fallback.mjs` fail on
+      the old code (a post-auth close came back as `closed`, no fallback); `tests/api/test_live_socket.py`
       holds the new branch and the page guard. **Bench 11-29:** the service on `AV_RIG_PORT=COM5`
       survived an unplug/replug (gap at 14:54:02, back at 14:54:45) and the `rig-ble` service survived a
       board reset with no unplug (gap 15:00:23, back 15:00:28) - neither needed a restart · covers the
@@ -534,7 +534,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       `capture_failed` message and the schedule goes on, the failed firing still counting as one of N.
       Progress is one `sys_param` row (`capture_schedule`) written after every firing, so a restart
       resumes at the next due firing, never from zero and never past the count; a changed plan starts a
-      new one. `tests/test_schedule.py` (8 cases) proves the spacing on an injected clock, the
+      new one. `tests/api/test_schedule.py` (8 cases) proves the spacing on an injected clock, the
       multi-frame batch, the failed-device path, the resuming restart, the changed-plan reset, the
       off-by-default settings, the lifespan start/stop and the prompt stop. Scheduled frames are
       capture sessions (files, scores, manifest, audit row), not `media_asset` rows - registering them
@@ -549,14 +549,14 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         a newline each survive a round trip
       - an empty result says so **instead of downloading an empty file**
       - the filename carries the frame id and a timestamp, so two exports are distinguishable
-      - **evidence:** `tests/test_result_csv.py` covers the escaping round trip, the row count and the empty result (AC-14).
+      - **evidence:** `tests/web/test_result_csv.py` covers the escaping round trip, the row count and the empty result (AC-14).
 - [x] **P3-15** Species dictionary and per-class thresholds · @chemflowers (page) + @Gtechson (server) ·
       closes AC-26 · **server half delivered 11-16**: `species_dict.conf_thr` is read now. Both detection
       entries take the floors in force when the job starts - the worker for a batch task and
       `/api/detect/frames/{frame_id}` for a single frame - the model is asked for the lowest of them (a
       detector never returns a box it was not asked about, so a floor *below* the job's own value has to
       lower the ask to mean anything), and each box is then held to its own class's floor.
-      `tests/test_class_thresholds.py` holds AC-26's two sentences: a class floor raised to 0.80 costs a
+      `tests/training/test_class_thresholds.py` holds AC-26's two sentences: a class floor raised to 0.80 costs a
       new job that class while the finished job's rows are untouched, a floor lowered to 0.20 is what the
       model is asked for, and the single-frame route applies the same values. `PATCH /api/species/{code}`
       refuses an edit the labels contradict (`40901`, naming the disagreement), which is the other half
@@ -571,7 +571,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         a new mechanism, and refusing a class code that disagrees with `labels.txt` is one comparison
         against the delivered file
 
-      - C-lane frontend delivered separately: four-class ordering, API-aligned 0..1/two-decimal validation, and unknown-code refusal are exercised by `tests/test_species_threshold_ui.py`.
+      - C-lane frontend delivered separately: four-class ordering, API-aligned 0..1/two-decimal validation, and unknown-code refusal are exercised by `tests/web/test_species_threshold_ui.py`.
 
 - [x] **P3-16** Review versions and rollback · @Gtechson · **unblocks `P3-05`** · delivered 11-11 (#148)
       - `GET /api/review/frames/{frame_id}/versions` lists each entry newest first with its action, time,
@@ -583,7 +583,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         as a no-op so the timeline is not filled with empty entries
       - the rule that turns a box list into rows was **extracted from `submit` into one shared helper**
         rather than copied, so the two paths cannot drift
-      - nine tests in `tests/test_review_versions.py`, asserting the restored **classes and coordinates**
+      - nine tests in `tests/api/test_review_versions.py`, asserting the restored **classes and coordinates**
         rather than a count; the contract table, both contract documents and `/api/health`'s
         `contract_routes` moved together, 42 to 44, and that field is now tied to the table by a test
 - [x] **P3-17** Rig assembly and its optical numbers · @FrozenYty · **delivered 11-29**: the board was
@@ -661,7 +661,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         `P1-06`'s original acceptance
 - [x] **P3-18** The time basis: one zone decides every calendar question · @Gtechson · with **ADR 0014** ·
       closes the date half of AC-08 · **delivered 11-12**: `server/app/timebase.py` owns the arithmetic,
-      `AV_TIMEZONE` defaults to Asia/Shanghai, and `tests/test_time_basis.py` pins a local 00:00:00 and
+      `AV_TIMEZONE` defaults to Asia/Shanghai, and `tests/api/test_time_basis.py` pins a local 00:00:00 and
       23:59:59 inside their own day, the next day's 00:00 outside it, the exact offset on every emitted
       timestamp, and the same frames landing differently under `AV_TIMEZONE=UTC` - proving the setting is
       read rather than `+8` baked in
@@ -674,7 +674,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       AC-27 · **delivered 11-12**: `server/app/params.py` is the one accessor - the stored value, the
       configured default when the row is absent, a stated TTL, and a declared range per parameter, which
       the page and the accessor both read. The worker decides at each claim how many tasks may run: with
-      the check removed `tests/test_params_live.py` reports
+      the check removed `tests/api/test_params_live.py` reports
       `AssertionError: 2 tasks ran at once under a limit of 1`, and with it in place the same test sees
       one at a time while the tasks created before the change finish untouched. `quality_threshold` is
       read when a frame is judged, `camera_index` when a device is opened, `detect_interval_ms` when the
@@ -691,11 +691,11 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         routes and `/ws/capture` refuse a peer that is not `127.0.0.1`/`::1`: the HTTP routes answer
         `40301` and write the refusal to `sys_log`, authentication still runs first so an unauthenticated
         call stays the 401 FR-M1-02's acceptance names, and the socket is refused at the handshake.
-        `tests/test_capture_local_only.py` holds it; six existing fixtures now state that their client is
+        `tests/api/test_capture_local_only.py` holds it; six existing fixtures now state that their client is
         on the machine, because the guard has no test-runner bypass (`testclient` is not loopback)
       - **a password change retires issued tokens.** `sys_user.token_epoch` (fourteen columns now) is
         carried as an `epoch` claim in every token, `load_user` refuses a token carrying an older value,
-        and `POST /api/users/{id}/reset-password` bumps it. `tests/test_token_epoch.py` shows the old
+        and `POST /api/users/{id}/reset-password` bumps it. `tests/api/test_token_epoch.py` shows the old
         token answering `40101` after the reset while the administrator's own session keeps working. The
         SRS records the column at V1.14 and the data-model tables follow in both languages
 - [x] **P3-21** The interface reads time the way ADR 0014 says · @chemflowers · follows **ADR 0014** · done
@@ -712,8 +712,8 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       11-27**: the id and the `frames/<site>/<day>/` folder now take their day from `AV_TIMEZONE` through
       `timebase.now()`, while stored timestamps stay UTC — ADR 0014's one-zone rule applied to the
       identifier. The regressions are
-      `tests/test_time_basis.py::test_a_frame_after_local_midnight_is_named_and_foldered_in_the_operating_day`
-      and `tests/test_capture.py::test_a_capture_session_uses_the_configured_zone_not_a_fixed_offset`;
+      `tests/api/test_time_basis.py::test_a_frame_after_local_midnight_is_named_and_foldered_in_the_operating_day`
+      and `tests/api/test_capture.py::test_a_capture_session_uses_the_configured_zone_not_a_fixed_offset`;
       the old code fails both
       - `_frame_id` and the `frames/<site>/<day>/` directory are derived from UTC, so under the default
         zone a capture between 00:00 and 08:00 local carries **yesterday** in its id and its folder: the
@@ -741,8 +741,8 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       absent port's retry at once. The capture page says which of the two states it is in: the
       lifespan keeps the link on `app.state.rig_link`, `/api/health` reports
       `rig: {connected, gap}` (`null` when no wire is configured), and the page's status line reads it
-      every five seconds. `tests/test_rig_reconnect.py` proves the gap, the flush, the interval, the
-      stop, the absent-port-no-crash case and the page's element; `tests/test_api_skeleton.py` proves
+      every five seconds. `tests/rig/test_rig_reconnect.py` proves the gap, the flush, the interval, the
+      stop, the absent-port-no-crash case and the page's element; `tests/api/test_api_skeleton.py` proves
       the health field. **Bench 11-29, both wires:** with the service on `AV_RIG_PORT=COM5`, unplugging
       the board gave `connected` -> `gap` (14:54:02, the CH343 took 43 s to re-enumerate) -> `connected`
       (14:54:45), with `rig: read failed, dropping the port` and `rig: port reopened after a gap` in the
@@ -763,7 +763,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       added (`NOT NULL` with no default) is refused by name and the script exits 1 rather than leaving a
       half-upgraded schema. The runbook's section 7 states the route, what it cannot do, and keeps the
       manual `ALTER` as the documented fallback
-      - `tests/test_schema_upgrade.py` builds the previous schema by dropping the newest column, seeds
+      - `tests/system/test_schema_upgrade.py` builds the previous schema by dropping the newest column, seeds
         it with raw SQL - the ORM's `INSERT` is the query that fails before the upgrade - runs the real
         script, and asserts the old rows survive with their values and the new column arrives at its
         documented default; a second run reports nothing to do
@@ -799,7 +799,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       so it covers every route), a decoded frame over 4 MiB, an image over 1920×1080 (the acquisition
       chain the SRS declares; the pipeline resizes for the model, so the model's own 640 cannot be the
       bound), and a point code or session id that is not a plain name - both are written into the stored
-      file's path, which was the traversal. `tests/test_input_limits.py` holds the four refusals plus the
+      file's path, which was the traversal. `tests/api/test_input_limits.py` holds the four refusals plus the
       legitimate 1280×720 frame that still passes
       - **the traversal was live, not theoretical:** before this change `point_code: "../escape"` answered
         200 and stored a frame under a path built from it; the test was written first and it failed
@@ -831,11 +831,11 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       zoom and page survive a refresh, asserted as a pure function that serialises and restores them
       - a reviewer interrupted mid-set currently starts again from the first frame
 - [x] **P3-33** The acceptance matrix cannot go quiet · @IkeaFyj · **delivered 11-12**:
-      `scripts/checks/check-ac-coverage.py`, wired into CI and into both gate inventories, fails when an item has
+      `scripts/checks/check_ac_coverage.py`, wired into CI and into both gate inventories, fails when an item has
       no owning task, when a ticked claim names no test that exists, when a claim names a file that has
       moved, and when a claim points at an item the SRS does not define. All 36 items are owned and every
-      closed one names a test that exists; `tests/test_ac_coverage.py` proves each failure path on
-      synthetic input, and `tests/test_datasets.py` supplies the evidence AC-18 had been missing
+      closed one names a test that exists; `tests/system/test_ac_coverage.py` proves each failure path on
+      synthetic input, and `tests/training/test_datasets.py` supplies the evidence AC-18 had been missing
       - the 11-11 audit found 14 of 36 traced; an item with neither is the one that fails in the review
 - [x] **P3-34** The test case document says what is true · @IkeaFyj · **delivered 11-12**: every one of
       the 49 cases carries a verdict - 20 automated, 21 manual, 8 uncovered - with the test named as
@@ -850,8 +850,8 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       guards it - a `tests/*.py` or `tests/*.mjs` file (optionally `::test_name`), an ADR for a
       decision-record closure, the document for a `minor, documentation` entry, or, for the firmware
       line parser which has no host harness, a written bench procedure in `firmware/README.md` with the
-      `manual:` form. `scripts/checks/check-defect-evidence.py` fails when a closed entry names nothing, names
-      a file that does not exist, or when the log loses its closure markers; `tests/test_defect_evidence.py`
+      `manual:` form. `scripts/checks/check_defect_evidence.py` fails when a closed entry names nothing, names
+      a file that does not exist, or when the log loses its closure markers; `tests/system/test_defect_evidence.py`
       proves each failure, and CI runs the check · done when the defect log names
       the test that fails if the defect returns, and a check fails when a defect has none
 - [x] **P3-36** The traceability figures match the pages · @IkeaFyj · **delivered 11-29**: all thirteen
@@ -861,8 +861,8 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       detected and pasted; **figure 3** shows a running mock session (sample-03 with four boxes, score
       87, three strip frames) with 12 of 12 callouts. The mock feed was never missing - the 11-28
       capture was taken before the start click - so the product change is one honest line: the page now
-      gives the mock feed the waiting-first-frame state too, held by `tests/mock_capture_frame.mjs` and
-      its pytest wrapper, with the guard in `tests/test_live_socket.py` following it. Revision row 1.6
+      gives the mock feed the waiting-first-frame state too, held by `tests/web/mock_capture_frame.mjs` and
+      its pytest wrapper, with the guard in `tests/api/test_live_socket.py` following it. Revision row 1.6
       and the reading note in `docs/traceability-en/zh.md` record the date. The figures were transplanted
       with the 11-28 method (crimson disc detection, annular NCC, feathered paste), the same tool in
       `tmp\team-review\lane-d\shots2\` · done when the thirteen
@@ -967,7 +967,7 @@ minute rather than a meeting:
       `fdef4650...`, 7740 lines), and E0 was trained for 100 epochs and evaluated once on the test
       split — mAP@0.5 0.8400, mAP@0.5:0.95 0.6400 (AC-30 passes), mean recall 0.7747 with chlamys
       0.590 (the AL-03 miss is recorded for P4-04, not averaged away); row `exp_id 2` with
-      `is_baseline=1`, `models/v8n-E0/` delivered and registered as a candidate; evidence: `tests/test_e0_acceptance.py` · done when the snapshot is
+      `is_baseline=1`, `models/v8n-E0/` delivered and registered as a candidate; evidence: `tests/training/test_e0_acceptance.py` · done when the snapshot is
       frozen **before** the first official run — name, split, seed and manifest written down — and E0
       is recorded with every metric column filled
       - freezing first is the point: a baseline trained on a moving dataset cannot be compared to
@@ -978,8 +978,8 @@ minute rather than a meeting:
         nothing already pointing at it has to move
 - [x] **P4-02** The three improvements · @Gtechson · closes AC-32 · **delivered 12-08, with negative
       results recorded**: E1 (#267), E2 (#269) and E3 (#270) each have a run row and a delta against E0;
-      `docs/training-report-en/zh.md` §5 carries the table. Evidence: `tests/test_ema.py`,
-      `tests/test_wiou.py` and `tests/test_e0_acceptance.py`. All three stacked components lose to E0
+      `docs/training-report-en/zh.md` §5 carries the table. Evidence: `tests/training/test_ema.py`,
+      `tests/training/test_wiou.py` and `tests/training/test_e0_acceptance.py`. All three stacked components lose to E0
       (E3: mAP@0.5 -0.0042, mAP@0.5:0.95 -0.0056), so AC-32's improvement claim is a measured miss rather
       than a pass; the negative control is the evidence · done when each is isolated on top of
       the previous one, each has a row in the experiment table, and each reports its delta against E0
@@ -997,7 +997,7 @@ minute rather than a meeting:
 - [x] **P4-04** Metric acceptance, per class · @Gtechson · closes AC-30, AC-31, AC-33 · **delivered
       12-08**: `docs/training-report-en/zh.md` records all seven metrics for the delivered A3 and
       explains every miss (chlamys recall 0.5622, AL-04 +0.0039 against +0.03, AL-07 not measured -
-      no labelled tank clip). AC-30 is closed by `tests/test_a3_acceptance.py`; AC-31 and AC-33 stay
+      no labelled tank clip). AC-30 is closed by `tests/training/test_a3_acceptance.py`; AC-31 and AC-33 stay
       manual with the miss and the missing measurement named, not reworded into a pass · done
       when all **seven** metrics of SRS Table 6-1 (AL-01..AL-07) are recorded — the count was nine
       before V1.3 deleted AL-08 and AL-09 — and any miss is explained in writing
@@ -1014,43 +1014,43 @@ minute rather than a meeting:
         half is false today: the queue accepts what the quality gate refused. Found by `P3-34`'s verdict
         pass, in `server/app/routers/detect.py`
         **closed 11-27:** the selection in `server/app/routers/tasks.py::create_batch` now filters
-        `MediaAsset.quality_flag`, and `tests/test_batch_quality.py` fails on the old code - the batch
+        `MediaAsset.quality_flag`, and `tests/training/test_batch_quality.py` fails on the old code - the batch
         assigned the refused frames' asset ids.
       - **major: a batch cannot be built from a selection.** AC-08's drill-down does not exist — a batch is
         created from an `asset_count`, not from frames someone ticked
         **closed 11-28:** `BatchBody.frame_ids` is the ticked list, the request is all-or-nothing against
-        the queue rules, and `tests/test_batch_selection.py` fails on the old code (`[1, 2] == [3, 5]`).
+        the queue rules, and `tests/api/test_batch_selection.py` fails on the old code (`[1, 2] == [3, 5]`).
       - **major: the BLE rig link is never built when `AV_RIG_PORT` is empty.** `server/app/main.py`
         starts the link only when `rig_port` is set, while `server/app/rig/wiring.py::build_link` builds
-        the BLE link without a port and `tests/test_rig_ble.py` expects a `BleRigLink`, so the
+        the BLE link without a port and `tests/rig/test_rig_ble.py` expects a `BleRigLink`, so the
         cable-free configuration starts no link at all
         **closed 11-27:** the link is chosen by transport, not by port;
-        `tests/test_rig_ble.py::test_the_application_starts_the_ble_link_with_no_port` fails on the old
+        `tests/rig/test_rig_ble.py::test_the_application_starts_the_ble_link_with_no_port` fails on the old
         start-up.
       - **major: `request_id` is returned but never logged.** `server/app/envelope.py` carries it in
         every response and `server/app/main.py` in `X-Request-Id`, but no log record contains it,
         although `docs/spec/api-contract-en.md` §1 says it is echoed in server logs
         **closed 11-27:** a logging filter puts it on every record;
-        `tests/test_request_id_logging.py` pins the filter and its install site.
+        `tests/api/test_request_id_logging.py` pins the filter and its install site.
       - **major: every validation failure is reported as a missing parameter.** `server/app/main.py`'s
         `RequestValidationError` handler answers `40001` for any rejected schema, so a
         present-but-invalid value is reported as missing while `40002` is defined and never reached by
         validation
         **closed 11-27:** only a *missing* field is `40001`, every other schema error answers `40002`;
-        `tests/test_api_skeleton.py::test_validation_errors_use_the_envelope` fails on the old handler.
+        `tests/api/test_api_skeleton.py::test_validation_errors_use_the_envelope` fails on the old handler.
       - **major: the quality threshold has two truths.** `server/app/vision/quality.py` hard-codes
         `PASS_MARK = 60` for the verdict it returns, and `server/app/routers/capture.py` reads the
         configurable `quality_threshold` for the stored `quality_flag`, so the two can disagree after an
         operator changes the parameter
         **closed 11-27:** `score_frame` takes the pass mark in force and the live route reads it per
-        frame; `tests/test_capture.py::test_the_pass_mark_is_an_argument_with_a_documented_default` and
-        `tests/test_params_live.py` pin the single source.
+        frame; `tests/api/test_capture.py::test_the_pass_mark_is_an_argument_with_a_documented_default` and
+        `tests/api/test_params_live.py` pin the single source.
       - **major: `frame_id` has two formats.** `server/app/vision/capture.py` ends it with a four-digit
         counter (`-{index:04d}`) and `server/app/routers/capture.py` with the first four hex characters
         of the content hash (`digest[:4]`), while the SRS, the data model and the API contract describe
         only the digit form
         **closed 11-27:** the router reuses `vision.capture.make_frame_id`, and
-        `tests/test_capture.py::test_frame_id_shape` holds the one format.
+        `tests/api/test_capture.py::test_frame_id_shape` holds the one format.
       - **major: `protocol.cpp` does not drop an over-long line.** `firmware/main/src/protocol.cpp`
         resets the counter when the 95-character buffer fills and keeps reading, so the tail of the
         line is parsed as a new command instead of being rejected
@@ -1080,45 +1080,45 @@ minute rather than a meeting:
         - **11-28: the eighth code major is closed, and with it every major on this list.** A batch can
           now be built from a selection: `BatchBody.frame_ids` carries the ticked list, `create_batch`
           applies the same queue rules and refuses the whole request with `40002`, naming the frame, when
-          one tick cannot be queued, and `tests/test_batch_selection.py` proves the work list is exactly
+          one tick cannot be queued, and `tests/api/test_batch_selection.py` proves the work list is exactly
           the ticked frames (on the old code, `assert [1, 2] == [3, 5]`). The frozen-tag half of the
           acceptance is checked when `P4-15` tags the tree.
       - **review 11-28, four majors closed outside the audit's list, each with a check that fails on
         the old code:** the four statistics routes counted "the last seven days" over three different
         windows, so one
         page printed two different frame totals - `stats.py` now has one `_window` built from
-        `recent_days`/`day_bounds`, and `tests/test_stats_windows.py` shows `5 != 3` on the old code; the
+        `recent_days`/`day_bounds`, and `tests/api/test_stats_windows.py` shows `5 != 3` on the old code; the
         report history paged by page 1's live `total`, counting one report twice and dropping another
         when a report was created mid-scan - it follows short pages and dedupes by `report_id`; a history
         refresh requested while another scan ran was dropped, which is how a freshly generated report
         never appeared - it is queued now; and the brief template the select offered was not implemented in
         `_render` - brief now carries the period, species and footer only, asserted in
-        `tests/test_report_preview.py`
-        **closed 11-28:** `tests/test_stats_windows.py`, `tests/report_preview.mjs`,
-        `tests/stats_view.mjs` and `tests/test_report_preview.py` fail on the old page and routes.
+        `tests/web/test_report_preview.py`
+        **closed 11-28:** `tests/api/test_stats_windows.py`, `tests/web/report_preview.mjs`,
+        `tests/web/stats_view.mjs` and `tests/web/test_report_preview.py` fail on the old page and routes.
       - **review 11-28, minors closed:** count axes printed fractions and `0.6000000000000001`; a
         one-day trend rendered `NaN`; the statistics mock echoed the wrong `days` and `cn_name`;
         report-history mock rows and the contract's Report example carried a UTC offset where the
         operating zone belongs; the history filters said "period start/end" for an overlap test; the
         empty archive claimed a filter was set; statistics empty states named no next step; and TM-087,
         TM-088 and TM-096 described pages that no longer existed
-        **closed 11-28:** `tests/stats_view.mjs` and `tests/report_preview.mjs` hold the chart and page
+        **closed 11-28:** `tests/web/stats_view.mjs` and `tests/web/report_preview.mjs` hold the chart and page
         fixes; the documentation rows are TM-087, TM-088 and TM-096 in `docs/quality/traceability-en.md`.
       - **review 11-28, one more major closed:** a clean clone could not create its database at all -
         `data/` is git-ignored, `init_db.py` did not create the directory, and README section 3's three
         commands died with `sqlite3.OperationalError: unable to open database file`. `server/app/db.py`
         now creates a file-backed SQLite DSN's parent directory in `engine_from_dsn` (never for
-        PostgreSQL or `:memory:`), and `tests/test_init_db.py` runs the script against a missing parent,
+        PostgreSQL or `:memory:`), and `tests/system/test_init_db.py` runs the script against a missing parent,
         asserting the file and its one online `model_version` row; the pristine tree fails that test with
         the same error.
-        **closed 11-28:** `tests/test_init_db.py`.
+        **closed 11-28:** `tests/system/test_init_db.py`.
       - **review 11-28, left open:** `GET /api/reports` takes only `page`/`size`, so the page still
         fetches the whole archive and filters in the browser - a server-side filter is a contract
         change; no route serves the generated Markdown, which FR-M5-04's "downloadable" and TM-096
         record; the species card alone bypasses `loadInto`'s slow-server notice
       - **review 11-28, two of those three are now closed:** `GET /api/reports` filters and pages the
         filtered set, and `GET /api/reports/{report_code}/file` serves the stored Markdown
-        (`tests/test_reports_route.py`, `tests/report_preview.mjs`); the species card's slow-server
+        (`tests/api/test_reports_route.py`, `tests/web/report_preview.mjs`); the species card's slow-server
         notice is the only one left, and it is cosmetic. (**closed 11-28** for the two named; the
         cosmetic one stays unmarked.)
       - **measurement 11-28, one more major closed:** the performance measurement of `P3-10` found
@@ -1126,8 +1126,8 @@ minute rather than a meeting:
         filtered, grouped and ordered over five million `detect_object` rows with no covering index.
         `detect_object` now declares `(hard_flag, review_status, frame_id, hard_reason)`, `init_db`
         creates a missing index on an existing database (`ensure_indexes`), and the re-measured P90 is
-        143.8 ms; `tests/test_init_db.py` pins both the declared index and the upgrade path.
-        **closed 11-28:** `tests/test_init_db.py`.
+        143.8 ms; `tests/system/test_init_db.py` pins both the declared index and the upgrade path.
+        **closed 11-28:** `tests/system/test_init_db.py`.
 - [x] **P4-06** Acceptance checklist, demo script, slides · @IkeaFyj · **delivered 11-28**:
       `docs/acceptance-checklist-en/zh.md` has one row per acceptance item (36, sorted by id) with its
       SRS sentence, its case, its evidence and a state - `closed` only where automated evidence exists,
@@ -1160,10 +1160,10 @@ minute rather than a meeting:
       (83 pages), `traceability-en.pdf` (57), `test-report-en.pdf` (13) and `plan.pdf` (30) rendered from
       the Markdown at that commit with the figures embedded, plus `aquavision-70896e3.zip`, the
       `git archive` of the same tree. `checks.txt` in the same folder records the run at that commit:
-      the full suite (**585 passed**), the nine document checks exiting 0, `check-defect-evidence`
+      the full suite (**585 passed**), the nine document checks exiting 0, `check_defect_evidence`
       reporting 21 entries / 16 closed, and the document index resolving (83 references, 0 missing) -
-      enforced since this delivery by `scripts/checks/check-index.py` and `tests/test_docs_index.py`, so a
-      renamed document now fails CI instead of leaving a dead row. `tests/test_ac_coverage.py` holds the
+      enforced since this delivery by `scripts/checks/check_index.py` and `tests/system/test_docs_index.py`, so a
+      renamed document now fails CI instead of leaving a dead row. `tests/system/test_ac_coverage.py` holds the
       36 acceptance items' ownership side. "The same commit" is the hash in the manifest, not a
       recollection · closes AC-35 · done when the SRS, the traceability
       matrix, the test report and this plan agree with each other and with the code at one commit, the
@@ -1179,7 +1179,7 @@ minute rather than a meeting:
       shared with `load_online`, so tests run two fake detectors and never need ultralytics. The
       result-detail page gains a same-frame comparison card with two canvases, a version picker reusing
       `GET /api/models`, and each side's version name, mAP/FPS/latency and counts; the mock answers the
-      same route. `tests/test_compare_frames.py` (11 cases) fails on the old stub (50100 and no page
+      same route. `tests/api/test_compare_frames.py` (11 cases) fails on the old stub (50100 and no page
       elements). Audit correction: the route was already one of the 49 contract operations, so the count
       stays 49 - the brief's "49 to 50" was wrong and no 50th route was invented · moved from `P1-02` ·
       done when `POST /api/compare/frames/{id}` runs the baseline and one improved model on the same
@@ -1218,7 +1218,7 @@ minute rather than a meeting:
       rows and the table-level unique rows as the job-log evidence. The green run
       (actions/runs/46612787118/job/142522009296) prints: DDL exit code 0; tables 14 expected 14 OK;
       species_dict rows 4 expected 4 OK; foreign keys 16 expected 16 OK; table-level unique constraints 2
-      expected 2 OK. `tests/test_verify_mysql_schema.py` covers the counts and every refusal without MySQL
+      expected 2 OK. `tests/system/test_verify_mysql_schema.py` covers the counts and every refusal without MySQL
       (9 passed, 1 live case skipped); the fixture hash is checked against the course file. No local MySQL
       is needed; the acceptance does not become "reviewed" · the design deliverable's DDL
       was generated from `server/app/models.py` and checked only statically, so nobody has executed it yet ·
@@ -1253,7 +1253,7 @@ minute rather than a meeting:
         requests still need the header. Re-running `scripts/demo/demo_dry_run.py --frame
         web/static/mock/samples/sample-01.jpg` now passes result-detail, review, statistics and reports
         (0.297 s, 0.234 s, 0.218 s, 0.219 s) with zero console errors; capture still needs the live
-        camera, and that run is the remaining drill. `tests/test_frame_image.py` holds the route, the
+        camera, and that run is the remaining drill. `tests/api/test_frame_image.py` holds the route, the
         cookie rule and the refusal cases (9 tests).
 - [ ] **P4-15** Release freeze · @FrozenYty · done when `main` carries the tag `v1.0.0-demo`, that tree is
       the submission commit of `P4-09`, a clean virtual environment installs `requirements-server.txt` and
@@ -1273,7 +1273,7 @@ minute rather than a meeting:
 - [x] **P4-17** Backup and restore drill · @FrozenYty · **delivered 11-27**: `scripts/maintenance/drill_restore.py` takes
       the runbook §5 `VACUUM INTO` copy into a scratch file, opens both sides read-only, and compares the
       `sys_user`/`detect_object`/`detect_task` counts and the `/api/stats` totals that the route functions
-      themselves compute; it says PostgreSQL is not covered rather than passing. `tests/test_drill_restore.py`
+      themselves compute; it says PostgreSQL is not covered rather than passing. `tests/system/test_drill_restore.py`
       holds seven cases, and the drill run on this machine printed `PASS` against a populated database
       (300 frames, 300 objects, species reviewed 168 = 168) while the source's SHA-256 stayed unchanged.
       Runbook §5 en+zh now carries the "Rehearse the restore" subsection · done when a backup taken before
@@ -1283,7 +1283,7 @@ minute rather than a meeting:
       laptop, offline database copy, camera at its enumerated index (1920×1080, 5 fps), lamp, polariser, rig, spare USB cable, power — and
       the first rehearsal ticks it from the card alone
       - **delivered 11-27, one step open:** `docs/demo-kit-card-en/zh.md` is the card, the eight items have
-        their own tick box in both languages, and `tests/test_demo_kit_card.py` fails if one is missing,
+        their own tick box in both languages, and `tests/web/test_demo_kit_card.py` fails if one is missing,
         out of order, or the card grows past one page; the rehearsal that ticks it with a pen is the
         owner's, and that signed card is what closes this task
 - [x] **P4-19** Demo browser profile · @chemflowers · **delivered 12-08, scope adjusted by the lead**:
@@ -1292,7 +1292,7 @@ minute rather than a meeting:
   opened all thirteen pages in a fresh headless Edge profile at default zoom and 1920x1080, every
   request including the four font files came from the local application origin, and the run logged
   zero request or console errors; the sign-in favicon 404 found there is fixed by `web/favicon.ico`
-  with `tests/test_pages_served.py::test_the_browser_tab_icon_is_served_on_the_application_origin`
+  with `tests/web/test_pages_served.py::test_the_browser_tab_icon_is_served_on_the_application_origin`
   (fails 404 before, passes after) · originally done when the rehearsal laptop opens the thirteen pages
   at 100 % zoom on the demo resolution with the radio off, and every asset loads from the repository —
   no CDN, no network font — proven by one rehearsal with Wi-Fi disabled
@@ -1308,14 +1308,14 @@ minute rather than a meeting:
       The check must be able to go red: a deliberately broken fixture page (missing element or a CDN
       reference) fails the harness, and that negative case is a test. This is the command `P4-14` and
       `P4-19` cite instead of a stopwatch alone.
-      - Evidence: `python -m pytest tests/test_demo_dry_run.py -q -rs` drives a real browser through a
+      - Evidence: `python -m pytest tests/web/test_demo_dry_run.py -q -rs` drives a real browser through a
         working page and a page missing its required element. Run
         `python scripts/demo/demo_dry_run.py --camera-index N --frame path/to/recorded.jpg` for the live drill.
         The recorded-frame preflight returned 1 with three image checks failing. Its statistics and report
         screens both rendered in under one second. P4-14 and P4-19 own the rehearsal verdicts.
 - [x] **P4-21** Metric table generator · @Gtechson · **delivered 12-01 by the lead**: lane B had not
       started this task, so the lead executed it to unblock the metric chain - the tool is
-      `scripts/maintenance/report_metrics.py`, with `tests/test_report_metrics.py` (19 tests) and
+      `scripts/maintenance/report_metrics.py`, with `tests/training/test_report_metrics.py` (19 tests) and
       `tests/fixtures/experiments.json` (E0, E1, E2, E3 and an E0 repeat, deliberately out of order).
       It reads `train_experiment` rows through the repo's own DSN helpers or a JSON export, and emits
       Markdown + JSON: the AL-01..AL-07 table with targets, an AL-03 per-class table that says the

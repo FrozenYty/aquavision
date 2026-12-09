@@ -1,5 +1,5 @@
 // What the statistics page draws, worked out from what /api/stats/* returned. Free of the DOM, so it is
-// tested by running it (tests/test_stats_view.py). Each function takes one response and returns the
+// tested by running it (tests/web/test_stats_view.py). Each function takes one response and returns the
 // figures, the caption and whether the card is empty, all from that one response: a caption and figures
 // that come from two places can disagree, and a half-finished basis switch is exactly that.
 

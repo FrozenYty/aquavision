@@ -24,7 +24,7 @@ not a summary of the run:
 |---|---|---|---|
 | Unit | quality scoring, coordinate conversion, threshold logic, deduplication, statistics | `docs/quality/test-plan-en.md` §1 | `pytest`, 74 files in `tests/` |
 | API | envelope, error codes, permissions, pagination, the real routes | `docs/quality/test-plan-en.md` §1 and `docs/spec/api-contract-en.md` | `pytest` with the starlette test client |
-| Document | the bilingual pairs, the plan's rules, the progress log, portable paths, the ADR index, acceptance coverage, defect evidence, the frontend budget | `docs/quality/test-plan-en.md` §5 and `CONTRIBUTING.md` | ten `scripts/check-*.py`, all wired into CI |
+| Document | the bilingual pairs, the plan's rules, the progress log, portable paths, the ADR index, acceptance coverage, defect evidence, the frontend budget | `docs/quality/test-plan-en.md` §5 and `CONTRIBUTING.md` | ten `scripts/checks/check_*.py`, all wired into CI |
 | Node page suites | the pure page functions: canvas undo, CSV, statistics view, report preview, page failures, keyboard, place, operating time | `docs/quality/test-plan-en.md` §1 and `docs/spec/design-en.md` | `node tests/*.mjs`, invoked by pytest |
 | Manual | the cases that need hardware, a bench, the deployment machine, a training run or the rehearsal rig | `docs/quality/test-cases-en.md` §3 | a person, against a seeded database |
 
@@ -62,8 +62,8 @@ Its steps are the repository's fixed checks, not a selection made for this repor
 |---|---|---|
 | Dependencies | `python -m pip install -r requirements-server.txt` | nothing else; the pins decide the versions every other step runs |
 | Style | `ruff check .` and `ruff format --check .` | the same file |
-| Document checks | the ten `python scripts/check-*.py` — bilingual, language, progress, paths, ADR index, plan, mermaid, acceptance coverage, defect evidence, frontend budget | nothing beyond the server requirements |
-| Commit messages | `python scripts/checks/check-commit-messages.py --range origin/<base>..HEAD` | a full checkout (`fetch-depth: 0`); pull requests only |
+| Document checks | the ten `python scripts/checks/check_*.py` — bilingual, language, progress, paths, ADR index, plan, mermaid, acceptance coverage, defect evidence, frontend budget | nothing beyond the server requirements |
+| Commit messages | `python scripts/checks/check_commit_messages.py --range origin/<base>..HEAD` | a full checkout (`fetch-depth: 0`); pull requests only |
 | Tests | `pytest -q` | a GitHub-hosted Ubuntu image, Python 3.11, Node and `g++` already installed |
 | Firmware | `pio run` in `firmware/main` | PlatformIO and the cached ESP32 toolchain, in a second job |
 
@@ -72,9 +72,9 @@ names its own missing piece:
 
 | Case(s) | Where the skip is in the code | What turns it into a run |
 |---|---|---|
-| `tests/test_detect_real.py` — 3 cases | the `real_client` fixture skips when `data/app.db` is missing or `import ultralytics` fails; every test in the file uses it | a development database with exactly one online `model_version` row, its weight file, and ultralytics with torch |
-| `tests/test_demo_driver.py` — 2 cases | the module fixture skips when the `aquavision` conda environment is not on the machine | that environment, because the driver is run as a subprocess with its interpreter |
-| `tests/test_delivered_weights.py` — 1 case | `test_the_development_database_online_version_points_at_the_delivered_weight` skips when `data/app.db` is missing; the other four cases read `git ls-files` and run anywhere | a development database carrying the delivered version |
+| `tests/training/test_detect_real.py` — 3 cases | the `real_client` fixture skips when `data/app.db` is missing or `import ultralytics` fails; every test in the file uses it | a development database with exactly one online `model_version` row, its weight file, and ultralytics with torch |
+| `tests/web/test_demo_driver.py` — 2 cases | the module fixture skips when the `aquavision` conda environment is not on the machine | that environment, because the driver is run as a subprocess with its interpreter |
+| `tests/training/test_delivered_weights.py` — 1 case | `test_the_development_database_online_version_points_at_the_delivered_weight` skips when `data/app.db` is missing; the other four cases read `git ls-files` and run anywhere | a development database carrying the delivered version |
 
 So a CI run has 563 collected, 6 skipped and 557 executed; the six are derived from the conditions
 above and the measured run is §3.1. **None of the six is skipped because it needs the server stack** —
@@ -99,12 +99,12 @@ one, so the three rows do not add up to 36; every item is touched by at least on
 | Check | Command | Result |
 |---|---|---|
 | Python suite | `python -m pytest -v -p no:cacheprovider -o addopts=""` | 563 passed |
-| Document checks | the ten `scripts/check-*.py` | ten checks, all exit 0 |
+| Document checks | the ten `scripts/checks/check_*.py` | ten checks, all exit 0 |
 | Node page suites | `node tests/*.mjs` | 8 suites, all exit 0 |
-| Acceptance coverage | `python scripts/checks/check-ac-coverage.py` | all 36 items owned; every closed item names a test that exists |
-| Demo driver and measurement | `tests/test_demo_driver.py` and `tests/test_measure_performance.py` | passed, on throwaway databases seeded by the tests themselves |
+| Acceptance coverage | `python scripts/checks/check_ac_coverage.py` | all 36 items owned; every closed item names a test that exists |
+| Demo driver and measurement | `tests/web/test_demo_driver.py` and `tests/training/test_measure_performance.py` | passed, on throwaway databases seeded by the tests themselves |
 
-The coverage number is checked, not asserted: `scripts/checks/check-ac-coverage.py` fails when an item has no
+The coverage number is checked, not asserted: `scripts/checks/check_ac_coverage.py` fails when an item has no
 owning task, when a ticked claim names no test, and when a claim names a file that has moved. The
 full-scale performance run — 100,000 assets and 5,000,000 objects — is not part of this suite; its
 numbers are in `PROGRESS.md` (2026-11-28), and §6.1 records the defect it found.
@@ -124,7 +124,7 @@ pass, and neither becomes one because the automated half is green. The 21 manual
 | TC-DET-01 | AC-10 | times three seconds with a stopwatch on the deployment machine | the deployment machine's run log, at `P4-04` |
 | TC-DET-04 | AC-12 | runs two thresholds against the loaded model on one frame | the deployment machine's run log |
 | TC-DET-05 | AC-12 | walks the contract for a route that could change a finished job's parameters | the contract walk |
-| TC-STA-04 | AC-22 | compares a generated report's figures with the dashboard by eye; `tests/test_report_dashboard_agree.py` now asserts the equality, so the verdict can be revisited | the report page figure, and the case's re-adjudication |
+| TC-STA-04 | AC-22 | compares a generated report's figures with the dashboard by eye; `tests/api/test_report_dashboard_agree.py` now asserts the equality, so the verdict can be revisited | the report page figure, and the case's re-adjudication |
 | TC-MOD-03 | AC-25 | needs two real training runs for its reproducibility half | the experiment rows of `P4-02`, `P4-08` |
 | TC-MOD-04 | AC-26 | adds a species whose code is absent from `labels.txt`; the class-order half is the torch-only case above | the dictionary run on the deployment machine, dated |
 | TC-SYS-02 | AC-28 | fills a disk past the threshold; the queue half is tested | the monitoring panel figure at the rehearsal |
@@ -156,7 +156,7 @@ is a number instead of a silence:
 `docs/quality/test-plan-en.md` §6 fixes the classes: blocker is a system unusable, data loss or metrics
 unmet; major is a core path blocked or a permission bypass; minor is cosmetic or non-critical. At
 `3259dfb` the counts are **0 blocker, 0 major open, 15 major closed**, every closure naming the check
-that fails if the defect returns. `scripts/checks/check-defect-evidence.py` reads the same log as **21 defect
+that fails if the defect returns. `scripts/checks/check_defect_evidence.py` reads the same log as **21 defect
 entries, 16 closed**, because several entries group more than one finding; the defects inside them are
 what this section counts. Ten minor findings are closed and one cosmetic one remains open, inside the
 five-open budget §6 allows.
@@ -165,21 +165,21 @@ five-open budget §6 allows.
 
 | Severity | Defect | Fix | Regression check that fails on the old code |
 |---|---|---|---|
-| major | a needs-retake frame entered a detection batch; `create_batch` never filtered `quality_flag` | the selection filters `MediaAsset.quality_flag` | `tests/test_batch_quality.py` |
-| major | a batch could not be built from the frames the operator ticked; `BatchBody` had no `frame_ids` and Pydantic dropped it | the body accepts `frame_ids`, all-or-nothing against the queue rules, refusing with `40002` | `tests/test_batch_selection.py` |
-| major | the BLE rig link was never built when `AV_RIG_PORT` was empty, so the cable-free configuration started no link | the link is chosen by transport, not by port | `tests/test_rig_ble.py::test_the_application_starts_the_ble_link_with_no_port` |
-| major | `request_id` was returned in every response but never logged, against the contract's §1 | a logging filter puts it on every record | `tests/test_request_id_logging.py` |
-| major | every validation failure answered `40001`, so a present-but-invalid value was reported as missing | only a missing field is `40001`; every other schema error answers `40002` | `tests/test_api_skeleton.py::test_validation_errors_use_the_envelope` |
-| major | the quality threshold had two truths: a hard-coded pass mark and the configurable parameter | `score_frame` takes the pass mark in force, and the live route reads it per frame | `tests/test_capture.py::test_the_pass_mark_is_an_argument_with_a_documented_default` |
-| major | `frame_id` had two formats, a counter and a content-hash prefix, while three documents describe one | the router reuses `vision.capture.make_frame_id` | `tests/test_capture.py::test_frame_id_shape` |
+| major | a needs-retake frame entered a detection batch; `create_batch` never filtered `quality_flag` | the selection filters `MediaAsset.quality_flag` | `tests/training/test_batch_quality.py` |
+| major | a batch could not be built from the frames the operator ticked; `BatchBody` had no `frame_ids` and Pydantic dropped it | the body accepts `frame_ids`, all-or-nothing against the queue rules, refusing with `40002` | `tests/api/test_batch_selection.py` |
+| major | the BLE rig link was never built when `AV_RIG_PORT` was empty, so the cable-free configuration started no link | the link is chosen by transport, not by port | `tests/rig/test_rig_ble.py::test_the_application_starts_the_ble_link_with_no_port` |
+| major | `request_id` was returned in every response but never logged, against the contract's §1 | a logging filter puts it on every record | `tests/api/test_request_id_logging.py` |
+| major | every validation failure answered `40001`, so a present-but-invalid value was reported as missing | only a missing field is `40001`; every other schema error answers `40002` | `tests/api/test_api_skeleton.py::test_validation_errors_use_the_envelope` |
+| major | the quality threshold had two truths: a hard-coded pass mark and the configurable parameter | `score_frame` takes the pass mark in force, and the live route reads it per frame | `tests/api/test_capture.py::test_the_pass_mark_is_an_argument_with_a_documented_default` |
+| major | `frame_id` had two formats, a counter and a content-hash prefix, while three documents describe one | the router reuses `vision.capture.make_frame_id` | `tests/api/test_capture.py::test_frame_id_shape` |
 | major | `protocol.cpp` reset its buffer on an over-long line and parsed the tail as a new command | a `discarding` flag drops the whole line | `manual: firmware/README.md` bench procedure — firmware has no host harness |
 | major | ADR 0016 described the retired drop-storm rule and treated `Err0` as a live face | ADR 0017 supersedes it, because an accepted ADR is superseded rather than edited | `docs/adr/0017-drop-storm-and-err0-retired.md` |
-| major | four statistics routes counted the last seven days over three different windows, so one page printed two frame totals | one `_window` built from `recent_days` and `day_bounds` | `tests/test_stats_windows.py` |
-| major | the report history paged by page 1's live `total`, counting one report twice and dropping another when one was created mid-scan | it follows short pages and dedupes by `report_id` | `tests/report_preview.mjs` |
-| major | a history refresh requested while another scan ran was dropped, so a freshly generated report never appeared | the refresh is queued | `tests/report_preview.mjs` |
-| major | the brief template the select offered was not implemented in `_render` | brief now carries the period, species and footer only | `tests/test_report_preview.py` |
-| major | a clean clone could not create its database: `data/` is ignored and `init_db.py` did not create the parent directory | a file-backed SQLite DSN's parent is created in `engine_from_dsn`, never for PostgreSQL or `:memory:` | `tests/test_init_db.py` |
-| major | `GET /api/hard-samples` took 357,241 ms per request at design capacity, walking five million `detect_object` rows with no covering index | `detect_object` declares `(hard_flag, review_status, frame_id, hard_reason)`, `ensure_indexes` upgrades an existing database, and the re-measured P90 is 143.8 ms | `tests/test_init_db.py` |
+| major | four statistics routes counted the last seven days over three different windows, so one page printed two frame totals | one `_window` built from `recent_days` and `day_bounds` | `tests/api/test_stats_windows.py` |
+| major | the report history paged by page 1's live `total`, counting one report twice and dropping another when one was created mid-scan | it follows short pages and dedupes by `report_id` | `tests/web/report_preview.mjs` |
+| major | a history refresh requested while another scan ran was dropped, so a freshly generated report never appeared | the refresh is queued | `tests/web/report_preview.mjs` |
+| major | the brief template the select offered was not implemented in `_render` | brief now carries the period, species and footer only | `tests/web/test_report_preview.py` |
+| major | a clean clone could not create its database: `data/` is ignored and `init_db.py` did not create the parent directory | a file-backed SQLite DSN's parent is created in `engine_from_dsn`, never for PostgreSQL or `:memory:` | `tests/system/test_init_db.py` |
+| major | `GET /api/hard-samples` took 357,241 ms per request at design capacity, walking five million `detect_object` rows with no covering index | `detect_object` declares `(hard_flag, review_status, frame_id, hard_reason)`, `ensure_indexes` upgrades an existing database, and the re-measured P90 is 143.8 ms | `tests/system/test_init_db.py` |
 
 ### 6.2 Minors
 
@@ -187,13 +187,13 @@ five-open budget §6 allows.
 |---|---|---|---|
 | minor, documentation | the fifth failed sign-in promised the remaining seconds; the lock message reports fifteen minutes | the case says what the server answers | `docs/quality/test-cases-en.md`, TC-AUTH-01 |
 | minor, documentation | a case said no endpoint deletes a `sys_log` row, while `POST /api/demo/reset` clears them by design | the case names the reset as the exception | `docs/quality/test-cases-en.md`, TC-AUD-02 |
-| minor | count axes printed fractions and `0.6000000000000001` | the axis formats whole counts | `tests/stats_view.mjs` |
-| minor | a one-day trend rendered `NaN` | the trend handles a single day | `tests/stats_view.mjs` |
-| minor | the statistics mock echoed the wrong `days` and `cn_name` | the mock follows the route | `tests/stats_view.mjs` |
-| minor | report-history mock rows and the contract's Report example carried a UTC offset where the operating zone belongs | the operating zone's instant | `tests/report_preview.mjs` |
-| minor | the history filters said "period start/end" for an overlap test | they name the overlap | `tests/report_preview.mjs` |
-| minor | the empty archive claimed a filter was set | the empty state says the archive is empty | `tests/report_preview.mjs` |
-| minor | statistics empty states named no next step | each names the next step | `tests/stats_view.mjs` |
+| minor | count axes printed fractions and `0.6000000000000001` | the axis formats whole counts | `tests/web/stats_view.mjs` |
+| minor | a one-day trend rendered `NaN` | the trend handles a single day | `tests/web/stats_view.mjs` |
+| minor | the statistics mock echoed the wrong `days` and `cn_name` | the mock follows the route | `tests/web/stats_view.mjs` |
+| minor | report-history mock rows and the contract's Report example carried a UTC offset where the operating zone belongs | the operating zone's instant | `tests/web/report_preview.mjs` |
+| minor | the history filters said "period start/end" for an overlap test | they name the overlap | `tests/web/report_preview.mjs` |
+| minor | the empty archive claimed a filter was set | the empty state says the archive is empty | `tests/web/report_preview.mjs` |
+| minor | statistics empty states named no next step | each names the next step | `tests/web/stats_view.mjs` |
 | minor | TM-087, TM-088 and TM-096 described pages that no longer existed | the rows were rewritten against the current pages | `docs/quality/traceability-en.md` |
 
 ### 6.3 Still open
@@ -213,26 +213,26 @@ is the working directory.
 python -m pytest -v -p no:cacheprovider -o addopts=""
 
 # the page suites, also invoked by the suite
-node tests/operating_time.mjs
-node tests/page_failures.mjs
-node tests/report_preview.mjs
-node tests/review_history.mjs
-node tests/review_keyboard.mjs
-node tests/review_place.mjs
-node tests/species_thresholds.mjs
-node tests/stats_view.mjs
+node tests/web/operating_time.mjs
+node tests/web/page_failures.mjs
+node tests/web/report_preview.mjs
+node tests/web/review_history.mjs
+node tests/web/review_keyboard.mjs
+node tests/web/review_place.mjs
+node tests/web/species_thresholds.mjs
+node tests/web/stats_view.mjs
 
 # the ten document checks CI runs on every push
-python scripts/checks/check-ac-coverage.py
-python scripts/checks/check-adr-index.py
-python scripts/checks/check-bilingual.py
-python scripts/checks/check-defect-evidence.py
-python scripts/checks/check-frontend-budget.py
-python scripts/checks/check-language.py
-python scripts/checks/check-mermaid.py
-python scripts/checks/check-paths.py
-python scripts/checks/check-plan.py
-python scripts/checks/check-progress.py
+python scripts/checks/check_ac_coverage.py
+python scripts/checks/check_adr_index.py
+python scripts/checks/check_bilingual.py
+python scripts/checks/check_defect_evidence.py
+python scripts/checks/check_frontend_budget.py
+python scripts/checks/check_language.py
+python scripts/checks/check_mermaid.py
+python scripts/checks/check_paths.py
+python scripts/checks/check_plan.py
+python scripts/checks/check_progress.py
 
 # the two scripts the suite exercises on small inputs; the full runs are the report's evidence
 python scripts/demo/demo.py
@@ -245,7 +245,7 @@ python scripts/maintenance/measure_performance.py --detect-only
 |---|---|---|
 | 563 collected, 563 passed | `python -m pytest -v …` in a clone | `3259dfb` |
 | 6 skip under CI's environment | the same suite after `pip install -r requirements-server.txt`, with no `data/` | `3259dfb` |
-| 8 page suites, ten document checks | `node tests/*.mjs`, `scripts/check-*.py` | `3259dfb` |
+| 8 page suites, ten document checks | `node tests/*.mjs`, `scripts/checks/check_*.py` | `3259dfb` |
 | 357,241 ms then 143.8 ms for `/api/hard-samples` | `python scripts/maintenance/measure_performance.py` | 2026-11-28, recorded in `PROGRESS.md` |
 
 The interpreter matters as much as the command: `datetime.UTC` needs Python 3.11 or newer, and the

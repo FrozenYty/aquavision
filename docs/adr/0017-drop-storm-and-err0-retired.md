@@ -18,7 +18,7 @@ inside a minute". Firmware 1.24 deleted it. `firmware/main/src/config.h` records
 version changelog — "1.24 deletes the drop-storm rule: it could not fire ... its remedy was wrong" —
 and `FIRMWARE_VERSION` is `"1.24"`. The constants the rule read are gone too
 (`BLE_DROP_STORM_WINDOW_MS`, `BLE_DROP_STORM_LIMIT`, `dropTimes`, `dropIndex`), so a reconnect has
-nothing left to count. `tests/test_rig_presentation.py::test_there_is_no_drop_storm_rule` names all
+nothing left to count. `tests/rig/test_rig_presentation.py::test_there_is_no_drop_storm_rule` names all
 four and fails if any returns, asserts that `Fault` has no disconnect route, and requires the
 transport document's "There is no drop-storm rule" sentence to stay.
 
@@ -91,7 +91,7 @@ faces had one remedy — wait — so the second code made the operator think a s
   bounded attempt budget — remains current.
 - `docs/spec/rig-transport-en.md` §5 rule 5 and §3 are the contract a reader is sent to, and so is the
   Chinese pair. `firmware/main/src/config.h`'s changelog and `firmware/README.md` are the firmware-side
-  record; `tests/test_rig_presentation.py` is the check that keeps the absence from regressing.
+  record; `tests/rig/test_rig_presentation.py` is the check that keeps the absence from regressing.
 - `PLAN.md` `P4-05`'s ADR-0016 entry is closed by this record. The code defects in the same list stay
   open until their pull requests land, and the list is not shortened.
 - No server, firmware or test code changes follow from this record: firmware 1.24 already behaves this
