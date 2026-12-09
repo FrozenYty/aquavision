@@ -1,0 +1,27 @@
+# E4 - hard-negative fine-tune from A3. The train list adds 225 empty-label negatives to DUO train;
+# validation stays the frozen DUO val so best-checkpoint selection is comparable with E0/A3.
+experiment: E4
+version: v8n-E4
+model: models/v8n-A3/best.pt
+data: data/dataset-e4/dataset.yaml
+snapshot: DUO-85:15-frozen
+snapshot_file: data/frozen/snapshot.json
+labels: models/v8n-A3/labels.txt
+split_ratio: "85:15"
+imgsz: 640
+epochs: 100
+batch: 16
+seed: 42
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+device: "0"
+workers: 4
+patience: 100
+project: runs
+name: E4
+baseline: false
+augment: {hsv_h: 0.015, hsv_s: 0.7, hsv_v: 0.4, degrees: 0.0, translate: 0.1, scale: 0.5, shear: 0.0, perspective: 0.0, flipud: 0.0, fliplr: 0.5, mosaic: 1.0, mixup: 0.0, copy_paste: 0.0}
+note: 'E4: fine-tune from A3 on DUO train plus 225 empty-label tank-door negatives (P0/P1)'

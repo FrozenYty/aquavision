@@ -1,3 +1,22 @@
+## 2026-12-09
+
+- **P0/P1 tank-door negatives: the door-visible set takes A3's false positives to zero after a
+  hard-negative fine-tune, with DUO flat and recall up.** The package (45 train + 15 held-out empty
+  tank+door frames, 180 A3 false-positive crops from training frames, every file SHA-256 checked,
+  all `is_negative`) is extracted under `data/` and never committed; the builder in
+  `scripts/prepare_negatives_dataset.py` refuses a hash mismatch and any held-out name in the
+  training list. A3 at conf 0.25 produces a box on all 60 frames - 240 urchin boxes, matching the
+  package's own baseline - reproduced with `scripts/evaluate_negatives.py`. E4, fine-tuned from A3
+  on DUO train plus the 225 empty-label negatives (frozen DUO val still chooses the checkpoint),
+  was evaluated on the frozen test split **once**: mAP@0.5 **0.8446** (A3 0.8439), mAP@0.5:0.95
+  **0.6483** (0.6482), mean recall **0.7849** (0.7537), chlamys recall **0.6222** (0.5622, still
+  below 0.75); on the held-out negatives **0/15 frames with a box** versus A3's 15/15, and no box at
+  all on the 45 training frames. The run's final evaluation first crashed on a missing `test:` entry
+  in the generated `dataset.yaml`; the builder now writes it, and the best checkpoint was
+  re-evaluated and recorded with the harness's own functions (row `exp_id 9`; campaign evaluation
+  count 13). The improvement is real on this scene and DUO did not regress; delivering and
+  activating E4 is proposed, not taken, because it replaces the online model.
+
 ## 2026-12-08
 
 - **D12 audit: PASS, with the delivered gain at the edge of the observed seed spread and one
