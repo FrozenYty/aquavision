@@ -281,7 +281,7 @@
   `data/dataset-excluded/`, and the snapshot was re-frozen before any official run: train 5639 /
   val 990 / test 1111, manifest 7740 lines, SHA-256
   `fdef46508546b42cffd7d724e336f0dc3fe2f336078a69771001c636a8c91668`; the test split still matches
-  `test-manifest.txt`, 0 groups cross splits. D2's merged entry is history, not rewritten.
+  `tests/fixtures/test-manifest.txt`, 0 groups cross splits. D2's merged entry is history, not rewritten.
 
 - **P4-01b: one configuration becomes one run and one row.** `scripts/train_experiment.py` reads
   `configs/experiments/E0.yaml`, hashes it into a run manifest with the frozen snapshot's digest, the
@@ -292,7 +292,7 @@
 - **P4-01a: the snapshot is frozen on a dataset the documented command reproduces.** The first freeze
   ran on the 11-04 produce; G2 caught that `--seed` entered `prepare_dataset.py` on 11-10, and seed 42
   reproduces only 322 of its 1000 val images. The dataset was regenerated with the current script
-  (5671/1000/1111, test split byte-identical to `test-manifest.txt`) and frozen.
+  (5671/1000/1111, test split byte-identical to `tests/fixtures/test-manifest.txt`) and frozen.
 - **The freeze found a real test leak.** A dhash64 pass over all 7782 images found 37 groups with
   members on both sides of the test boundary - the same pictures stored twice with different bytes.
   The snapshot drops the 40 train/val copies (`train.txt` 5641, `val.txt` 990), keeps the test split
@@ -430,8 +430,8 @@
   classroom ceiling lights still cast reflections, which cross-polarisation cannot remove because they
   are not the lamp's polarised light), the USB lamp was left on USB at one taped dimming level, and a
   5 cm square white target was placed at the animal layer against a dark background. Measurements:
-  `scripts/test_exposure.py --index 0` passes - 1920x1080, exposure writes and reads back, a 0.0 %
-  frame-to-frame spread over 20 frames, 5.0 fps; `scripts/test_rig.py --index 0 --minutes 10` exits 0
+  `scripts/probe_exposure.py --index 0` passes - 1920x1080, exposure writes and reads back, a 0.0 %
+  frame-to-frame spread over 20 frames, 5.0 fps; `scripts/probe_rig.py --index 0 --minutes 10` exits 0
   with left/right brightness ratio **0.891** (floor 0.70), target **75 px** at 640 input (45-300) and
   a ten-minute brightness drift of **3.8 %** (ceiling 5 %). A 60-frame sample at the locked exposure
   gave a frame-to-frame mean spread of 0.02 % and a flat horizontal brightness profile, so the ceiling
@@ -830,8 +830,8 @@
 
 
 - **The acceptance commands in the procurement document aimed at the wrong camera, and a failed target
-  check could not say why.** Section 4 step 4 ran `python scripts/test_exposure.py` and
-  `python scripts/test_rig.py` with no `--index`, so both measured index 0 - the laptop's built-in
+  check could not say why.** Section 4 step 4 ran `python scripts/probe_exposure.py` and
+  `python scripts/probe_rig.py` with no `--index`, so both measured index 0 - the laptop's built-in
   camera - while section 3 of the same document and the arrived unit both say the rig camera is index
   1; the second command also ran its twelve-second default instead of the ten-minute drift that step
   asks for. Both now carry `--index 1`, the ten-minute run carries `--minutes 10`, and the step says
@@ -1242,7 +1242,7 @@
 - **`EVT TURBIDITY` was `E7`, and removing it moved the two timers up one number.** `CMD SCAN` is still
   `E10` - it was `E10` when it was added and it keeps that number - and the bar's own step is `E9`, because a
   redraw in the wrong state is a visible defect and the event table is where that is written down.
-- **The bench scan tool now expects one address, not two.** `scripts/test_rig_link.py --scan` reports `3C`
+- **The bench scan tool now expects one address, not two.** `scripts/probe_rig_link.py --scan` reports `3C`
   as the OLED and anything else as a part this rig does not have, which is what a bus with one device on it
   should say.
 - **`turbidity_rel` left the documents but not yet the database.** It is gone from the data model, the API
@@ -1402,7 +1402,7 @@
 - **The acceptance for `P3-17` had a half with no way to run it.** `CMD SCAN` exists in the firmware
   (`protocol.cpp` walks the bus and prints `EVT I2C <address>`), and the task asks for `EVT I2C 49` - but
   **nothing on the PC could send it**: the link tool only sent `CMD PING`, and the server never sends a
-  scan. `python scripts/test_rig_link.py --scan` now does, and it prints the addresses it found against the
+  scan. `python scripts/probe_rig_link.py --scan` now does, and it prints the addresses it found against the
   two this rig is built to have. Without it the bench session would have needed a serial terminal to tick
   its own acceptance.
 - **A scan has no completion marker, so the tool says how long it waited.** The firmware prints one line per
@@ -2040,7 +2040,7 @@
   acceptance check had been noticing the stale schema all along; what was missing was the fix.
 
 - **I was wrong about the camera, and the correction is more useful than the mistake.** I recorded that
-  this machine has no usable camera; it does. `MF200 Camera` is present and `scripts/test_exposure.py
+  this machine has no usable camera; it does. `MF200 Camera` is present and `scripts/probe_exposure.py
   --index 1` passes on it: 1920x1080 over DirectShow, exposure controllable, 0.1% frame-to-frame spread,
   5.0 fps. My error was testing index 0 - the configured default, which is the laptop camera - and
   generalising from one index.
@@ -2501,7 +2501,7 @@
   append-only, so the correction is this sentence, not an edit to history.
 - **`P2-17` is finished rather than merely working.** The two unused helpers in `link.py` are gone; the
   wiring now has an end-to-end test (settings -> link -> trigger -> keepalive -> `CMD RESULT`) instead of
-  three modules tested in isolation; and `scripts/test_rig_link.py` is the bench tool an operator runs
+  three modules tested in isolation; and `scripts/probe_rig_link.py` is the bench tool an operator runs
   first, in the shape of `test_exposure.py` and `test_rig.py` - it prints every line the board says, pings
   every two seconds, and exits 0 only on a real `EVT PONG`.
 - **The wiring test found a setting that lied.** Every field in `config.py` carries an explicit
@@ -2760,7 +2760,7 @@
   needs per-day figures the server does not return. `P3-14` (CSV) is blocked on lane B; see the PR description.
 
 - **The rig's three numbers became a script, so the tank can be judged without an opinion.**
-  `scripts/test_rig.py` measures lighting uniformity, the width of a 5 cm target at 640 px, and the
+  `scripts/probe_rig.py` measures lighting uniformity, the width of a 5 cm target at 640 px, and the
   brightness drift between the first and last frame of a run; `server/app/vision/rig.py` holds the
   measurement and `tests/test_rig_measure.py` covers it on generated frames. Ten tests, all of which
   state a number from the procurement document rather than a shape of code.
@@ -2807,7 +2807,7 @@
   lists it. The check was proved to fail against the old commit and pass against the rewritten history
   before being trusted.
 
-- **The camera arrived and the device half of `P1-03` is closed.** `scripts/test_exposure.py --index 1`
+- **The camera arrived and the device half of `P1-03` is closed.** `scripts/probe_exposure.py --index 1`
   exits 0 on the real unit: 1080p, exposure controllable and lockable to a 0.5 % frame-to-frame spread,
   5 fps. Twenty frames went through the pipeline, which closed by confirming on disk that the file,
   the quality score and the frame id all agree.
@@ -2889,7 +2889,7 @@
   it.
 - **`P2-06a` put the split under a seed and the test set under a manifest.** `prepare_dataset.py` now
   takes `--seed` (42) and `--manifest`; the split test uses the real group sizes (6455 singles, 106
-  pairs, one four) and asserts 5671 / 1000, same seed same split, and 7782 total. `test-manifest.txt`
+  pairs, one four) and asserts 5671 / 1000, same seed same split, and 7782 total. `tests/fixtures/test-manifest.txt`
   is committed with 1111 `filename md5` lines, generated from the frozen official test set; the
   images stay out of git. The split already on disk was not regenerated — the lead confirmed it is
   correct; the seed governs a fresh run.
@@ -3110,7 +3110,7 @@ the usual cause is a decision sitting in the log that belongs in an ADR.
   point nowhere. Proven by planting all three faults in one template and watching them fail.
 - **`scripts/make_samples.py` added**: deterministic synthetic frames for running the capture pipeline
   where no camera exists. Five of them ran the whole path end to end and the manifest verified.
-- **`python scripts/test_exposure.py` now exists.** The procurement document had told people to run it
+- **`python scripts/probe_exposure.py` now exists.** The procurement document had told people to run it
   for weeks; the file never did. It answers three questions in order: does the device open, does the
   picture actually change when the exposure property moves, and do 20 pinned frames stay inside the
   10 % spread. Exit codes separate "no camera" (2) from "camera fails the check" (1), so nobody

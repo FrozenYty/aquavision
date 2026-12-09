@@ -31,7 +31,7 @@
 
 ## 三、到场检查
 
-- [ ] 摄像头能打开：`python scripts/test_exposure.py --index N` 退出码 0，N 是 USB 相机当前的枚举号（见采购文档第 3 节）。
+- [ ] 摄像头能打开：`python scripts/probe_exposure.py --index N` 退出码 0，N 是 USB 相机当前的枚举号（见采购文档第 3 节）。
 - [ ] 离线数据库副本就是 runbook 第 5 节用 `VACUUM INTO` 写出的那份，帧目录在旁边：`/api/health` 有应答，并且能打开一帧。
 - [ ] 电源：台灯走 USB，不用电池；所有插头都在插线板上，还留一个空位。
 - [ ] 线：摄像头线插到位、不绷紧；装置的 USB 线与备用线都够得着。

@@ -84,7 +84,7 @@ client.
 ### 2.2 Dataset and a first baseline (task `P2-06`)
 
 `P2-06` is delivered: the split is deterministic and on disk (85:15 over the 6671 non-test images, the
-official 1111 frozen); `test-manifest.txt` is committed with 1111 `filename md5` lines;
+official 1111 frozen); `tests/fixtures/test-manifest.txt` is committed with 1111 `filename md5` lines;
 `scripts/prepare_dataset.py` takes `--seed` and `--manifest`; the exploratory baseline (YOLOv8n,
 1800 train / 200 val, 30 epochs, seed 42) is recorded in `train_experiment` with mAP@0.5 0.770,
 mAP@0.5:0.95 0.561 and mean recall 0.692; and its version is registered and online as

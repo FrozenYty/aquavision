@@ -33,7 +33,7 @@ exercised is `P3-02`'s basis switch, `P3-07`'s report and the official runs `P4`
 randomly inflates mAP by a wide margin. After splitting, run a perceptual-hash check and drop any
 test image that is visually identical to a training image.
 
-The test set is frozen once. The manifest (`test-manifest.txt`, one `filename md5` per line) is
+The test set is frozen once. The manifest (`tests/fixtures/test-manifest.txt`, one `filename md5` per line) is
 committed; the images themselves are not.
 
 ## 3. Metrics and acceptance

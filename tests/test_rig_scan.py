@@ -17,14 +17,14 @@ from pathlib import Path
 from app.rig import protocol
 
 REPO = Path(__file__).resolve().parent.parent
-TOOL = REPO / "scripts" / "test_rig_link.py"
+TOOL = REPO / "scripts" / "probe_rig_link.py"
 
 #: The one device this rig is built to have on the bus, from `firmware/main/src/config.h`.
 EXPECTED = {"3C": "OLED"}
 
 
 def _load_tool() -> object:
-    """Import `scripts/test_rig_link.py`, which is not a module on the path.
+    """Import `scripts/probe_rig_link.py`, which is not a module on the path.
 
     Safe without hardware: `serial` is imported inside `main`, so loading the file opens no port.
     """

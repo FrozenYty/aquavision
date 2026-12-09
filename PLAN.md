@@ -93,7 +93,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       `P3-17`, because `GATE P1` measures software (uvicorn, health, the tables, the pages) and a
       workbench task was holding it open. Nothing was dropped - the assembly is `P3-17` with the parts
       list intact
-      - **camera.** `scripts/test_exposure.py --index 1` exits 0 on the arrival camera: 1080p, exposure
+      - **camera.** `scripts/probe_exposure.py --index 1` exits 0 on the arrival camera: 1080p, exposure
         lockable, 5 fps, 20 pinned frames inside a 0.5 % spread (11-10)
       - **panel and link.** The OLED at `0x3C` draws and answers, the serial command path works, and the
         five screens were driven over it without a button (11-10)
@@ -168,9 +168,9 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
           earlier wording of this task copied it onto the training split and was wrong
         - `scripts/prepare_dataset.py` needs `--seed` and a manifest; the grouping hash it already uses
           stays, because the test plan requires dropping test images that nearly duplicate training ones
-        - the manifest is `test-manifest.txt`, one `filename md5` per line, committed — the test plan
+        - the manifest is `tests/fixtures/test-manifest.txt`, one `filename md5` per line, committed — the test plan
           already promised it
-        - delivered 11-10: `--seed` and `--manifest` are in the script; `test-manifest.txt` is
+        - delivered 11-10: `--seed` and `--manifest` are in the script; `tests/fixtures/test-manifest.txt` is
           committed with 1111 lines; a test fixes the real group sizes to 5671 / 1000 and the total
           7782. The on-disk split was not regenerated — the lead confirmed it is correct
       - **P2-06b** one baseline run recorded in `train_experiment` with every metric column filled
@@ -637,10 +637,10 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         Firmware, SRS table 2-3, the wiring table, the firmware README and a new section 10 of the state
         machine all moved together for the lamps, and for the display again, and **the firmware compiles**
         under the pinned toolchain
-      - done when `python scripts/test_rig.py --index N --minutes 10` reports the three numbers the
+      - done when `python scripts/probe_rig.py --index N --minutes 10` reports the three numbers the
         design fixed - left/right brightness ratio >= 0.7, a 5 cm target 45-300 px at 640 input, no
         flicker - and
-        `python scripts/test_rig_link.py --port COM<n> --scan` finds `3C` for the OLED. **The scan tool
+        `python scripts/probe_rig_link.py --port COM<n> --scan` finds `3C` for the OLED. **The scan tool
         was added 11-13**: until then `CMD SCAN` existed in the
         firmware and nothing on the PC could send it, so that half of the acceptance had no way to run.
         It expected `49` beside `3C` until 11-14, when the sensor left and the expectation went with it

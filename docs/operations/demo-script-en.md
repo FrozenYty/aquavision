@@ -15,7 +15,7 @@ Eight minutes is the bound and seven minutes fifty seconds is the target: the la
 |---|---|---|
 | −10:00 | The kit is ticked line by line with a pen, not from memory | `docs/operations/demo-kit-card-en.md` §1–§3 |
 | −8:00 | The offline database copy is restored and one frame opens | kit card §3; `docs/operations/runbook-en.md` §5 |
-| −7:00 | The camera answers at its enumerated USB index (1920×1080, 5 fps) and the lens-side polariser is on | `python scripts/test_exposure.py --index N` (procurement §3: the index moves) |
+| −7:00 | The camera answers at its enumerated USB index (1920×1080, 5 fps) and the lens-side polariser is on | `python scripts/probe_exposure.py --index N` (procurement §3: the index moves) |
 | −6:00 | The service is started from the repository root | `docs/operations/runbook-en.md` §3 |
 | −5:00 | Radio off, 100 % zoom, demo resolution, no console error | `PLAN.md` P4-19 |
 | −4:00 | Every page in the run is opened once and signed in | `PLAN.md` P4-14 |

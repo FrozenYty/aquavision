@@ -6,10 +6,11 @@ Underwater species detection and monitoring built on YOLOv8. A live camera feed 
 count and locate four classes — sea cucumber, sea urchin, scallop and starfish —
 with a human review loop that feeds corrections back into training.
 
-**Status**: phase P2, see [PROGRESS.md](PROGRESS.md). The backend serves both the API and the thirteen
-pages from one origin, sign-in works against a freshly created database, and the ESP32 firmware compiles
-and drives its panel. Detection runs the registered model on a captured frame and writes the boxes;
-the capture rig is not assembled, and the camera path is hardware-gated.
+**Status**: phase P4, see [PROGRESS.md](PROGRESS.md). The backend serves the API and thirteen pages from
+one origin; the registered `v8n-A3` model runs on captured frames and writes the boxes; the ESP32
+firmware compiles and drives its panel. The functional demo path and the remaining phase tasks are in
+[PLAN.md](PLAN.md); tank fine-tuning is blocked without labelled tank frames, so the demo keeps a
+recorded-frame fallback.
 
 ## Getting started
 
@@ -115,7 +116,7 @@ Honest list, because a README that overstates is worse than a short one.
   over `/ws/capture` as api-contract §7 defines it, with polling only the fallback when the socket
   cannot be served. The rig link's PC half exists (`server/app/rig/`) and stays dormant until
   `AV_RIG_PORT` names a port or `AV_RIG_TRANSPORT=ble` asks for the cable-free rig; the two wires are in
-  `docs/rig/rig-transport-en.md`, and `scripts/test_rig_link.py` is the first thing to run when a board is
+  `docs/rig/rig-transport-en.md`, and `scripts/probe_rig_link.py` is the first thing to run when a board is
   plugged in.
 
 ### Prototype mode, no backend
@@ -161,7 +162,7 @@ docs/reference/        glossary
 docs/historical/       prototype and copy review (phase records)
 docs/adr/              architecture decision records
 docs/figures/          traceability images and the wiring diagram
-scripts/     dataset preparation, training, database setup, document checks
+scripts/     dataset preparation, training, database setup, document checks (see scripts/README.md)
 server/      FastAPI backend — the API and, from this release, the pages
 web/         static frontend pages
 firmware/    ESP32 firmware
@@ -201,14 +202,15 @@ If you are an AI assistant, read [AGENTS.md](AGENTS.md) first — it tells you w
 
 `models/<version_name>/` is where the model this project delivers goes - `best.pt`, `labels.txt` and
 `metrics.json` - tracked here rather than published elsewhere, so that a clean clone can register a
-version and run detection. **`models/v8n-E0-exploratory/` holds the delivered version.** `python
+version and run detection. **`models/v8n-A3/` holds the delivered, online version.** `python
 scripts/init_db.py` registers it on a fresh database and makes it the online version, so an install
 that has nothing but this repository and `requirements-server.txt` can capture a frame and see boxes.
 The decision, and what it costs, is in [ADR 0013](docs/adr/0013-weights-in-the-repository.md).
 
-- **What goes here first.** The exploratory baseline (YOLOv8n), whose purpose is to give the dashboard
-  and the demonstration real numbers. It is **not** the official E0 baseline, which is trained on the
-  frozen dataset at `P4-01`. Do not quote its metrics as this project's result.
+- **What is delivered.** `v8n-A3` is the delivered and online version; `models/v8n-E0/` and
+  `models/v8n-E0-exploratory/` are kept for reproduction and comparison. The delivered metrics and
+  their misses are in the [training report](docs/reports/training-report-en.md), not inferred from the
+  exploratory baseline.
 - **Where it came from.** Trained by this team on the DUO dataset. **No DUO image is redistributed
   here** - `datasets/` is ignored - only the weights learned from it.
 - **How to use another version.** `python scripts/register_model.py models/<version_name>` registers a

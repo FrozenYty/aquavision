@@ -63,7 +63,7 @@ NUS_TX_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"  # the rig notifies here
 
 #: §9's timings. The scan and connect budgets are the platform's worst case rather than a measured mean -
 #: a Windows BLE scan and a Windows BLE connection can each genuinely take this long, and the measurement
-#: that would replace these numbers is `scripts/test_rig_ble.py`.
+#: that would replace these numbers is `scripts/probe_rig_ble.py`.
 SCAN_TIMEOUT_SECONDS = 20.0
 CONNECT_TIMEOUT_SECONDS = 20.0
 #: Chosen, not measured: long enough for a subscription round trip on a loaded link, short enough that a
@@ -553,7 +553,7 @@ class BleClient:
         """Pretend the radio is unreachable for `seconds`: the current link is dropped, and a scan finds
         nothing until the hold ends.
 
-        This is the measurement seam of `scripts/test_rig_ble.py`, not part of §7's machine: a three-second
+        This is the measurement seam of `scripts/probe_rig_ble.py`, not part of §7's machine: a three-second
         outage of a rig that is on a bench and powered is otherwise produced by unplugging it, which the
         script cannot do. The reconnect attempts themselves are the real ones - the client keeps scanning,
         backing off and trying, because from its side nothing about the outage is special.

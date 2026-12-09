@@ -4,8 +4,8 @@
 This is a thin entry point so the command written in the procurement document works from the
 repository root. The check itself lives beside the capture code it validates:
 
-    python scripts/test_exposure.py
-    python scripts/test_exposure.py --index 1 --frames 30
+    python scripts/probe_exposure.py
+    python scripts/probe_exposure.py --index 1 --frames 30
 
 Exit codes: 0 pass, 1 a check failed, 2 no camera attached.
 """

@@ -1,6 +1,6 @@
 """Freeze the training snapshot before the official runs (P4-01a).
 
-The test split is the official DUO test set: 1111 images, md5-pinned by `test-manifest.txt` since
+The test split is the official DUO test set: 1111 images, md5-pinned by `tests/fixtures/test-manifest.txt` since
 P0-01, and never touched here. What this script freezes is the other side - the train and val lists
 the official runs are allowed to read - and it fixes the one leak the prepared dataset has.
 
@@ -219,7 +219,9 @@ def main() -> int:
     parser.add_argument("--snapshot", default=DEFAULT_SNAPSHOT)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--split-ratio", default="85:15")
-    parser.add_argument("--test-manifest", type=Path, default=Path("test-manifest.txt"))
+    parser.add_argument(
+        "--test-manifest", type=Path, default=Path("tests/fixtures/test-manifest.txt")
+    )
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 

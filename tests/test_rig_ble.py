@@ -685,12 +685,12 @@ def test_a_transport_nobody_implemented_is_refused_rather_than_ignored() -> None
 
 
 def measurement_script():
-    """`scripts/test_rig_ble.py`, loaded under a name of its own.
+    """`scripts/probe_rig_ble.py`, loaded under a name of its own.
 
     It is not a package module and it is not importable from `tests/`: a bare `import test_rig_ble` would
     resolve to this very file, because pytest imports both by basename.
     """
-    path = Path(__file__).resolve().parent.parent / "scripts" / "test_rig_ble.py"
+    path = Path(__file__).resolve().parent.parent / "scripts" / "probe_rig_ble.py"
     spec = importlib.util.spec_from_file_location("av_rig_ble_measure", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
