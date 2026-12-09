@@ -153,11 +153,21 @@ async def lifespan(app: FastAPI):
         scheduler = Scheduler(app.state.session_factory)
         scheduler.start()
         app.state.scheduler = scheduler
+
     # The rig link is started last and stopped first: a panel that asks for a frame while the
     # database is gone would produce a verdict nobody can store. `build_link` owns the decision: it
     # returns None when no wire is configured, and a BLE link needs no port (ADR 0016), so gating on
     # `rig_port` here started nothing at all for `AV_RIG_TRANSPORT=ble`.
-    link = build_link(get_settings(), app.state.session_factory)
+    def on_rig_trigger(quality, jpeg) -> None:
+        """Persist and queue one hardware-button frame after its panel verdict has been sent."""
+        from app.rig.ingest import ingest_trigger
+
+        try:
+            ingest_trigger(app.state.session_factory, get_settings(), quality, jpeg)
+        except Exception:  # noqa: BLE001 - the panel has its answer; the log keeps the failure
+            log.exception("rig: trigger frame could not be stored")
+
+    link = build_link(get_settings(), app.state.session_factory, on_trigger=on_rig_trigger)
     app.state.rig_link = link
     if link is not None:
         link.start()
@@ -326,7 +336,7 @@ def create_app() -> FastAPI:
                 "database": database,
                 # Included routers are nested, so counting `app.routes` counts wrappers.
                 "routes": sum(len(router.routes) for router in ROUTERS) + 1,
-                "contract_routes": 50,
+                "contract_routes": 51,
                 "jwt_secret_is_default": settings.jwt_secret_is_default,
                 "rig": rig,
             }

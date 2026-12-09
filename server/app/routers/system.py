@@ -43,6 +43,38 @@ def _current(db: Session, settings: Settings) -> dict[str, object]:
     return values
 
 
+@router.post("/rig/connect")
+def connect_rig(request: Request, user: UserDep) -> dict[str, object]:
+    """Ask a configured BLE link for a fresh connection attempt (C1).
+
+    The server connects at start-up, so this is the operator's retry after a failed scan or a board
+    that was switched on late. A serial link has no equivalent request; it is reported as configured
+    and left to its own retry loop rather than pretending this route reopens it.
+    """
+    link = getattr(request.app.state, "rig_link", None)
+    if link is None:
+        return ok({"configured": False, "connected": False, "requested": False})
+    request_link = getattr(link, "request_link", None)
+    if callable(request_link):
+        request_link()
+        return ok(
+            {
+                "configured": True,
+                "connected": bool(link.connected),
+                "requested": True,
+                "transport": "ble",
+            }
+        )
+    return ok(
+        {
+            "configured": True,
+            "connected": bool(link.connected),
+            "requested": False,
+            "transport": "serial",
+        }
+    )
+
+
 @router.get("/params")
 def get_params(db: SessionDep, settings: SettingsDep) -> dict[str, object]:
     return ok(_current(db, settings))

@@ -133,6 +133,8 @@ export const listSessions = (query) => request("GET", "/capture/sessions", { que
 export const openSession = (body) => request("POST", "/capture/sessions", { body });
 export const grabFrame = (sessionId) => request("POST", `/capture/sessions/${sessionId}/frames`);
 export const closeSession = (sessionId) => request("POST", `/capture/sessions/${sessionId}/close`);
+// The physical rig connects at server start-up; this is the operator's retry after a failed scan.
+export const connectRig = () => request("POST", "/rig/connect");
 
 // ---- Frames and detection ----
 export const listFrames = (query) => request("GET", "/frames", { query });

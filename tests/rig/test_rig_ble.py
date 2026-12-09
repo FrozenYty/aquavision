@@ -661,7 +661,7 @@ def test_the_application_starts_the_ble_link_with_no_port(monkeypatch, tmp_path)
         def stop(self) -> None:
             started.append("stop")
 
-    def build(settings, _session_factory=None):
+    def build(settings, _session_factory=None, **_kwargs):
         assert settings.rig_transport == "ble"
         return StubLink()
 
