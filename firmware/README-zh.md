@@ -26,7 +26,7 @@
 | `src/config.h` | 引脚、时序、I2C 地址 | 挪了一根线，或某个周期感觉不对 |
 | `src/rig_state.h` | 装置知道的东西：屏幕、分数、原因、帧数、故障、链路 | 有新的值需要被记住 |
 | `src/screen.cpp` | OLED 的 128×64 布局，每个状态一个函数 | 屏幕该换个样子 |
-| `src/presentation.cpp` | 第三台状态机：两块屏各画哪张脸，以及「在等 PC」是什么意思 | 状态、事件或脸发生变化（`docs/rig/rig-state-machine-zh.md` §11） |
+| `src/presentation.cpp` | 第三台状态机：两块屏各画哪张脸，以及「在等 PC」是什么意思 | 状态、事件或脸发生变化（`docs/spec/rig-state-machine-zh.md` §11） |
 | `src/protocol.cpp` | 串口语法 | PC 和板子之间要说一句新的话 |
 | `src/main.cpp` | 主循环、按键、数码管的各个画面，以及复用它们的定时器 | 几乎从不改 |
 
@@ -37,7 +37,7 @@
 
 ## 编译与烧录
 
-两个环境，一根线一个（`docs/rig/rig-transport-en.md` §11）：`rig-serial` 是线缆与台架，`rig-ble` 是成品
+两个环境，一根线一个（`docs/spec/rig-transport-en.md` §11）：`rig-serial` 是线缆与台架，`rig-ble` 是成品
 装置，而且它什么都不往 UART 写。
 
 ```
@@ -121,7 +121,7 @@ y 55..62  version                                   FRAMES 12
 区分；半径取 2 时，这段动画才读得出来。
 
 **上电时若没有中心设备连着，OLED 就是房内状态脸，只把标题换成 `WAITING`，没有任何东西在动。** 这就是
-表现层的 `Pairing` 脸（`docs/rig/rig-state-machine-zh.md` §11）：装置还没有 PC，而且没有出任何问题。`WAITING` 与
+表现层的 `Pairing` 脸（`docs/spec/rig-state-machine-zh.md` §11）：装置还没有 PC，而且没有出任何问题。`WAITING` 与
 `RADIO FAULT` 由同一个 `drawStatusFace` 画出——同样的反色框、同样的 `AQUAVISION` 页眉、同样的基线、同样的
 正文行，以及同样的 Helvetica 粗体 12 标题——因为它取代的十二格进度行暗示了一种并不存在的进度，而误导性的指示比
 没有更糟。**标题是 `WAITING` 而不是 `WAITING FOR PC`，原因是字符数，不是字体**：十三个字符在 128 px 面板上放不进
@@ -140,12 +140,12 @@ y 55..62  version                                   FRAMES 12
 `Streaming`，不是「有中心设备连着」：一个已经连接但还没打开通知的中心设备听不到 `EVT TRIGGER`，把它当成 PC 会
 让一次按键启动没人收到的采集，四秒后再报 `NO REPLY`——那是在说一台从未听到触发的 PC 没有回答。把 `Live` 键在
 `Streaming` 上，这段窗口就落进 `Pairing`，拒绝在那里是**可见的**——操作员看到的就是 `WAITING` 和 `APP`。这也是
-为什么接受条件与画脸条件故意是同一个条件：`presentation::state() == Live`（`docs/rig/rig-state-machine-zh.md` §11
+为什么接受条件与画脸条件故意是同一个条件：`presentation::state() == Live`（`docs/spec/rig-state-machine-zh.md` §11
 规则 7）。安静下来的订阅者是另一件事：它在 `Live` 里会采集，而 `Err1` 报告持续四秒的沉默。
 
 **无法广播的射频是 `Pairing`，不是 `Err4`。** `Advertising` 会一直重试，所以还没成功广播的装置就停在 `WAITING`、
 `APP` 在转。这是诚实的——还没有人在听——而 `Err4` 留给拒绝启动的射频栈，那是它唯一的原因。代价是一台永远哑掉的
-射频在玻璃上看不见，只有在写下来之后这代价才可以接受（`docs/rig/rig-state-machine-zh.md` §11 规则 14）。
+射频在玻璃上看不见，只有在写下来之后这代价才可以接受（`docs/spec/rig-state-machine-zh.md` §11 规则 14）。
 
 **这张脸是静态的，进入时发一次。** 没有逐步重画，也没有局部 tile 更新——那条路径是这次改动里唯一写入少于整块缓冲
 的地方，也正是把屏幕画花的原因——所以唯一能重画等待脸的就是别处来的脏标记，而心跳在 `Live` 之外已经不再标脏。
@@ -190,7 +190,7 @@ y 55..62  version                                   FRAMES 12
 过久；现在步进是 `1u << step`，位移没有条目可以写错，检查断言的是定义（六个位置、六段互不相同、没有重复）而不是
 表的副本。**区别是形状，不是方向**：第一版把 `READY` 走带反过来走，台架否掉了，因为两条横杠朝相反方向移动，一眼
 看去没有区别。安静下来的订阅者不是第三张脸：装置留在自己的屏幕上。这个区分是表现层的
-（`docs/rig/rig-state-machine-zh.md` §11），也正是台架上上电的装置不再对着空气闪故障的原因。
+（`docs/spec/rig-state-machine-zh.md` §11），也正是台架上上电的装置不再对着空气闪故障的原因。
 
 **`READY` 是一条单向走带。** 第 1、2、3、4 位，然后直接回到第 1 位，每位半秒：一周期两秒，没有全黑帧，也从不同时
 亮两条横杠。**这个回绕是故意的**——横杠在第 1 位重新开始，而不是掉头往回走，所以这一屏是一条带可见断点的传送带，
@@ -203,7 +203,7 @@ y 55..62  version                                   FRAMES 12
 进入的状态（采集带着判定计时器，或判定画面没有计时器），所以看到它时没有输入可查——该查状态 bug。**`Err4` 是
 `rig-ble` 构建的代码，表示射频没有启动，这是它唯一的原因**：旧有的第二个原因——一分钟内五次粗暴断开——已经删掉，
 因为察觉一次粗暴断开要等链路监督超时（约二十秒），五次放不进那个窗口，而且原因通常是远端射频或距离，`Fault` 却只能
-靠断电离开（`docs/rig/rig-transport-zh.md` §5 规则 5）。不断掉线的链路由 `Advertising` 和 `WAITING` 回答——装置继续
+靠断电离开（`docs/spec/rig-transport-zh.md` §5 规则 5）。不断掉线的链路由 `Advertising` 和 `WAITING` 回答——装置继续
 尝试——而「这条特定的链路不通」属于 PC，它有尝试预算。OLED 没有代码画面，所以 `Err4` 时由它自己画
 `RADIO FAULT` 和 `REFLASH RIG-SERIAL`，而且那个构建里正文行写的是 `NO LINK TO PC`，不是 `CHECK USB CABLE`。
 **退役的 `Err0` 保留它的编号空着**：其余代码不重编号，而 `faultAt` 由 `Err4` 独占，所以没有东西会在警告中途重打
@@ -224,7 +224,7 @@ PC 留着记录——而一块在按下很久之后还写着 ` 95P` 的面板，
 那些事件既上报又显示的原因——`EVT TIMEOUT`、`EVT STRAY RESULT`、`EVT INVARIANT` 是故障另一个可见的地方。
 **按键在下一轮循环才被处理**，可能排在一次约 25 ms 的整帧 OLED 发送之后；这段延迟是接受的，循环不为它重排，因为
 25 ms 远在消抖窗口之内，而把按键排到链路和判定计时器前面，是拿一个看不见的延迟去换一个真实的顺序 bug
-（`docs/rig/rig-state-machine-zh.md` §11 规则 15）。
+（`docs/spec/rig-state-machine-zh.md` §11 规则 15）。
 
 **故障压过屏幕，未知分数绝不是零。** 故障窗口盖着面板、底下的屏幕继续走，所以在窗口期间到达的判定会
 丢掉它的进场扫过——等故障清掉，那 250 ms 早就过期了，动画是**被吃掉，而不是被推迟**。而分数 `-1`
@@ -279,12 +279,12 @@ PC 留着记录——而一块在按下很久之后还写着 ` 95P` 的面板，
 
 **新的订阅是一次新的对话，所以输入会被清空。** 在 BLE 上，载波在通知被打开时丢掉自己的 rx 环，解析器丢掉任何
 半条线，因为上一个会话留下的残行绝不能被下一个会话的第一笔写成一条没人发过的命令
-（`docs/rig/rig-state-machine-zh.md` §11 规则 8）。
+（`docs/spec/rig-state-machine-zh.md` §11 规则 8）。
 
 **PC 那一半现在有了**（`server/app/rig/`，P2-17）：服务端打开端口，每两秒发一次 `CMD PING`，
 把 `EVT TRIGGER` 变成一次采集和一条 `CMD RESULT`，并记录装置上报的每一次屏幕变化。它自己的
 状态机，以及采集失败时*什么都不发*的理由——装置随后超时会报 `NO REPLY`，而那正是事实——都在
-`docs/rig/rig-state-machine-zh.md` §9。
+`docs/spec/rig-state-machine-zh.md` §9。
 
 **链路由 PC 负责，沉默就意味着它安静了。** 装置看不出 USB 线插没插——它经桥接芯片走 UART，
 没有载波信号——所以存活是协议层面的事：**只要链路开着，PC 就必须至少每两秒发一次
@@ -294,14 +294,14 @@ PC 留着记录——而一块在按下很久之后还写着 ` 95P` 的面板，
 安静的同伴仍然是同伴，装置停在它原本的屏幕上，按键照常工作。`rig::invariantHolds` 改守判定画面的
 计时器——采集在途时不带计时器，判定画面必须带一个——一旦被破坏就上报 `EVT INVARIANT`。
 
-**`rig-ble` 是例外，而这正是表现层的职责**（`docs/rig/rig-state-machine-zh.md` §11）。没有中心设备
+**`rig-ble` 是例外，而这正是表现层的职责**（`docs/spec/rig-state-machine-zh.md` §11）。没有中心设备
 连着时，面板画 `APP` 与旋转的第四位，OLED 写 `WAITING`，因为射频确实能分辨出「还没有人来」。连上
 之后又沉默的中心设备留在装置自己的屏幕上：安静的同伴不是故障，所以没有链路脸可画。表现层决定
 画哪张脸——它不改变协议层上报的内容。
 
 **判定是一次采集的答案，所以只在采集在途时接受。** 其它任何状态下的 RESULT 都会被丢弃，上报
 `EVT STRAY RESULT`，并以故障窗口 `Err2` 显示；这里选择告诉 PC，而不是让它以为装置收下了。背后的
-规则，以及每一个状态/事件组合，都在 `docs/rig/rig-state-machine-zh.md`。
+规则，以及每一个状态/事件组合，都在 `docs/spec/rig-state-machine-zh.md`。
 
 ## 到货的那块板子定下了什么
 

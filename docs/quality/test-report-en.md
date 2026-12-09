@@ -23,9 +23,9 @@ not a summary of the run:
 | Level | What it covers | Owning document | How it runs |
 |---|---|---|---|
 | Unit | quality scoring, coordinate conversion, threshold logic, deduplication, statistics | `docs/quality/test-plan-en.md` §1 | `pytest`, 74 files in `tests/` |
-| API | envelope, error codes, permissions, pagination, the real routes | `docs/quality/test-plan-en.md` §1 and `docs/design/api-contract-en.md` | `pytest` with the starlette test client |
+| API | envelope, error codes, permissions, pagination, the real routes | `docs/quality/test-plan-en.md` §1 and `docs/spec/api-contract-en.md` | `pytest` with the starlette test client |
 | Document | the bilingual pairs, the plan's rules, the progress log, portable paths, the ADR index, acceptance coverage, defect evidence, the frontend budget | `docs/quality/test-plan-en.md` §5 and `CONTRIBUTING.md` | ten `scripts/check-*.py`, all wired into CI |
-| Node page suites | the pure page functions: canvas undo, CSV, statistics view, report preview, page failures, keyboard, place, operating time | `docs/quality/test-plan-en.md` §1 and `docs/design/design-en.md` | `node tests/*.mjs`, invoked by pytest |
+| Node page suites | the pure page functions: canvas undo, CSV, statistics view, report preview, page failures, keyboard, place, operating time | `docs/quality/test-plan-en.md` §1 and `docs/spec/design-en.md` | `node tests/*.mjs`, invoked by pytest |
 | Manual | the cases that need hardware, a bench, the deployment machine, a training run or the rehearsal rig | `docs/quality/test-cases-en.md` §3 | a person, against a seeded database |
 
 ## 3. What was executed
@@ -119,7 +119,7 @@ pass, and neither becomes one because the automated half is green. The 21 manual
 |---|---|---|---|
 | TC-AUTH-02 | AC-01 | reads the `password_hash` and `salt` columns of a seeded database; no test compares two hashes | the defence run sheet, with the query's output |
 | TC-ACC-01 | AC-03 | disables an account, signs in and queries its history; no test calls the status route with `0` | the same sheet |
-| TC-AUD-02 | AC-04 | walks the 50 operations of `docs/design/api-contract-en.md` to see that none deletes a log row | the contract walk, recorded with the acceptance checklist |
+| TC-AUD-02 | AC-04 | walks the 50 operations of `docs/spec/api-contract-en.md` to see that none deletes a log row | the contract walk, recorded with the acceptance checklist |
 | TC-CAP-06 | AC-07 | needs a defocused frame from the camera; the score and the verdict are already tested | the bench capture figure, filed with the rehearsal record |
 | TC-DET-01 | AC-10 | times three seconds with a stopwatch on the deployment machine | the deployment machine's run log, at `P4-04` |
 | TC-DET-04 | AC-12 | runs two thresholds against the loaded model on one frame | the deployment machine's run log |

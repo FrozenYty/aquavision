@@ -207,7 +207,7 @@ def test_the_image_route_needs_a_token(client):
 
 def test_the_route_is_in_the_contract_and_the_permission_matrix():
     """The cascade a new route owes: its contract row, its payload field and its role-matrix row."""
-    contract = (ROOT / "docs" / "design" / "api-contract-en.md").read_text(encoding="utf-8")
+    contract = (ROOT / "docs" / "spec" / "api-contract-en.md").read_text(encoding="utf-8")
     matrix = (ROOT / "tests" / "test_permission_matrix.py").read_text(encoding="utf-8")
     assert "| GET | `/api/frames/{frame_id}/image` |" in contract
     assert '"image_url": "/api/frames/20261103T193012-0042/image",' in contract

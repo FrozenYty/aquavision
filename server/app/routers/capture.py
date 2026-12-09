@@ -413,7 +413,7 @@ def _write(
 
     `data/frames/<site>/<YYYYMMDD>/<session>/<frame_id>` - the same layout `vision/capture.py` writes. This
     function used to drop the site and the session and file everything under the day, which made the stored
-    path disagree with `docs/design/data-model-en.md` §5 and put thousands of frames from different sessions in one
+    path disagree with `docs/spec/data-model-en.md` §5 and put thousands of frames from different sessions in one
     folder.
 
     `day` is the frame's `captured_at` in the configured zone, the same basis `_next_frame_id` gives the

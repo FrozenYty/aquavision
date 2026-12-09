@@ -27,7 +27,7 @@ pins are declared in `config.h`; the panel is `P3-17`'s to put on the bench.
 | `src/config.h` | pins, timings, I2C addresses | a wire moves, or a period feels wrong |
 | `src/rig_state.h` | what the rig knows: screen, score, reason, frame count, fault, link | a new value has to be remembered |
 | `src/screen.cpp` | the OLED's 128×64 layout, one function per state | the screen should look different |
-| `src/presentation.cpp` | the third machine: which face both screens draw, and what "waiting for a PC" means | a state, an event or a face changes (`docs/rig/rig-state-machine-en.md` §11) |
+| `src/presentation.cpp` | the third machine: which face both screens draw, and what "waiting for a PC" means | a state, an event or a face changes (`docs/spec/rig-state-machine-en.md` §11) |
 | `src/protocol.cpp` | the serial grammar | the PC and the board must say something new |
 | `src/main.cpp` | the loop, the button, the display's faces, and the timer that multiplexes them | almost never |
 
@@ -39,7 +39,7 @@ about pixels.
 
 ## Build and flash
 
-Two environments, one per wire (`docs/rig/rig-transport-en.md` §11): `rig-serial` is the cable and the bench,
+Two environments, one per wire (`docs/spec/rig-transport-en.md` §11): `rig-serial` is the cable and the bench,
 `rig-ble` is the finished rig and writes nothing to the UART.
 
 ```
@@ -131,7 +131,7 @@ hollow mark were indistinguishable; at radius 2 the animation reads.
 
 **At power-up, with no central attached, the OLED shows the house status face with the headline `WAITING`,
 and nothing moves.** That is the `Pairing` face of the presentation layer
-(`docs/rig/rig-state-machine-en.md` §11): the rig has no PC yet and nothing is wrong. `WAITING` is drawn by the
+(`docs/spec/rig-state-machine-en.md` §11): the rig has no PC yet and nothing is wrong. `WAITING` is drawn by the
 same `drawStatusFace` as `RADIO FAULT` - same inverted box, same `AQUAVISION` header, same baselines, same
 body line, and the same Helvetica bold 12 title - because the twelve-cell progress row it replaced implied an
 amount of progress that does not exist, and a misleading indicator is worse than none. **The title is
@@ -214,7 +214,7 @@ notifications cannot hear `EVT TRIGGER`, so treating it as a PC would let a pres
 receives and report `NO REPLY` four seconds later about a PC that never heard the trigger. Keying `Live` on
 `Streaming` puts that window in `Pairing`, where the refusal is **visible** - `WAITING` and `APP` are what
 the operator is looking at - and it is why the acceptance condition and the face condition are deliberately
-one condition, `presentation::state() == Live` (`docs/rig/rig-state-machine-en.md` §11 rule 7). A subscriber
+one condition, `presentation::state() == Live` (`docs/spec/rig-state-machine-en.md` §11 rule 7). A subscriber
 that has gone quiet is a different fact: it is `Live` and captures, and `Err1` reports a silence that has
 lasted four seconds.
 
@@ -222,7 +222,7 @@ lasted four seconds.
 not got a message out simply sits on `WAITING` with `APP` turning. That is honest - nobody is listening yet -
 and `Err4` is reserved for a stack that refused to start, which is its only cause. The cost is that a
 permanently mute radio is invisible on the glass, which is acceptable only because it is written down
-(`docs/rig/rig-state-machine-en.md` §11 rule 14).
+(`docs/spec/rig-state-machine-en.md` §11 rule 14).
 
 **`READY` is a one-way marquee.** Digits 1, 2, 3, 4 and straight back to 1, half a second at each position:
 two seconds a cycle, no dark frame, and never more than one dash lit. **The wrap is deliberate** - the dash
@@ -241,7 +241,7 @@ for if you see it - look for the state bug. **`Err4` is the `rig-ble` build's co
 start, and that is its only cause**: the old second cause - five rude disconnects inside a minute - is
 deleted, because noticing a rude disconnect takes the link supervision timeout (about twenty seconds) so
 five never fit the window, and because the cause is usually the far end's radio or the distance while `Fault`
-is left only by a power cycle (`docs/rig/rig-transport-en.md` §5 rule 5). A link that keeps dropping is answered
+is left only by a power cycle (`docs/spec/rig-transport-en.md` §5 rule 5). A link that keeps dropping is answered
 by `Advertising` and `WAITING` - the rig keeps trying - and the judgement that a particular link is not
 working belongs to the PC, which has an attempt budget. The OLED has no code face, so on `Err4` it
 draws `RADIO FAULT` and `REFLASH RIG-SERIAL` itself, and its body line reads `NO LINK TO PC` instead of
@@ -268,7 +268,7 @@ has gone quiet is not "nobody". That is why those events are reported on the wir
 acted on in the next loop pass**, after a possible full-frame OLED send of about 25 ms; that latency is
 accepted and the loop is not reordered for it, because 25 ms is far inside the debounce window and moving the
 button ahead of the link and the verdict timer would trade a visible delay for a real ordering bug
-(`docs/rig/rig-state-machine-en.md` §11 rule 15).
+(`docs/spec/rig-state-machine-en.md` §11 rule 15).
 
 **A fault outranks the screen, and an unknown score is never a zero.** A fault window covers the panel while
 the screen underneath moves, so a verdict that arrives inside one loses its arrival sweep - the 250 ms has
@@ -332,12 +332,12 @@ cause (`server/app/rig/protocol.py`), and the rig also stores it for any token i
 **A new subscription is a new conversation, so the input is flushed.** On BLE the carrier drops its rx ring
 when notifications are enabled and the parser drops any half-received line, because a partial line left by
 the previous session must not be completed by the next session's first write into a command nobody sent
-(`docs/rig/rig-state-machine-en.md` §11 rule 8).
+(`docs/spec/rig-state-machine-en.md` §11 rule 8).
 
 **The PC half now exists** (`server/app/rig/`, P2-17): the server opens the port, sends `CMD PING`
 every two seconds, turns `EVT TRIGGER` into a capture and a `CMD RESULT`, and logs every screen change the
 rig reports. Its own state machine and the reason a failed capture sends *nothing* - the rig's timeout
-then says `NO REPLY`, which is true - are in `docs/rig/rig-state-machine-en.md` §9.
+then says `NO REPLY`, which is true - are in `docs/spec/rig-state-machine-en.md` §9.
 
 **The PC owns the link, and silence means it is quiet.** The rig cannot see whether the USB cable is
 plugged in - it talks UART through a bridge chip and has no carrier signal - so liveness is a protocol
@@ -350,7 +350,7 @@ it was on, and the button keeps working. `rig::invariantHolds` watches the verdi
 capture in flight carries none, a verdict face carries one - and reports `EVT INVARIANT` if that is ever
 broken.
 
-**`rig-ble` is the exception, and it is the presentation layer's job** (`docs/rig/rig-state-machine-en.md`
+**`rig-ble` is the exception, and it is the presentation layer's job** (`docs/spec/rig-state-machine-en.md`
 §11). With no central attached the panel draws `APP` with its fourth digit rotating and the OLED says
 `WAITING`, because a radio really can tell that nobody has arrived. A central that attaches and then goes
 silent stays on the rig's own screen: a quiet peer is not a fault, so there is no link face left to draw.
@@ -359,7 +359,7 @@ The presentation layer decides which face is shown; it does not change what the 
 **A verdict is the answer to a capture, so it is only accepted while one is in flight.** A RESULT in any
 other state is dropped, reported as `EVT STRAY RESULT` and shown as the fault window `Err2`; the PC is told
 rather than left believing the rig took it. The rules behind that, and every state/event pair, are in
-`docs/rig/rig-state-machine-en.md`.
+`docs/spec/rig-state-machine-en.md`.
 
 ## What the arrival board settled
 

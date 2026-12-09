@@ -1,4 +1,4 @@
-"""The PC end of the rig link over BLE (docs/rig/rig-transport-en.md, P3-38).
+"""The PC end of the rig link over BLE (docs/spec/rig-transport-en.md, P3-38).
 
 The rig has two state machines and this module is the second one on this side of the wire. `rig/link.py`
 owns the conversation - the keepalive, the parser, `Alive`/`Gone` - and never learns which carrier it is

@@ -17,9 +17,9 @@
 | 层级 | 覆盖什么 | 所属文档 | 怎么跑 |
 |---|---|---|---|
 | 单元 | 质量评分、坐标换算、阈值逻辑、去重、统计 | `docs/quality/test-plan-zh.md` 第一节 | `pytest`，`tests/` 下 74 个文件 |
-| 接口 | 封装、错误码、权限、分页、真实路由 | `docs/quality/test-plan-zh.md` 第一节与 `docs/design/api-contract-zh.md` | `pytest`，用 starlette 的测试客户端 |
+| 接口 | 封装、错误码、权限、分页、真实路由 | `docs/quality/test-plan-zh.md` 第一节与 `docs/spec/api-contract-zh.md` | `pytest`，用 starlette 的测试客户端 |
 | 文档 | 双语成对文档、计划的规则、进度日志、可移植路径、ADR 索引、验收覆盖、缺陷证据、前端体积预算 | `docs/quality/test-plan-zh.md` 第五节与 `CONTRIBUTING.md` | 十个 `scripts/check-*.py`，全部接进 CI |
-| Node 页面套件 | 纯页面函数：画布撤销、CSV、统计视图、报告预览、页面故障、键盘、选点、运行时长 | `docs/quality/test-plan-zh.md` 第一节与 `docs/design/design-zh.md` | `node tests/*.mjs`，由 pytest 唤起 |
+| Node 页面套件 | 纯页面函数：画布撤销、CSV、统计视图、报告预览、页面故障、键盘、选点、运行时长 | `docs/quality/test-plan-zh.md` 第一节与 `docs/spec/design-zh.md` | `node tests/*.mjs`，由 pytest 唤起 |
 | 人工 | 需要硬件、工作台、部署机、训练运行或彩排装置的用例 | `docs/quality/test-cases-zh.md` 第三节 | 由人对着已播种的数据库执行 |
 
 ## 三、实际执行了什么
@@ -94,7 +94,7 @@
 |---|---|---|---|
 | TC-AUTH-02 | AC-01 | 读已播种数据库的 `password_hash` 与 `salt` 两列；没有测试比较两个哈希 | 答辩用的运行记录，附查询输出 |
 | TC-ACC-01 | AC-03 | 停用账号、再登录、再查历史；没有测试用 `0` 调状态接口 | 同一份运行记录 |
-| TC-AUD-02 | AC-04 | 走查 `docs/design/api-contract-zh.md` 的 50 个操作，确认没有一条删日志行 | 接口走查记录，与验收清单一起归档 |
+| TC-AUD-02 | AC-04 | 走查 `docs/spec/api-contract-zh.md` 的 50 个操作，确认没有一条删日志行 | 接口走查记录，与验收清单一起归档 |
 | TC-CAP-06 | AC-07 | 需要相机拍出一帧失焦画面；分数与判定那一半已有测试 | 工作台的采集插图，随彩排记录归档 |
 | TC-DET-01 | AC-10 | 在部署机上用秒表量三秒 | 部署机的运行日志，归 `P4-04` |
 | TC-DET-04 | AC-12 | 对同一帧用两个阈值各跑一次加载好的模型 | 部署机的运行日志 |

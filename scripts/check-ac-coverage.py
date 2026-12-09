@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRS = ROOT / "docs" / "requirements" / "srs-en.md"
+SRS = ROOT / "docs" / "spec" / "srs-en.md"
 PLAN = ROOT / "PLAN.md"
 
 #: An acceptance row in the SRS: `| AC-01 | Module | Function | ... |`.

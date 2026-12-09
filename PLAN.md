@@ -79,7 +79,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - **`POST /api/compare/frames/{id}` moved out of this task.** It needs *two registered model
         versions loaded at once*, which cannot exist before the improved models do; keeping it here
         would have made P1-02 unclosable until P4. It is now `P4-10`
-      - the acceptance list for what remains is `docs/operations/handover-en.md` §2.1
+      - the acceptance list for what remains is `docs/delivery/handover-en.md` §2.1
 - [x] **P1-03** Capture module: open device, lock exposure, grab, score, persist · @FrozenYty · done
       when 20 frames are captured and file, score and `frame_id` all agree
       - verified on the arrival camera 11-10: 20 frames captured, and the run closed by confirming
@@ -885,7 +885,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       in response to light** - hand, white paper at 2 cm, a dark corner, air and water all read the same -
       while the vendor states the part has no register map and published none. What replaced it is the panel
       feature it never was: **the four-digit seven-segment display**, segments A-G on GPIO 3 and 13-18 with
-      its commons on 5, 6, 7 and 10 (`config.h`, `docs/rig/rig-state-machine-en.md` §10); the ten-lamp bar that
+      its commons on 5, 6, 7 and 10 (`config.h`, `docs/spec/rig-state-machine-en.md` §10); the ten-lamp bar that
       stood in for it earlier the same day never shipped.
       - `EVT TURBIDITY`, `CMD TREAD` and `CMD TDUMP` left the firmware with the sensor in 1.12, along with
         the two probe scripts (`scripts/test_turbidity.py`, `tests/test_turbidity_probe.py`), and both
@@ -909,8 +909,8 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         the link is established before the demonstration and held by the existing two-second keepalive
       - the fallback is a build target, not a paragraph: `rig-serial` stays, so a misbehaving radio costs
         thirty seconds and one cable rather than the demonstration
-      - **the design is in the repository, and the decision with it (11-15):** `docs/rig/rig-transport-en.md` and
-        `docs/rig/rig-transport-zh.md` carry the BLE layer on both ends, both transition matrices, the timings with
+      - **the design is in the repository, and the decision with it (11-15):** `docs/spec/rig-transport-en.md` and
+        `docs/spec/rig-transport-zh.md` carry the BLE layer on both ends, both transition matrices, the timings with
         each one marked measured or assumed, and the failure faces including **`Err4` for a radio that did not
         start** - distinguishable from `Err0`, because a dead radio is not fixed by waiting for the link.
         **ADR 0016** records why the rig goes cable-free over BLE and why `rig-serial` is kept rather than
@@ -1029,7 +1029,7 @@ minute rather than a meeting:
         start-up.
       - **major: `request_id` is returned but never logged.** `server/app/envelope.py` carries it in
         every response and `server/app/main.py` in `X-Request-Id`, but no log record contains it,
-        although `docs/design/api-contract-en.md` §1 says it is echoed in server logs
+        although `docs/spec/api-contract-en.md` §1 says it is echoed in server logs
         **closed 11-27:** a logging filter puts it on every record;
         `tests/test_request_id_logging.py` pins the filter and its install site.
       - **major: every validation failure is reported as a missing parameter.** `server/app/main.py`'s
@@ -1152,7 +1152,7 @@ minute rather than a meeting:
       - the second run reuses E0's recorded configuration, so it is one repeat rather than a new
         experiment: a seed change with everything else pinned is what this measures
       - **measured 12-08: not met.** E0 / E0-repeat differ by 0.64 % (mAP@0.5), **1.27 %**
-        (mAP@0.5:0.95), **2.07 %** (mean recall) and **10.0 %** (FPS); `docs/reports/training-report-en.md`
+        (mAP@0.5:0.95), **2.07 %** (mean recall) and **10.0 %** (FPS); `docs/quality/training-report-en.md`
         §6 carries the table. Both rows are recorded; the task stays open.
 - [x] **P4-09** Submission package · @FrozenYty · **delivered 11-29**: the package is in the project's
       private companion repository, under `submissions/2026-11-29-final/`, and its `MANIFEST.md` names the

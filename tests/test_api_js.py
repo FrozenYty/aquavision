@@ -3,7 +3,7 @@
 The frontend once marked twenty calls as "provisional" while the contract grew to cover every one of
 them; the comments went on telling readers the routes did not exist. These checks keep both halves of
 the claim true: no such marker comes back, and every function the module exports names a route that
-docs/design/api-contract-en.md §6 actually lists. The reverse is not required — a few contract routes have no
+docs/spec/api-contract-en.md §6 actually lists. The reverse is not required — a few contract routes have no
 caller in the browser yet, and inventing one to satisfy a test would be worse than the gap.
 """
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 API_JS = ROOT / "web" / "static" / "js" / "api.js"
-CONTRACT = ROOT / "docs" / "design" / "api-contract-en.md"
+CONTRACT = ROOT / "docs" / "spec" / "api-contract-en.md"
 
 EXPORTED_ARROW = re.compile(r"export const (\w+) = \([^)]*\) =>")
 EXPORTED_CALL = re.compile(

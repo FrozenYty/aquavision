@@ -99,7 +99,7 @@ tests/
 | 识别 | 按需：`POST /api/detect/frames/{id}` 单帧、批量任务由工作线程池执行、实时 socket 按 `detect_interval_ms` 推理 | 实时 socket 让抓帧与推理各按自己的节奏走；见 ADR 0003 |
 | 批量任务 | 固定线程池，2 个工作线程 | 不引 Celery 与 Redis，任务状态存 PostgreSQL |
 | 接口 | 同步 `def` 处理函数由 FastAPI 线程池执行，另有一个 WebSocket 路由 | 提供 REST；`/ws/capture` 按 api-contract 第七节推送实时画面，轮询只是 socket 无法提供时的兜底 |
-| 装置链路 | 一个读线程加一个保活线程，仅在设置了 `AV_RIG_PORT` 或 `AV_RIG_TRANSPORT=ble` 时启动 | 板子是可选的；没有板子的机器不是「降级状态」。链路的状态与保活规则见 `docs/rig/rig-state-machine-zh.md` 第九节；两种物理载体见 `docs/rig/rig-transport-zh.md` |
+| 装置链路 | 一个读线程加一个保活线程，仅在设置了 `AV_RIG_PORT` 或 `AV_RIG_TRANSPORT=ble` 时启动 | 板子是可选的；没有板子的机器不是「降级状态」。链路的状态与保活规则见 `docs/spec/rig-state-machine-zh.md` 第九节；两种物理载体见 `docs/spec/rig-transport-zh.md` |
 
 **识别频率与显示帧率不同，这一点只在实时 socket 上成立。** 页面在 `start` 消息里给出帧率
 （客户端为 10 fps）与识别间隔（`detect_interval_ms`，默认 300 ms）；抓帧持续进行，推理在线程池里跑，

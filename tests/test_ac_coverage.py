@@ -105,7 +105,7 @@ def test_a_claim_for_an_item_that_does_not_exist_is_reported() -> None:
 def test_the_repository_is_covered() -> None:
     """The real documents, so the check cannot rot into something that only passes on fixtures."""
     found = check.analyse(
-        (REPO / "docs" / "requirements" / "srs-en.md").read_text(encoding="utf-8"),
+        (REPO / "docs" / "spec" / "srs-en.md").read_text(encoding="utf-8"),
         (REPO / "PLAN.md").read_text(encoding="utf-8"),
         exists=lambda path: (REPO / path).is_file(),
     )

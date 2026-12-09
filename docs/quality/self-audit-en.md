@@ -12,7 +12,7 @@ basis instead of a rubric that does not exist, and says so rather than inventing
 
 | Criterion set | Where it is written | What "evidence" means here |
 |---|---|---|
-| The 36 acceptance items | `docs/requirements/srs-en.md` Table 8-1 | a test that fails if the item stops holding, a document section, or a minute of the demo |
+| The 36 acceptance items | `docs/spec/srs-en.md` Table 8-1 | a test that fails if the item stops holding, a document section, or a minute of the demo |
 | The submission deliverables | §3 of this page | the file that exists, or the command that produces it |
 
 A row without evidence is a defect, not an argument. That is P4-16's rule and it survives the change of

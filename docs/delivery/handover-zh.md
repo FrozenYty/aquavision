@@ -95,7 +95,7 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 
 `P2-07` 已交付：`tests/test_api_skeleton.py` 断言封装、守卫以及 P0 每条路由返回载荷的文档形状；
 `tests/test_api_js.py` 在客户端一侧对照契约检查导出函数。整套测试只用 SQLite，不需要数据库服务器。
-**两个测试都不许削弱。** 背后的规则：测的是 `docs/design/api-contract-en.md` 里本项目的承诺，不是框架。
+**两个测试都不许削弱。** 背后的规则：测的是 `docs/spec/api-contract-en.md` 里本项目的承诺，不是框架。
 
 ## 三、给孙健恒：界面
 
@@ -105,7 +105,7 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 ### 3.1 让 `api.js` 说真话（任务 `P2-10`）
 
 客户端对契约是诚实的：`api.js` 里没有任何 `provisional` 标记，每个导出函数都能在
-`docs/design/api-contract-en.md` §6 找到对应路由，任何一条不再成立时 `tests/test_api_js.py` 都会失败。
+`docs/spec/api-contract-en.md` §6 找到对应路由，任何一条不再成立时 `tests/test_api_js.py` 都会失败。
 仍有三条契约路由没有前端调用方（`auth/me`、`tasks/{id}`、`detect/frames`）——
 它们列在那里是给后端的，不要去编造调用；`compare/frames` 已在结果详情页有了调用方（`P4-10`）。
 
@@ -151,7 +151,7 @@ ultralytics 的机器上真跑一遍权重。权重这一环已经解决，但 `
 |---|---|
 | 每个原型界面都覆盖到 | `web/templates/` 里的每个文件都在矩阵里作为「大分类」出现 |
 | 图片是真的 | `docs/images/traceability/` 下引用的每个路径都存在于仓库 |
-| 需求编号是真的 | 引用到的每个 `FR-Mx-xx` 都能在 `docs/requirements/srs-en.md` 表 3-1 找到 |
+| 需求编号是真的 | 引用到的每个 `FR-Mx-xx` 都能在 `docs/spec/srs-en.md` 表 3-1 找到 |
 | 读者能跟着走 | 没看过这个应用的人，能照着截图找到三个指定元素 |
 
 ### 3.7 一个页面只有一个名字（任务 `P2-18`）
@@ -171,7 +171,7 @@ SRS 与矩阵都使用它：
 
 ### 3.8 文案审阅
 
-`docs/historical/copy-review-zh.md` 记录这些发现。三条优先项与 P2-18 那一批都已关闭——侧栏分组名、统计副标题、
+`docs/archive/copy-review-zh.md` 记录这些发现。三条优先项与 P2-18 那一批都已关闭——侧栏分组名、统计副标题、
 看板 KPI 前缀——每项决定记在该文档 §6。剩下的只是 §4 里列出的可做可不做的打磨。
 
 ## 四、每条交接都要过的关

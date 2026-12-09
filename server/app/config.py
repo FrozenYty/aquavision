@@ -53,7 +53,7 @@ class Settings(BaseSettings):
     # is the normal case for everyone who is not at the rig.
     rig_port: str = Field(default="", validation_alias="AV_RIG_PORT")
     rig_baud: int = Field(default=115200, validation_alias="AV_RIG_BAUD")
-    #: Which wire carries the rig link (ADR 0016, docs/rig/rig-transport-en.md §11): `serial` over the cable, or
+    #: Which wire carries the rig link (ADR 0016, docs/spec/rig-transport-en.md §11): `serial` over the cable, or
     #: `ble` for the finished rig, which is found by its advertised name and needs no port. Named rather
     #: than a boolean so a third carrier is one value and not a second flag nobody remembers.
     rig_transport: Literal["serial", "ble"] = Field(

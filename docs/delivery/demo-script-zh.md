@@ -3,7 +3,7 @@
 > 本文为 `demo-script-en.md` 的中文对照版，以英文版为准。
 > 维护人：@IkeaFyj · 重审时机：彩排改动了某个步骤、某个页面、某个问题或某张幻灯片时
 
-一次受评演示，八分钟，一次故障注入，十个答案。第 4 节的时间是累计时间：彩排对着它计时，某一步晚了，算这份脚本或系统的缺陷，不算现场的问题。三次彩排由 `PLAN.md` P4-07 负责；现场用品与房间布置看 `docs/operations/demo-kit-card-zh.md`；命令看 `docs/operations/runbook-zh.md`；演示之后能声明什么看 `docs/quality/test-cases-zh.md`。本页不新增任何命令、不新增任何用品——它只说用这些东西时该说什么。
+一次受评演示，八分钟，一次故障注入，十个答案。第 4 节的时间是累计时间：彩排对着它计时，某一步晚了，算这份脚本或系统的缺陷，不算现场的问题。三次彩排由 `PLAN.md` P4-07 负责；现场用品与房间布置看 `docs/delivery/demo-kit-card-zh.md`；命令看 `docs/delivery/runbook-zh.md`；演示之后能声明什么看 `docs/quality/test-cases-zh.md`。本页不新增任何命令、不新增任何用品——它只说用这些东西时该说什么。
 
 ## 一、唯一一条规则
 
@@ -13,13 +13,13 @@
 
 | 时刻 | 做什么 | 依据 |
 |---|---|---|
-| −10:00 | 拿笔按清单逐行打勾，不凭记忆 | `docs/operations/demo-kit-card-zh.md` 第一至三节 |
-| −8:00 | 离线数据库副本恢复完毕，能打开一帧 | 用品卡第三节；`docs/operations/runbook-zh.md` 第五节 |
+| −10:00 | 拿笔按清单逐行打勾，不凭记忆 | `docs/delivery/demo-kit-card-zh.md` 第一至三节 |
+| −8:00 | 离线数据库副本恢复完毕，能打开一帧 | 用品卡第三节；`docs/delivery/runbook-zh.md` 第五节 |
 | −7:00 | 摄像头在当前枚举到的 USB 索引可用（1920×1080、5 fps），镜头侧偏振片已装好 | `python scripts/probe_exposure.py --index N`（采购文档第 3 节：索引会变） |
-| −6:00 | 在仓库根目录启动服务 | `docs/operations/runbook-zh.md` 第三节 |
+| −6:00 | 在仓库根目录启动服务 | `docs/delivery/runbook-zh.md` 第三节 |
 | −5:00 | 关无线、100 % 缩放、演示分辨率、控制台无报错 | `PLAN.md` P4-19 |
 | −4:00 | 演示要用的每一页都打开过一次并已登录 | `PLAN.md` P4-14 |
-| −3:00 | 台灯走 USB，留一个空插座，备用线贴在桌边 | `docs/operations/demo-kit-card-zh.md` 第二节 |
+| −3:00 | 台灯走 USB，留一个空插座，备用线贴在桌边 | `docs/delivery/demo-kit-card-zh.md` 第二节 |
 | −1:00 | 手机收起来；脚本和用品卡放在桌上；计时开始 | 本页 |
 
 ## 三、分钟预算
@@ -74,19 +74,19 @@
 
 ### 问题一——为什么用 BLE 而不是 Wi-Fi？
 
-现场能拿到的网络是校园网，要么 WPA2-Enterprise，要么网页认证，ESP32 两种都进不去：前者要 802.1X 客户端、身份、证书和对时的时钟，后者要浏览器。BLE 不要网络、不要 SSID、不要密码，串口版本又保留为退路，所以射频坏了只损失一根线，不损失演示。依据：`docs/adr/0016-rig-cable-free-over-ble.md` 的 Context 与 Decision 两节；`docs/adr/0017-drop-storm-and-err0-retired.md`；`docs/rig/rig-transport-zh.md`；`tests/test_rig_ble.py`、`tests/test_rig_link.py`。
+现场能拿到的网络是校园网，要么 WPA2-Enterprise，要么网页认证，ESP32 两种都进不去：前者要 802.1X 客户端、身份、证书和对时的时钟，后者要浏览器。BLE 不要网络、不要 SSID、不要密码，串口版本又保留为退路，所以射频坏了只损失一根线，不损失演示。依据：`docs/adr/0016-rig-cable-free-over-ble.md` 的 Context 与 Decision 两节；`docs/adr/0017-drop-storm-and-err0-retired.md`；`docs/spec/rig-transport-zh.md`；`tests/test_rig_ble.py`、`tests/test_rig_link.py`。
 
 ### 问题二——为什么用 Markdown 而不是 Word 或 PDF？
 
-仓库里的文档和系统生成的巡检报告都是 Markdown；SRS 第 7.3 节里的 Word、PDF、Excel 是交给指导教师时的转换目标，没被要求就不转换，所以只保留一份，而不是两份互相过期（SRS 第 7.3 节与变更记录 V1.6）。下载接口返回的就是已存储的 Markdown，评委打开的那份，正是核对过数字的那份。依据：`docs/requirements/srs-zh.md` 第 7.3 节；`docs/design/api-contract-zh.md` 的 `GET /api/reports/{report_code}/file`；`tests/test_reports_route.py`。
+仓库里的文档和系统生成的巡检报告都是 Markdown；SRS 第 7.3 节里的 Word、PDF、Excel 是交给指导教师时的转换目标，没被要求就不转换，所以只保留一份，而不是两份互相过期（SRS 第 7.3 节与变更记录 V1.6）。下载接口返回的就是已存储的 Markdown，评委打开的那份，正是核对过数字的那份。依据：`docs/spec/srs-zh.md` 第 7.3 节；`docs/spec/api-contract-zh.md` 的 `GET /api/reports/{report_code}/file`；`tests/test_reports_route.py`。
 
 ### 问题三——为什么 SQLite 和 PostgreSQL 都要？
 
-SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite 是零安装的默认值，让一次克隆和 CI 不需要数据库服务也能跑，两者之间只由 `DB_DSN` 一个开关切换（`docs/design/architecture-zh.md` 第七、八节）。表只有一份 SQLAlchemy 声明，schema 不写两遍；方言的代价记在它真正咬人的地方——SQLite 没有行锁，所以任务的帧在 `detect_task_item` 里分配（ADR 0012）。依据：`docs/design/architecture-zh.md` 第七、八节；`docs/operations/runbook-zh.md` 第三、五节；`docs/adr/0012-detect-task-items.md`；`docs/quality/test-plan-zh.md` 第四节。
+SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite 是零安装的默认值，让一次克隆和 CI 不需要数据库服务也能跑，两者之间只由 `DB_DSN` 一个开关切换（`docs/spec/architecture-zh.md` 第七、八节）。表只有一份 SQLAlchemy 声明，schema 不写两遍；方言的代价记在它真正咬人的地方——SQLite 没有行锁，所以任务的帧在 `detect_task_item` 里分配（ADR 0012）。依据：`docs/spec/architecture-zh.md` 第七、八节；`docs/delivery/runbook-zh.md` 第三、五节；`docs/adr/0012-detect-task-items.md`；`docs/quality/test-plan-zh.md` 第四节。
 
 ### 问题四——一帧的“哪一天”怎么定？
 
-所有日历问题——帧号里的日期、`frames/<site>/<YYYYMMDD>/` 目录、日期筛选、统计分桶、报告周期、留存年龄——都由同一个配置时区回答：`AV_TIMEZONE`，默认 `Asia/Shanghai`；数据库存 UTC（ADR 0014）。北京时间凌晨 3 点的一帧，在 UTC 里属于前一天，在本地属于它自己那天；算术只由 `server/app/timebase.py` 一个模块负责。它替掉的边界 bug 和两条互相矛盾的查询都写在 ADR 里。依据：`docs/adr/0014-the-time-basis.md`；`docs/operations/runbook-zh.md` 第十节；`tests/test_time_basis.py`、`tests/test_stats_windows.py`、`tests/test_report_dashboard_agree.py`。
+所有日历问题——帧号里的日期、`frames/<site>/<YYYYMMDD>/` 目录、日期筛选、统计分桶、报告周期、留存年龄——都由同一个配置时区回答：`AV_TIMEZONE`，默认 `Asia/Shanghai`；数据库存 UTC（ADR 0014）。北京时间凌晨 3 点的一帧，在 UTC 里属于前一天，在本地属于它自己那天；算术只由 `server/app/timebase.py` 一个模块负责。它替掉的边界 bug 和两条互相矛盾的查询都写在 ADR 里。依据：`docs/adr/0014-the-time-basis.md`；`docs/delivery/runbook-zh.md` 第十节；`tests/test_time_basis.py`、`tests/test_stats_windows.py`、`tests/test_report_dashboard_agree.py`。
 
 ### 问题五——模型加载不了会怎样？
 
@@ -94,11 +94,11 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ### 问题六——为什么是四个类别？
 
-海参、海胆、扇贝是海洋牧场的经济物种，海星是扇贝的主要敌害；四类在 DUO 里都有标注，所以标签可以直接复用（SRS 第 3.5 节）。海洋垃圾类在 V1.3 中被删掉：没有公开标签，自有数据也支撑不起一条独立的指标。依据：`docs/requirements/srs-zh.md` 第 2.6 与 3.5 节、变更记录 V1.3；`scripts/prepare_dataset.py`；`tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`。
+海参、海胆、扇贝是海洋牧场的经济物种，海星是扇贝的主要敌害；四类在 DUO 里都有标注，所以标签可以直接复用（SRS 第 3.5 节）。海洋垃圾类在 V1.3 中被删掉：没有公开标签，自有数据也支撑不起一条独立的指标。依据：`docs/spec/srs-zh.md` 第 2.6 与 3.5 节、变更记录 V1.3；`scripts/prepare_dataset.py`；`tests/test_detect_real.py::test_the_loader_refuses_a_model_whose_class_order_disagrees`。
 
 ### 问题七——质量分怎么算，为什么是 60？
 
-清晰度（拉普拉斯方差）、亮度（均值）、色偏（通道均值差）按 0.5、0.3、0.2 加权成 0–100 分；低于及格线就只入库、不进队列，采集页把三项分量都画出来（SRS FR-M2-03 表 3-8）。60 是 SRS 定的策略数字，不是调出来的：它是 `server/app/config.py` 里的默认值，以 `quality_threshold` 暴露，范围 0–100，在采一帧时读取，所以运维改了，下一帧就生效（`docs/operations/runbook-zh.md` 第十节）。依据：`server/app/vision/quality.py`；`docs/requirements/srs-zh.md` 表 3-8；`tests/test_capture.py::test_flat_frame_is_a_retake`；`tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`。
+清晰度（拉普拉斯方差）、亮度（均值）、色偏（通道均值差）按 0.5、0.3、0.2 加权成 0–100 分；低于及格线就只入库、不进队列，采集页把三项分量都画出来（SRS FR-M2-03 表 3-8）。60 是 SRS 定的策略数字，不是调出来的：它是 `server/app/config.py` 里的默认值，以 `quality_threshold` 暴露，范围 0–100，在采一帧时读取，所以运维改了，下一帧就生效（`docs/delivery/runbook-zh.md` 第十节）。依据：`server/app/vision/quality.py`；`docs/spec/srs-zh.md` 表 3-8；`tests/test_capture.py::test_flat_frame_is_a_retake`；`tests/test_params_live.py::test_the_capture_verdict_uses_the_threshold_in_force`。
 
 ### 问题八——有什么没做？
 
@@ -110,7 +110,7 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ### 问题十——现场摄像头或装置坏了怎么办？
 
-和第 5 节是同一个预案：页面说明实时连接已断、已改为轮询，线插回去，会话重启；摄像头若没有重新枚举，就用录制帧路径 `scripts/demo.py` 打印同一条切片。装置保留了 `rig-serial` 版本，只要一根线、不要射频，所以 BLE 出问题损失三十秒和一根备用线，不损失演示（ADR 0016、ADR 0017）。自动回退现在是成立的（`P3-12`）：socket 断开后页面会继续轮询该会话的最新帧，并如实显示这一状态；主持人点那两下只是为了把摄像头带回来。依据：`PLAN.md` 的 P4 风险表和 P3-12；`docs/operations/runbook-zh.md` 第九节；`scripts/demo.py`；`docs/adr/0016-rig-cable-free-over-ble.md`；`tests/test_rig_link.py`。
+和第 5 节是同一个预案：页面说明实时连接已断、已改为轮询，线插回去，会话重启；摄像头若没有重新枚举，就用录制帧路径 `scripts/demo.py` 打印同一条切片。装置保留了 `rig-serial` 版本，只要一根线、不要射频，所以 BLE 出问题损失三十秒和一根备用线，不损失演示（ADR 0016、ADR 0017）。自动回退现在是成立的（`P3-12`）：socket 断开后页面会继续轮询该会话的最新帧，并如实显示这一状态；主持人点那两下只是为了把摄像头带回来。依据：`PLAN.md` 的 P4 风险表和 P3-12；`docs/delivery/runbook-zh.md` 第九节；`scripts/demo.py`；`docs/adr/0016-rig-cable-free-over-ble.md`；`tests/test_rig_link.py`。
 
 ## 七、幻灯片提纲
 
@@ -118,8 +118,8 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 |---|---|---|---|
 | 1 | 封面 | 一张缸内照片，变成可复核、可计数、可下载的报告 | `docs/figures/traceability/p02-home.png` |
 | 2 | 问题 | 人眼计数无法审计，只靠检测器又不可信 | SRS 第 1.2 与 2.3 节 |
-| 3 | 四个类别 | 三种经济物种和它们的敌害，DUO 里已有标注 | `docs/requirements/srs-zh.md` 第 3.5 节 |
-| 4 | 架构 | 浏览器、FastAPI、一个 worker、SQLite 或 PostgreSQL、USB 摄像头、可选 BLE 装置 | `docs/design/architecture-zh.md` 第 2 节图 |
+| 3 | 四个类别 | 三种经济物种和它们的敌害，DUO 里已有标注 | `docs/spec/srs-zh.md` 第 3.5 节 |
+| 4 | 架构 | 浏览器、FastAPI、一个 worker、SQLite 或 PostgreSQL、USB 摄像头、可选 BLE 装置 | `docs/spec/architecture-zh.md` 第 2 节图 |
 | 5 | 采集 | 先打分再计数；低于 60 只入库、不进队列 | `docs/figures/traceability/p03-capture.png`；演示 1:35 |
 | 6 | 识别 | 模型画框；没有模型就是 501，绝不编框 | `p06-result-detail.png`；`test_detection_without_weights_says_why` |
 | 7 | 复核 | 纠正是带前后值日志的新版本，不是覆盖 | `p07-review.png`；`tests/test_review_versions.py` |
@@ -133,8 +133,8 @@ SRS 第 2.5 节给单台 Linux 部署服务器定的是 PostgreSQL 14；SQLite �
 
 ## 八、这份脚本不负责什么
 
-- 用品清单、房间布置顺序、到场检查：`docs/operations/demo-kit-card-zh.md`。
-- 命令与恢复步骤：`docs/operations/runbook-zh.md`。
+- 用品清单、房间布置顺序、到场检查：`docs/delivery/demo-kit-card-zh.md`。
+- 命令与恢复步骤：`docs/delivery/runbook-zh.md`。
 - 证明了什么、一条用例怎么跑：`docs/quality/test-cases-zh.md`。
 - 三次彩排、八分钟上限、注入故障：`PLAN.md` P4-07。
 - 五页的练法、浏览器配置、离线检查：`PLAN.md` P4-14 与 P4-19。

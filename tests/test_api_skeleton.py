@@ -1,7 +1,7 @@
 """The HTTP skeleton: the envelope, the guards, and the route set (P1-02).
 
 The first test is the one that matters most — it compares the mounted operations against
-`docs/design/api-contract-en.md`, so the contract stays the list of routes rather than a document that
+`docs/spec/api-contract-en.md`, so the contract stays the list of routes rather than a document that
 describes an older system. The rest check behaviour that the frontend depends on: an envelope on
 every response, a token required everywhere but login, roles enforced server-side, and 501 where a
 module is honestly not built.
@@ -38,7 +38,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import sessionmaker
 
-CONTRACT = Path(__file__).resolve().parent.parent / "docs" / "design" / "api-contract-en.md"
+CONTRACT = Path(__file__).resolve().parent.parent / "docs" / "spec" / "api-contract-en.md"
 
 
 def _contract_operations() -> set[tuple[str, str]]:

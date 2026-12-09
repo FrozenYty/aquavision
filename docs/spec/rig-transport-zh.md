@@ -293,7 +293,7 @@ void newline();
 
 **上电时 OLED 一个都不画，因为一个都不为真。** 没有人在听，就没有故障可报，所以 OLED 写 `WAITING`——
 与 `RADIO FAULT` 由同一个 `drawStatusFace` 画出，只换标题、没有动画——面板画 `APP` 与旋转的第四位；那就是表现层
-的 `Pairing` 脸（`docs/rig/rig-state-machine-zh.md` 第十一节）。第一次连接也不再像刚才那一下按键起了作用那样把面板
+的 `Pairing` 脸（`docs/spec/rig-state-machine-zh.md` 第十一节）。第一次连接也不再像刚才那一下按键起了作用那样把面板
 翻成 `READY`：面板本来画的就是一台在等待的装置，变的只是脸。**`Pairing` 也包括连上但还没订阅的那段窗口**，因为
 `Live` 键在 BLE 层的 `Streaming` 上而不是连接上：已经连接但还没打开通知的中心设备听不到 `EVT TRIGGER`，在那里
 按键会启动一次没人收到的采集，再为一个从未听到触发的 PC 报 `NO REPLY`。那段窗口里的拒绝是可见的——玻璃上是

@@ -3,7 +3,7 @@
 Kept apart from `main.py` so the assembly can be read without the rest of the application around it, and
 so the tests can build a service over a fake transport without touching the app factory.
 
-Two wires reach the same conversation (`docs/rig/rig-transport-en.md` §8): the serial port this module has
+Two wires reach the same conversation (`docs/spec/rig-transport-en.md` §8): the serial port this module has
 always opened, and the BLE client, which is selected by `AV_RIG_TRANSPORT=ble`. Nothing above this module
 knows which one it got - `RigLink` takes the factory and calls `readline`, `write` and `close` either way.
 """
