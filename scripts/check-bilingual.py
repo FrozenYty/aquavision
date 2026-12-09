@@ -15,7 +15,7 @@ quarrelled with prose would be switched off within a week. Row and column counts
 counts, are stable across languages - a command is a command and a table row is a table row.
 
 Pairs covered:
-  docs/<name>-en.md  <->  docs/<name>-zh.md
+  docs/<category>/<name>-en.md  <->  docs/<category>/<name>-zh.md
   README.md          <->  README-zh.md
 
 Usage: python scripts/check-bilingual.py
@@ -55,7 +55,7 @@ def heading_levels(path: Path) -> list[int]:
 
 def iter_pairs() -> Iterator[tuple[Path, Path]]:
     """Yield (english, chinese) document pairs to compare."""
-    for en_path in sorted(DOCS.glob("*-en.md")):
+    for en_path in sorted(DOCS.rglob("*-en.md")):
         yield en_path, en_path.with_name(en_path.name[: -len("-en.md")] + "-zh.md")
 
     for en_name, zh_name in READMES:

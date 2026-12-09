@@ -13,7 +13,7 @@ Run it from the server directory:
     python -m app.vision.capture --verify ../data/frames/A3/20261106/s-a3-001
 
 Frame ids and the ``<site>/<YYYYMMDD>`` folder follow the contract in the **configured operating
-zone** (ADR 14, ``AV_TIMEZONE``), while recorded timestamps stay naive UTC; ids are unique inside
+zone** (ADR 0014, ``AV_TIMEZONE``), while recorded timestamps stay naive UTC; ids are unique inside
 a session. A capture at 00:30 local therefore carries that day in its id and its folder, not
 UTC's yesterday, and an id already on disk keeps the basis it was written under (P3-22).
 """
@@ -84,7 +84,7 @@ class FrameRecord:
 def make_frame_id(moment: datetime, index: int) -> str:
     """`YYYYMMDDTHHMMSS-####` in the zone `moment` carries, so the caller decides the calendar.
 
-    Every caller passes a configured-zone moment (ADR 14): the live socket and `CaptureSession` use
+    Every caller passes a configured-zone moment (ADR 0014): the live socket and `CaptureSession` use
     `timebase.now`, and the REST capture route converts the stored UTC `captured_at` with
     `timebase.to_zone`. Converting to a fixed zone here would make a deployment outside UTC+8 disagree
     with its own setting; formatting a naive UTC moment here was P3-22, where the id kept yesterday.
@@ -330,7 +330,7 @@ class CaptureSession:
         self.source = source
         self.root = Path(root)
         self.site = site
-        # The configured zone (ADR 14), not a fixed +08:00: the id and the day folder must read the
+        # The configured zone (ADR 0014), not a fixed +08:00: the id and the day folder must read the
         # operator's calendar, including a deployment that changes AV_TIMEZONE.
         self.started_at = timebase.now()
         self.session_id = session_id or default_session_id(site, self.started_at)

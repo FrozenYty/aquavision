@@ -1,7 +1,7 @@
 """The detection queue consumer (P2-05a).
 
 The worker is exercised against a plain SQLite database, without the HTTP app: the task row is the
-queue, and a task owns its frames through `detect_task_item` (ADR 12), so the tests seed frames, create
+queue, and a task owns its frames through `detect_task_item` (ADR 0012), so the tests seed frames, create
 a task through `create_batch`, run the consumer, and read the rows back. A detector is injected because
 P2-05a runs before weights exist; the production worker passes none and fails the task with a reason
 rather than inventing boxes.
@@ -59,7 +59,7 @@ def add_frames(factory: sessionmaker, count: int = 100) -> None:
 
 
 def add_task(factory: sessionmaker, asset_count: int = 100) -> int:
-    """Create a task through the real entry point, so it owns the frames it will run (ADR 12)."""
+    """Create a task through the real entry point, so it owns the frames it will run (ADR 0012)."""
     with factory() as session:
         return create_batch(session, BatchBody(asset_count=asset_count)).task_id
 
@@ -230,7 +230,7 @@ def test_failure_is_retryable(session_factory):
 
 
 def test_restart_resumes_and_keeps_the_frames_already_finished(session_factory):
-    """A crash leaves done items done; the resumed task continues instead of restarting (ADR 12)."""
+    """A crash leaves done items done; the resumed task continues instead of restarting (ADR 0012)."""
     add_frames(session_factory, 100)
     task_id = add_task(session_factory)
     calls = {"n": 0}

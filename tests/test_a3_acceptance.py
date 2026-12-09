@@ -2,7 +2,7 @@
 
 The E0 acceptance test pins the baseline; this one pins the version that actually serves, so a
 delivered `metrics.json` cannot drift below the SRS floor without a red test. AC-31's per-class
-recall is reported in `docs/training-report-en.md` and misses on chlamys - that miss is recorded,
+recall is reported in `docs/reports/training-report-en.md` and misses on chlamys - that miss is recorded,
 not asserted as a pass.
 """
 

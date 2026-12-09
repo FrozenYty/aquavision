@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: |
           # One source of truth: requirements-server.txt was written down because CI used to mirror
-          # this list by hand (ADR 11). Installing the file means a version bump is exercised here,
+          # this list by hand (ADR 0011). Installing the file means a version bump is exercised here,
           # and ruff and pytest are pinned by it too.
           python -m pip install -r requirements-server.txt
 

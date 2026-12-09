@@ -1,4 +1,4 @@
-"""Two workers on two batch tasks must not claim the same frame (P3-01, ADR 12).
+"""Two workers on two batch tasks must not claim the same frame (P3-01, ADR 0012).
 
 The measured defect lived here: `_frames_for` re-evaluated "frames with no `detect_object` row" for
 every worker, so two workers that started together both read the same ten frames before either wrote a

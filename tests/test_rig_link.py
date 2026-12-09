@@ -5,7 +5,7 @@ of the conversation:
 
 1. **The protocol grammar** - what a line becomes, and what a decision is written as. Pure functions, so
    this part is exhaustive rather than illustrative.
-2. **The link state machine**, whose matrix is in `docs/rig-state-machine-en.md` §9: DOWN / OPENING /
+2. **The link state machine**, whose matrix is in `docs/rig/rig-state-machine-en.md` §9: DOWN / OPENING /
    OPEN / STOPPING against start, port opened, open failed, read failed, write failed, stop. The pairs
    that matter are the failures - a port unplugged mid-read, a write on a closed port, a stop while the
    retry loop is asleep - because those are what a demo hits.

@@ -255,7 +255,7 @@ def test_auth_then_start_streams_a_frame_and_its_image(client):
 
 
 def test_the_live_verdict_uses_the_threshold_in_force(client):
-    """ADR 15: a lowered threshold applies to the feed too, not only to a stored frame."""
+    """ADR 0015: a lowered threshold applies to the feed too, not only to a stored frame."""
     client.app.state.frame_source = FakeSource()
     with client.app.state.session_factory() as session:
         session.add(SysParam(param_key="quality_threshold", param_value="0", value_type="int"))

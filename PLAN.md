@@ -79,7 +79,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - **`POST /api/compare/frames/{id}` moved out of this task.** It needs *two registered model
         versions loaded at once*, which cannot exist before the improved models do; keeping it here
         would have made P1-02 unclosable until P4. It is now `P4-10`
-      - the acceptance list for what remains is `docs/handover-en.md` §2.1
+      - the acceptance list for what remains is `docs/operations/handover-en.md` §2.1
 - [x] **P1-03** Capture module: open device, lock exposure, grab, score, persist · @FrozenYty · done
       when 20 frames are captured and file, score and `frame_id` all agree
       - verified on the arrival camera 11-10: 20 frames captured, and the run closed by confirming
@@ -87,7 +87,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
 - [x] **P1-04** Thirteen static pages · @chemflowers · done when every page opens, uses mock data and
       shares one visual language
 - [x] **P1-05** Test case draft against the 36 acceptance items · @IkeaFyj · done when each item has
-      at least one case, marked not-yet-implemented — 49 cases in `docs/test-cases-en.md`, all 36
+      at least one case, marked not-yet-implemented — 49 cases in `docs/quality/test-cases-en.md`, all 36
       items covered, every case marked not implemented
 - [x] **P1-06** Hardware arrival check · @FrozenYty · **narrowed 11-11**: the assembly half moved to
       `P3-17`, because `GATE P1` measures software (uvicorn, health, the tables, the pages) and a
@@ -143,7 +143,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
             class, confidence and a normalised box, and the response carries `model_version` and a
             **measured** `latency_ms` - not an estimate, and the measurement's scope stated in a comment
           - the version is read from the `model_version` row, never from a path in the code; the
-            delivered weight set is tracked under `models/`, which ADR 13 decided on 11-11 and
+            delivered weight set is tracked under `models/`, which ADR 0013 decided on 11-11 and
             **P2-06d** delivered on 11-12
           - a missing model, a missing torch or a corrupt weight answers a stated error code with a message
             an operator can act on - **never an empty box list dressed up as a result**
@@ -161,7 +161,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         and `data/dataset` (5671 / 1000 / 1111). Nothing here is blocked by its absence elsewhere
       - **P2-06a** the split, and the script that produces it
         - **the split is 85:15 train/validation over the 6671 non-test images**, and DUO's official
-          1111 stays frozen as the reported test set — `docs/test-plan-en.md` §2 asks for validation at
+          1111 stays frozen as the reported test set — `docs/quality/test-plan-en.md` §2 asks for validation at
           10–15 % and a frozen test set of at least 500 images, and this satisfies both
         - **`7:2:1` does not apply here.** It is the ratio of the *dataset-export feature* (FR-M4-04,
           SRS §5 table `split_ratio`), a different thing that the application writes at run time. The
@@ -184,7 +184,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         - delivered 11-10: `model_version` row 1 `v8n-E0-exploratory` is online; `scripts/register_model.py`
           turns `metrics.json` into that row; a captured frame went through `POST /api/detect/frames`
           with the P2-05b branch and matched a manual run of the same weights
-      - **P2-06d** the delivered weight set, in the repository as ADR 13 decides, so that a clone can
+      - **P2-06d** the delivered weight set, in the repository as ADR 0013 decides, so that a clone can
         register it and run it
         - delivered 11-12: `models/v8n-E0-exploratory/` holds `best.pt`, `labels.txt` and
           `metrics.json`, all three tracked; `scripts/init_db.py` registers the delivered version on a
@@ -297,7 +297,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         existed and nobody had walked it, which is why the weights could be delivered, tracked and
         registered while the machine still refused to load them
       - the environment is the `aquavision` conda environment, built once per machine outside the
-        checkout so it needs no ignore rule; the server environment stays light, which is ADR 11's
+        checkout so it needs no ignore rule; the server environment stays light, which is ADR 0011's
         argument, and the training environment is never installed into
       - the evidence may come from any machine - the training machine already has the stack - and the
         demonstration machine gets it by following the step, which is `P3-23`'s runbook
@@ -327,7 +327,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         it through `Worker.start()`, after which the task resumes and finishes with one box per frame.
         The mid-flight assertion **was shown red** before it was trusted: with the worker's progress
         write frozen the readings sit at `('running', 0)` and the failure prints that series
-      - **the pool defect found while verifying it is closed by ADR 12** (#146). A task is assigned its
+      - **the pool defect found while verifying it is closed by ADR 0012** (#146). A task is assigned its
         frames at creation and claims them by compare-and-swap, in the new `detect_task_item` table, so
         the work list is fixed rather than re-discovered. The measurement that exposed it - two tasks,
         `workers=2`, `asset_count=10` each - now reports `OVERLAP: 0` in `tests/test_batch_pool.py`,
@@ -659,7 +659,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         tank alone.
       - **`P4-07`'s rehearsals cannot start before this is done**, and neither can the optical half of
         `P1-06`'s original acceptance
-- [x] **P3-18** The time basis: one zone decides every calendar question · @Gtechson · with **ADR 14** ·
+- [x] **P3-18** The time basis: one zone decides every calendar question · @Gtechson · with **ADR 0014** ·
       closes the date half of AC-08 · **delivered 11-12**: `server/app/timebase.py` owns the arithmetic,
       `AV_TIMEZONE` defaults to Asia/Shanghai, and `tests/test_time_basis.py` pins a local 00:00:00 and
       23:59:59 inside their own day, the next day's 00:00 outside it, the exact offset on every emitted
@@ -668,9 +668,9 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - today the filter builds a naive date and compares it to a naive-UTC column, so an operator's
         03:00 capture on 2 November is absent from its own day. The contract said "the server time zone";
         nothing in the process knew a zone
-      - the work is the module ADR 14 names, not a patch at the filter: the statistics buckets, the
+      - the work is the module ADR 0014 names, not a patch at the filter: the statistics buckets, the
         report periods and the retention cutoff all use it, or they will disagree within the month
-- [x] **P3-19** Parameters take effect at the next decision point · @Gtechson · with **ADR 15** · closes
+- [x] **P3-19** Parameters take effect at the next decision point · @Gtechson · with **ADR 0015** · closes
       AC-27 · **delivered 11-12**: `server/app/params.py` is the one accessor - the stored value, the
       configured default when the row is absent, a stated TTL, and a declared range per parameter, which
       the page and the accessor both read. The worker decides at each claim how many tasks may run: with
@@ -698,7 +698,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         and `POST /api/users/{id}/reset-password` bumps it. `tests/test_token_epoch.py` shows the old
         token answering `40101` after the reset while the administrator's own session keeps working. The
         SRS records the column at V1.14 and the data-model tables follow in both languages
-- [x] **P3-21** The interface reads time the way ADR 14 says · @chemflowers · follows **ADR 14** · done
+- [x] **P3-21** The interface reads time the way ADR 0014 says · @chemflowers · follows **ADR 0014** · done
       when no page re-derives a date from the browser's zone, and a report period is not a hardcoded offset
       - `web/static/js/ui.js`'s formatter rebuilds every timestamp in the **browser's** zone, so a reviewer
         outside UTC+8 reads one date on the dashboard and another in a filtered list, each correct by its
@@ -710,7 +710,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         `AV_TIMEZONE` then asks for a period the server interprets in a different zone
 - [x] **P3-22** A frame's identity keeps a different day from the operator's · @FrozenYty · **delivered
       11-27**: the id and the `frames/<site>/<day>/` folder now take their day from `AV_TIMEZONE` through
-      `timebase.now()`, while stored timestamps stay UTC — ADR 14's one-zone rule applied to the
+      `timebase.now()`, while stored timestamps stay UTC — ADR 0014's one-zone rule applied to the
       identifier. The regressions are
       `tests/test_time_basis.py::test_a_frame_after_local_midnight_is_named_and_foldered_in_the_operating_day`
       and `tests/test_capture.py::test_a_capture_session_uses_the_configured_zone_not_a_fixed_offset`;
@@ -718,7 +718,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       - `_frame_id` and the `frames/<site>/<day>/` directory are derived from UTC, so under the default
         zone a capture between 00:00 and 08:00 local carries **yesterday** in its id and its folder: the
         filter says 2 November, the frame id says 1 November
-      - ADR 14 deliberately left storage and the layout alone, so this is its own change: either derive
+      - ADR 0014 deliberately left storage and the layout alone, so this is its own change: either derive
         them in the operating zone (and let existing ids keep their basis) or write the basis into the id
         so the two can never be confused
 - [x] **P3-23** An operations runbook · @FrozenYty · **delivered 11-12**: `docs/runbook-{en,zh}.md`, one
@@ -885,7 +885,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       in response to light** - hand, white paper at 2 cm, a dark corner, air and water all read the same -
       while the vendor states the part has no register map and published none. What replaced it is the panel
       feature it never was: **the four-digit seven-segment display**, segments A-G on GPIO 3 and 13-18 with
-      its commons on 5, 6, 7 and 10 (`config.h`, `docs/rig-state-machine-en.md` §10); the ten-lamp bar that
+      its commons on 5, 6, 7 and 10 (`config.h`, `docs/rig/rig-state-machine-en.md` §10); the ten-lamp bar that
       stood in for it earlier the same day never shipped.
       - `EVT TURBIDITY`, `CMD TREAD` and `CMD TDUMP` left the firmware with the sensor in 1.12, along with
         the two probe scripts (`scripts/test_turbidity.py`, `tests/test_turbidity_probe.py`), and both
@@ -909,11 +909,11 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
         the link is established before the demonstration and held by the existing two-second keepalive
       - the fallback is a build target, not a paragraph: `rig-serial` stays, so a misbehaving radio costs
         thirty seconds and one cable rather than the demonstration
-      - **the design is in the repository, and the decision with it (11-15):** `docs/rig-transport-en.md` and
-        `docs/rig-transport-zh.md` carry the BLE layer on both ends, both transition matrices, the timings with
+      - **the design is in the repository, and the decision with it (11-15):** `docs/rig/rig-transport-en.md` and
+        `docs/rig/rig-transport-zh.md` carry the BLE layer on both ends, both transition matrices, the timings with
         each one marked measured or assumed, and the failure faces including **`Err4` for a radio that did not
         start** - distinguishable from `Err0`, because a dead radio is not fixed by waiting for the link.
-        **ADR 16** records why the rig goes cable-free over BLE and why `rig-serial` is kept rather than
+        **ADR 0016** records why the rig goes cable-free over BLE and why `rig-serial` is kept rather than
         removed. The protocol layer is untouched: the seam is `transport.h`/`transport.cpp` on the firmware and
         the `Transport` factory `rig/link.py` already declares
       - **what remains is implementation, measurement and rehearsal, in that order.** The measurement is
@@ -1029,7 +1029,7 @@ minute rather than a meeting:
         start-up.
       - **major: `request_id` is returned but never logged.** `server/app/envelope.py` carries it in
         every response and `server/app/main.py` in `X-Request-Id`, but no log record contains it,
-        although `docs/api-contract-en.md` §1 says it is echoed in server logs
+        although `docs/design/api-contract-en.md` §1 says it is echoed in server logs
         **closed 11-27:** a logging filter puts it on every record;
         `tests/test_request_id_logging.py` pins the filter and its install site.
       - **major: every validation failure is reported as a missing parameter.** `server/app/main.py`'s
@@ -1057,22 +1057,22 @@ minute rather than a meeting:
         **closed 11-27:** an over-long line sets a `discarding` flag and is dropped whole;
         firmware has no host test harness, so the regression check is the bench procedure documented in
         `manual: firmware/README.md`.
-      - **major: ADR 16 still states two retired rules.** `docs/adr/16-rig-cable-free-over-ble.md`
+      - **major: ADR 0016 still states two retired rules.** `docs/adr/0016-rig-cable-free-over-ble.md`
         describes the drop-storm rule ("five disconnects inside a minute") and treats `Err0` as a live
         face; neither exists in firmware 1.24 (`Err0` was retired in 1.21), and an accepted ADR is
-        superseded rather than edited, so lane A must write ADR 17
-        **ADR 17 is written and closes this entry** (`closed 11-27`):
-        `docs/adr/17-drop-storm-and-err0-retired.md`.
+        superseded rather than edited, so lane A must write ADR 0017
+        **ADR 0017 is written and closes this entry** (`closed 11-27`):
+        `docs/adr/0017-drop-storm-and-err0-retired.md`.
       - **minor, documentation: the fifth failed sign-in.** The case text promises the remaining seconds;
         the lock message reports fifteen minutes, and the seconds sentence arrives on a later attempt
-        **closed 11-27:** the case text says what the server answers; `docs/test-cases-en.md`.
+        **closed 11-27:** the case text says what the server answers; `docs/quality/test-cases-en.md`.
       - **minor, documentation: log deletion.** A case says no endpoint deletes a `sys_log` row;
         `POST /api/demo/reset` clears them by design, because a rehearsal must start clean
-        **closed 11-27:** the case text names the reset as the exception; `docs/test-cases-en.md`.
+        **closed 11-27:** the case text names the reset as the exception; `docs/quality/test-cases-en.md`.
       - **the owner is one person**, because §5.1 says so and "all" is not an owner. Each lane reports
         its own defects into the table; this task keeps the counts and the regression checks
       - **acceptance is the nine majors above** - eight code majors, each closed with a test named in
-        the defect table, and the ADR-16 item ADR 17 has closed - plus zero blocker and zero major rows
+        the defect table, and the ADR-0016 item ADR 0017 has closed - plus zero blocker and zero major rows
         against the frozen tag of `P4-15`; the count stays at nine until the code fixes land
         - **11-27: seven of the eight code majors are closed with their tests.** The one left is a
           batch built from a selection - AC-08's drill-down - which needs `POST /api/detect/batches` to
@@ -1103,7 +1103,7 @@ minute rather than a meeting:
         empty archive claimed a filter was set; statistics empty states named no next step; and TM-087,
         TM-088 and TM-096 described pages that no longer existed
         **closed 11-28:** `tests/stats_view.mjs` and `tests/report_preview.mjs` hold the chart and page
-        fixes; the documentation rows are TM-087, TM-088 and TM-096 in `docs/traceability-en.md`.
+        fixes; the documentation rows are TM-087, TM-088 and TM-096 in `docs/quality/traceability-en.md`.
       - **review 11-28, one more major closed:** a clean clone could not create its database at all -
         `data/` is git-ignored, `init_db.py` did not create the directory, and README section 3's three
         commands died with `sqlite3.OperationalError: unable to open database file`. `server/app/db.py`
@@ -1152,7 +1152,7 @@ minute rather than a meeting:
       - the second run reuses E0's recorded configuration, so it is one repeat rather than a new
         experiment: a seed change with everything else pinned is what this measures
       - **measured 12-08: not met.** E0 / E0-repeat differ by 0.64 % (mAP@0.5), **1.27 %**
-        (mAP@0.5:0.95), **2.07 %** (mean recall) and **10.0 %** (FPS); `docs/training-report-en.md`
+        (mAP@0.5:0.95), **2.07 %** (mean recall) and **10.0 %** (FPS); `docs/reports/training-report-en.md`
         §6 carries the table. Both rows are recorded; the task stays open.
 - [x] **P4-09** Submission package · @FrozenYty · **delivered 11-29**: the package is in the project's
       private companion repository, under `submissions/2026-11-29-final/`, and its `MANIFEST.md` names the

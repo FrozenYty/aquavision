@@ -1,6 +1,6 @@
-"""The delivered model is in the repository, and a clean clone can register it (ADR 13).
+"""The delivered model is in the repository, and a clean clone can register it (ADR 0013).
 
-ADR 13 puts a delivered version in `models/<version_name>/` — `best.pt`, `labels.txt` and
+ADR 0013 puts a delivered version in `models/<version_name>/` — `best.pt`, `labels.txt` and
 `metrics.json`, tracked — so that a clone can register the version and run detection. This file is
 the half of that acceptance which needs no torch and no camera: it reads the directory git would
 hand a clone, it runs the real `scripts/init_db.py` against an empty database, and it checks what a
@@ -30,7 +30,7 @@ from sqlalchemy.orm import Session
 REPO = Path(__file__).resolve().parent.parent
 MODELS = REPO / "models"
 DEV_DB = REPO / "data" / "app.db"
-#: The three files SRS section 4 delivers together and ADR 13 tracks. Nothing else belongs here.
+#: The three files SRS section 4 delivers together and ADR 0013 tracks. Nothing else belongs here.
 DELIVERED_FILES = ("best.pt", "labels.txt", "metrics.json")
 
 
@@ -59,11 +59,11 @@ def test_each_delivered_version_tracks_exactly_three_files() -> None:
 
     for version in versions:
         # The directory may hold the delivery's local pieces (ONNX, log, report); git tracks only
-        # the three ADR 13 names, which is what a clone receives.
+        # the three ADR 0013 names, which is what a clone receives.
         tracked = _tracked(f"models/{version.name}")
         expected = {_relative(version, name) for name in DELIVERED_FILES}
         assert tracked == expected, (
-            f"{version.name} tracks {sorted(tracked)}; ADR 13 tracks exactly {sorted(expected)}"
+            f"{version.name} tracks {sorted(tracked)}; ADR 0013 tracks exactly {sorted(expected)}"
         )
         for name in DELIVERED_FILES:
             assert (version / name).stat().st_size > 0, f"{_relative(version, name)} is empty"

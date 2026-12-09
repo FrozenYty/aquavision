@@ -1,7 +1,7 @@
 """The detection queue consumer (P2-05a, FR-M3-02, AC-11).
 
 The task row is the queue. A worker claims a queued task, walks the frames the task owns - its
-`detect_task_item` rows, written when the task was created (ADR 12) - and records each frame's outcome
+`detect_task_item` rows, written when the task was created (ADR 0012) - and records each frame's outcome
 on its item row. Cancellation is a row state, not an in-memory flag, so a cancel from the API is seen
 before the next frame; a restart leaves nothing behind because every task and every frame it owns is a
 row.
@@ -52,7 +52,7 @@ def requeue_stale(session_factory: sessionmaker) -> int:
 
     One process owns the queue; a row still marked running at start-up has no worker behind it. An
     item still running is work that was interrupted and returns to pending; a done item keeps its
-    boxes, so the resumed task continues instead of reprocessing what it already has (ADR 12).
+    boxes, so the resumed task continues instead of reprocessing what it already has (ADR 0012).
     """
     with session_factory() as session:
         rows = list(session.scalars(select(DetectTask).where(DetectTask.status == RUNNING)))
@@ -195,7 +195,7 @@ def _running_count(session_factory: sessionmaker) -> int:
 
 
 def _claim(session_factory: sessionmaker, limit: Callable[[], int] | None) -> int | None:
-    """Take one queued task, unless the limit in force forbids it right now (ADR 15, AC-27).
+    """Take one queued task, unless the limit in force forbids it right now (ADR 0015, AC-27).
 
     The count and the claim happen under the same lock, so two threads cannot both see an empty slot
     and fill it. `limit` is a callable rather than a number because its value is the parameter's
@@ -228,7 +228,7 @@ def run_once(
 class Worker:
     """A small pool, matching architecture §5: task state is in the database, not in Redis.
 
-    How many tasks may run at once is the operator's `max_concurrency` (ADR 15): the pool grows to the
+    How many tasks may run at once is the operator's `max_concurrency` (ADR 0015): the pool grows to the
     value in force and every claim checks it, so lowering the limit stops new work immediately and
     raising it starts more threads without a restart. Threads are never removed when the limit drops -
     an idle thread costs nothing, and shrinking would have to interrupt work in progress.

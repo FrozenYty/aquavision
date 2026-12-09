@@ -113,7 +113,7 @@ class _StartConfig:
     def from_message(
         cls, message: dict[str, Any], default_interval: int = DEFAULT_DETECT_INTERVAL_MS
     ) -> _StartConfig:
-        """The client's own interval when it sends one, otherwise the value in force (ADR 15).
+        """The client's own interval when it sends one, otherwise the value in force (ADR 0015).
 
         The client sends the interval it wants on every start message, so this default is what an
         operator's change to `detect_interval_ms` governs.

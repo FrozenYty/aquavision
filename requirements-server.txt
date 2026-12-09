@@ -24,7 +24,7 @@ pyserial==3.5
 # tool scripts/test_rig_ble.py both import it; the tests do not need an adapter, only the service does.
 bleak==3.1.0
 # tzdata: Windows ships no IANA database, so ZoneInfo("Asia/Shanghai") raises there without it.
-# app/timebase.py resolves AV_TIMEZONE on every deployment (ADR 14), not only where the OS has zones.
+# app/timebase.py resolves AV_TIMEZONE on every deployment (ADR 0014), not only where the OS has zones.
 tzdata==2026.6
 # Development: the test client is starlette's, and it needs httpx; requirements.txt pins the same one.
 pytest==9.2.0

@@ -184,7 +184,7 @@ def monitor(request: Request, db: SessionDep, settings: SettingsDep) -> dict[str
             "failure_rate": failure_rate,
             "worker": worker,
             # The limit in force, not the one the process started with: the page reads this figure
-            # back and must not be told a number the queue is not honouring (ADR 15).
+            # back and must not be told a number the queue is not honouring (ADR 0015).
             "max_concurrency": effective(
                 request.app.state.session_factory, "max_concurrency", settings
             ),

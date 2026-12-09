@@ -11,7 +11,7 @@ mechanical half of that sentence is the evidence named in the entry. Two rules:
   check that is not in the repository cannot fail when the defect returns, and a check that was renamed
   is the ordinary way this rots. ``docs/adr/...`` is accepted instead for a defect whose closure is a
   decision record rather than a test: an accepted ADR is superseded rather than edited, so the record
-  is what a reviewer reads if the retired rule comes back. That is how the ADR-16/17 item is closed -
+  is what a reviewer reads if the retired rule comes back. That is how the ADR-0016/17 item is closed -
   by a document, not a test. An entry whose severity says ``minor, documentation`` is closed by the
   document that carries the correction, so any existing ``docs/...md`` counts. And a defect with no
   host harness - the firmware line parser - names a written bench procedure with the ``manual:`` form;

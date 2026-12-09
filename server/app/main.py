@@ -141,7 +141,7 @@ async def lifespan(app: FastAPI):
             poll_seconds=getattr(app.state, "worker_poll_seconds", 1.0),
             detector=detector,
             unavailable_reason=detector_error,
-            # The operator's limit, read at each claim rather than fixed at start-up (ADR 15).
+            # The operator's limit, read at each claim rather than fixed at start-up (ADR 0015).
             limit=lambda: params.effective(app.state.session_factory, "max_concurrency"),
         )
         worker.start()
@@ -155,7 +155,7 @@ async def lifespan(app: FastAPI):
         app.state.scheduler = scheduler
     # The rig link is started last and stopped first: a panel that asks for a frame while the
     # database is gone would produce a verdict nobody can store. `build_link` owns the decision: it
-    # returns None when no wire is configured, and a BLE link needs no port (ADR 16), so gating on
+    # returns None when no wire is configured, and a BLE link needs no port (ADR 0016), so gating on
     # `rig_port` here started nothing at all for `AV_RIG_TRANSPORT=ble`.
     link = build_link(get_settings(), app.state.session_factory)
     app.state.rig_link = link

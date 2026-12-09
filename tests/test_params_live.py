@@ -1,4 +1,4 @@
-"""A parameter changed at the page takes effect in the running process (P3-19, AC-27, ADR 15).
+"""A parameter changed at the page takes effect in the running process (P3-19, AC-27, ADR 0015).
 
 The audit's finding was not a missing route: `PATCH /api/params` writes `sys_param` and an audit row,
 and always has. The defect was that **nothing read the table** — the consumers used `Settings`, loaded

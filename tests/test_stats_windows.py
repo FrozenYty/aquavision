@@ -1,4 +1,4 @@
-"""Every statistics route counts over one window (ADR 14), not a rolling one.
+"""Every statistics route counts over one window (ADR 0014), not a rolling one.
 
 The P3-02 audit found species, quality and corrections counting a rolling `now - days * 24h` while
 trend counted the last local calendar days. Two cards labelled "近 7 日" then disagreed: a frame on
@@ -320,7 +320,7 @@ def test_a_window_with_no_frames_answers_an_empty_payload(client):
 
 def test_the_sites_route_is_in_the_contract_and_the_role_matrix():
     """The cascade a new route owes: its contract row and its row in the permission matrix."""
-    contract = (ROOT / "docs" / "api-contract-en.md").read_text(encoding="utf-8")
+    contract = (ROOT / "docs" / "design" / "api-contract-en.md").read_text(encoding="utf-8")
     matrix = (ROOT / "tests" / "test_permission_matrix.py").read_text(encoding="utf-8")
     assert "| GET | `/api/stats/sites` |" in contract
     assert '("GET", "/api/stats/sites", ALL_ROLES)' in matrix

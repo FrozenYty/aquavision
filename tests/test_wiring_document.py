@@ -1,6 +1,6 @@
 """The wiring document and the firmware must name the same pins.
 
-`docs/procurement-en.md` section 5 tells a person which ESP32 terminal each wire goes to; the same numbers
+`docs/operations/procurement-en.md` section 5 tells a person which ESP32 terminal each wire goes to; the same numbers
 are in `firmware/main/src/config.h`, which is the only place the firmware reads them. If one moves and the
 other does not, the symptom is a rig that **is** wired correctly and behaves as if it is not — the most
 expensive kind of fault to find, because each document looks right on its own.
@@ -21,7 +21,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 CONFIG = REPO / "firmware" / "main" / "src" / "config.h"
-PAIR = [REPO / "docs" / "procurement-en.md", REPO / "docs" / "procurement-zh.md"]
+PAIR = [
+    REPO / "docs" / "operations" / "procurement-en.md",
+    REPO / "docs" / "operations" / "procurement-zh.md",
+]
 DRAWING = REPO / "scripts" / "draw_wiring.py"
 
 #: The terminal names in the wiring table that are ESP32 GPIO numbers rather than rails.
@@ -116,7 +119,7 @@ def test_both_languages_of_the_wiring_table_agree_on_the_pins() -> None:
 def test_the_drawing_script_draws_the_pins_the_firmware_declares() -> None:
     """The picture is a third copy of the pin numbers, so it gets held to the same source.
 
-    `docs/rig-wiring.svg` is generated from `scripts/draw_wiring.py`, whose `USED` table names the pins it
+    `docs/figures/rig-wiring.svg` is generated from `scripts/draw_wiring.py`, whose `USED` table names the pins it
     draws. Without this check a pin could move in `config.h`, be fixed in the table and still be drawn
     wrong - and the drawing is the copy a person actually wires from.
     """

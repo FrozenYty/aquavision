@@ -9,14 +9,14 @@ Two kinds of file are intermediate, and both are cleanup candidates once their m
   ever names one, so there is no reference to null.
 
 **Originals are never deleted.** `media_asset.file_path` names the captured frame; every file it names
-survives this script, and no option removes one - `docs/data-model-en.md` section 6 and FR-M2-05 both say
+survives this script, and no option removes one - `docs/design/data-model-en.md` section 6 and FR-M2-05 both say
 originals are not auto-deleted, and the column is NOT NULL, so the database cannot describe a frame
 without a file.
 
 The default is a dry run that prints the cleanup list, because a deleted intermediate cannot be rebuilt:
-read it, then pass `--apply`. The cutoff is calendar arithmetic in `AV_TIMEZONE` (ADR 14), and
+read it, then pass `--apply`. The cutoff is calendar arithmetic in `AV_TIMEZONE` (ADR 0014), and
 `retention_days` is read when the run starts - the `sys_param` value when a row exists, otherwise
-`AV_RETENTION_DAYS` (ADR 15).
+`AV_RETENTION_DAYS` (ADR 0015).
 
     python scripts/cleanup_retention.py
     python scripts/cleanup_retention.py --apply

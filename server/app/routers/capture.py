@@ -170,7 +170,7 @@ def grab_frame(
             "（采集链路声明 1080p），拒绝入库",
         )
     # The threshold in force, read here rather than at start-up: an operator who lowers it expects the
-    # next frame to be judged by the new one (ADR 15). One read supplies both the verdict and the
+    # next frame to be judged by the new one (ADR 0015). One read supplies both the verdict and the
     # stored flag, so `quality.verdict` and `quality_flag` cannot disagree.
     threshold = effective(request.app.state.session_factory, "quality_threshold", settings)
     quality = score_frame(stored, threshold)
@@ -277,7 +277,7 @@ def list_frames(
         stmt = stmt.where(MediaAsset.point_code == site)
     if quality:
         stmt = stmt.where(MediaAsset.quality_flag == (0 if quality == "ok" else 1))
-    # ADR 14: a day means the operator's day in the configured zone, not the UTC day the column holds.
+    # ADR 0014: a day means the operator's day in the configured zone, not the UTC day the column holds.
     try:
         start_at, end_at = timebase.day_bounds(start, end)
     except ValueError as err:
@@ -413,11 +413,11 @@ def _write(
 
     `data/frames/<site>/<YYYYMMDD>/<session>/<frame_id>` - the same layout `vision/capture.py` writes. This
     function used to drop the site and the session and file everything under the day, which made the stored
-    path disagree with `docs/data-model-en.md` §5 and put thousands of frames from different sessions in one
+    path disagree with `docs/design/data-model-en.md` §5 and put thousands of frames from different sessions in one
     folder.
 
     `day` is the frame's `captured_at` in the configured zone, the same basis `_next_frame_id` gives the
-    id (ADR 14, P3-22), so the folder and the id name one calendar day - the operator's. It used to be
+    id (ADR 0014, P3-22), so the folder and the id name one calendar day - the operator's. It used to be
     the UTC day at write time, which put a 00:30 local capture in yesterday's folder.
 
     OpenCV reports a write it could not finish by returning ``False``, not by raising. That must fail
@@ -442,7 +442,7 @@ def _next_frame_id(db, captured_at: datetime, session_id: str) -> str:
     timestamp, which is why the second attempt asks the database instead of trusting arithmetic.
 
     `captured_at` is stored naive UTC, so it is converted to the configured zone before the id is
-    formatted (ADR 14, P3-22): the id's day is the operator's, not UTC's, and it agrees with the
+    formatted (ADR 0014, P3-22): the id's day is the operator's, not UTC's, and it agrees with the
     folder `_write` puts the file in.
     """
     stored = (
