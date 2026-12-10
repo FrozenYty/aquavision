@@ -1,7 +1,7 @@
 // The only module that talks HTTP. Pages call the named functions below, never fetch().
 // While USE_MOCK is true, requests are answered by ../mock/ in the same envelope as the server.
 //
-// Every function maps to a route in docs/api-contract-en.md §6; tests/test_api_js.py holds both
+// Every function maps to a route in docs/spec/api-contract-en.md §6; tests/api/test_api_js.py holds both
 // that claim and the absence of any "not in the contract yet" marker. API calls are arrow functions
 // that call request(); session helpers are plain function declarations, so the test can tell them apart.
 
@@ -66,7 +66,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, path, { query, body } = {}) {
+export async function request(method, path, { query, body, keepalive = false } = {}) {
   const qs = query ? `?${new URLSearchParams(clean(query))}` : "";
   let envelope;
   if (USE_MOCK) {
@@ -81,7 +81,7 @@ async function request(method, path, { query, body } = {}) {
       envelope = await Promise.race([
         (async () => {
           res = await fetch(`/api${path}${qs}`, {
-            method, signal: controller.signal,
+            method, signal: controller.signal, keepalive,
             headers: {
               "Content-Type": "application/json",
               ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -103,7 +103,8 @@ async function request(method, path, { query, body } = {}) {
       clearTimeout(deadline);
     }
     // Not JSON: usually a plain static server with no API behind it.
-    if (!envelope) {
+    if (typeof envelope?.code !== "number") {
+      if (typeof envelope?.detail === "string") throw new ApiError(res.status, envelope.detail);
       throw new ApiError(res.status, `没有找到接口服务（HTTP ${res.status}）。只想看原型，请在地址后加 ?mock=1`);
     }
   }
@@ -131,8 +132,11 @@ export const login = (username, password) =>
 export const listCameras = () => request("GET", "/cameras");
 export const listSessions = (query) => request("GET", "/capture/sessions", { query });
 export const openSession = (body) => request("POST", "/capture/sessions", { body });
-export const grabFrame = (sessionId) => request("POST", `/capture/sessions/${sessionId}/frames`);
-export const closeSession = (sessionId) => request("POST", `/capture/sessions/${sessionId}/close`);
+export const grabFrame = (sessionId, body) => request("POST", `/capture/sessions/${sessionId}/frames`, body ? { body } : undefined);
+export const closeSession = (sessionId) => request("POST", `/capture/sessions/${sessionId}/close`, { keepalive: true });
+// The physical rig connects at server start-up; this is the operator's retry after a failed scan.
+export const connectRig = () => request("POST", "/rig/connect");
+export const disconnectRig = () => request("POST", "/rig/disconnect");
 
 // ---- Frames and detection ----
 export const listFrames = (query) => request("GET", "/frames", { query });

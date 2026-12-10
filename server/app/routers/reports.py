@@ -83,7 +83,7 @@ def list_reports(
 
     The period filter is an overlap test on the report's own period, decided on the stored UTC
     instants: a day range is converted once (`day_bounds`), never compared as a rendered string, so a
-    report that ends just after local midnight still belongs to its operating day (ADR 14). `total`
+    report that ends just after local midnight still belongs to its operating day (ADR 0014). `total`
     is the size of the filtered set, and `page`/`size` walk that set rather than the whole archive.
     """
     try:

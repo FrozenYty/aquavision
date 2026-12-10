@@ -1,5 +1,5 @@
 // Hand-rolled SVG charts for screen 6 (statistics page). No chart library: the
-// repo rule keeps front-end resources local (ADR 05), and five small charts do
+// repo rule keeps front-end resources local (ADR 0005), and five small charts do
 // not justify pulling one in. Colours and type come from tokens.css custom
 // properties; nothing is hard-coded here.
 

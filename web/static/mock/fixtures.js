@@ -1,4 +1,4 @@
-// Deterministic demo data shaped like docs/api-contract-en.md §6. Same output on every load.
+// Deterministic demo data shaped like docs/spec/api-contract-en.md §6. Same output on every load.
 
 let seed = 42;
 function rand() {

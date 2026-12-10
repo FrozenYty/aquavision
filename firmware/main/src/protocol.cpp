@@ -99,6 +99,20 @@ void handleLine(rig::State& state, char* text, uint32_t now) {
     state.screen = rig::Screen::Ready;
     state.markDirty();
     protocol::emitScreen(state);
+  } else if (strcmp(command, "SCORE") == 0) {
+    // A page-triggered still. It has no capture-in-flight ownership: the page only wants the panel
+    // to show the same quality number the operator sees, so this writes a verdict face directly.
+    const char* scoreText = strtok_r(nullptr, " ", &cursor);
+    const char* verdict = strtok_r(nullptr, " ", &cursor);
+    const char* reason = strtok_r(nullptr, " ", &cursor);
+    if (scoreText != nullptr && verdict != nullptr) {
+      state.score = constrain(atoi(scoreText), 0, 100);
+      state.reason = rig::reasonFromToken(reason);
+      state.screen = (strcmp(verdict, "PASS") == 0) ? rig::Screen::Pass : rig::Screen::Retake;
+      rig::armVerdictFace(state, now);
+      state.markDirty();
+      protocol::emitScreen(state);
+    }
   } else if (strcmp(command, "SCAN") == 0) {
     // Rescan on demand. The boot scan is the only other look at the bus, and it happens before anyone has
     // had a chance to move a wire: without this, every wiring change costs a power cycle to test.

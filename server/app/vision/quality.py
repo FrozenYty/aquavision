@@ -29,7 +29,7 @@ WEIGHT_BRIGHTNESS = 0.3
 WEIGHT_COLORCAST = 0.2
 #: The SRS pass mark, used when no caller supplies the operator's effective threshold. The capture
 #: route passes `settings`/`sys_param`'s value in, so a verdict and the `quality_flag` stored beside
-#: it cannot disagree after the parameter changes (ADR 15).
+#: it cannot disagree after the parameter changes (ADR 0015).
 PASS_MARK = 60
 
 

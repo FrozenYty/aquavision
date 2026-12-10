@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: |
           # One source of truth: requirements-server.txt was written down because CI used to mirror
-          # this list by hand (ADR 11). Installing the file means a version bump is exercised here,
+          # this list by hand (ADR 0011). Installing the file means a version bump is exercised here,
           # and ruff and pytest are pinned by it too.
           python -m pip install -r requirements-server.txt
 
@@ -39,49 +39,44 @@ jobs:
         run: ruff format --check .
 
       - name: Bilingual documents in sync
-        run: python scripts/check-bilingual.py
+        run: python scripts/checks/check_bilingual.py
 
       - name: No Chinese in English documents
-        run: python scripts/check-language.py
+        run: python scripts/checks/check_language.py
 
       - name: Progress log well formed
-        run: python scripts/check-progress.py
+        run: python scripts/checks/check_progress.py
 
       - name: No machine-specific paths
-        run: python scripts/check-paths.py
+        run: python scripts/checks/check_paths.py
 
       - name: Every decision record is listed
-        run: python scripts/check-adr-index.py
+        run: python scripts/checks/check_adr_index.py
 
       - name: Plan tasks belong to their phase and gates come last
-        run: python scripts/check-plan.py
+        run: python scripts/checks/check_plan.py
 
       - name: Mermaid diagrams parse
-        run: python scripts/check-mermaid.py
+        run: python scripts/checks/check_mermaid.py
 
       - name: Acceptance coverage
-        run: python scripts/check-ac-coverage.py
+        run: python scripts/checks/check_ac_coverage.py
 
       - name: Closed defects name their regression check
-        run: python scripts/check-defect-evidence.py
+        run: python scripts/checks/check_defect_evidence.py
 
       - name: The document index resolves
-        run: python scripts/check-index.py
+        run: python scripts/checks/check_index.py
 
       - name: No tool is credited as a co-author
         if: github.event_name == 'pull_request'
-        run: python scripts/check-commit-messages.py --range "origin/${{ github.base_ref }}..HEAD"
+        run: python scripts/checks/check_commit_messages.py --range "origin/${{ github.base_ref }}..HEAD"
 
       - name: Frontend asset budget
-        run: python scripts/check-frontend-budget.py
+        run: python scripts/checks/check_frontend_budget.py
 
       - name: Tests
-        run: |
-          if compgen -G "tests/test_*.py" > /dev/null; then
-            pytest -q -rs
-          else
-            echo "no tests yet"
-          fi
+        run: pytest -q -rs
 
   firmware:
     runs-on: ubuntu-latest
@@ -183,7 +178,7 @@ jobs:
           exit "${status}"
 
       - name: Verify the schema (P4-13)
-        run: python scripts/verify_mysql_schema.py
+        run: python scripts/maintenance/verify_mysql_schema.py
 
       - name: Print the schema evidence
         if: always()

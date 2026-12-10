@@ -1,7 +1,7 @@
 """The serial grammar of the rig link, as pure functions.
 
 The firmware's protocol is documented in `firmware/README.md` and the rules behind it in
-`docs/rig-state-machine-en.md`. This module only translates lines: parsing turns one received line into
+`docs/spec/rig-state-machine-en.md`. This module only translates lines: parsing turns one received line into
 an event, the writers turn a decision into one outgoing line. No threads, no ports, no state — which is
 what lets the interesting parts be tested without a board.
 """
@@ -87,6 +87,16 @@ def ready() -> str:
 def result(score: int, verdict: str, reason: str = REASON_NONE) -> str:
     """`CMD RESULT <score> <PASS|RETAKE> <REASON>`."""
     return f"{COMMAND_PREFIX}RESULT {score} {verdict} {reason}\n"
+
+
+def score_display(score: int, verdict: str, reason: str = REASON_NONE) -> str:
+    """`CMD SCORE <score> <PASS|RETAKE> <REASON>` for a page-triggered capture.
+
+    Unlike `CMD RESULT`, this does not require the panel to be in CAPTURING: the page can take a
+    still from its live preview while the panel is idle, and the panel should still show the score of
+    that frame. The firmware treats it as a verdict face, not as a capture start.
+    """
+    return f"{COMMAND_PREFIX}SCORE {score} {verdict} {reason}\n"
 
 
 def reason_for(quality: Quality) -> str:

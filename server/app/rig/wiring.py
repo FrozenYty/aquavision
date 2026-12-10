@@ -3,7 +3,7 @@
 Kept apart from `main.py` so the assembly can be read without the rest of the application around it, and
 so the tests can build a service over a fake transport without touching the app factory.
 
-Two wires reach the same conversation (`docs/rig-transport-en.md` §8): the serial port this module has
+Two wires reach the same conversation (`docs/spec/rig-transport-en.md` §8): the serial port this module has
 always opened, and the BLE client, which is selected by `AV_RIG_TRANSPORT=ble`. Nothing above this module
 knows which one it got - `RigLink` takes the factory and calls `readline`, `write` and `close` either way.
 """
@@ -13,20 +13,32 @@ from __future__ import annotations
 import logging
 import threading
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+import cv2
+import numpy as np
 from sqlalchemy.orm import sessionmaker
 
 from app.config import Settings
 from app.params import effective
-from app.rig.link import RigLink, Transport
+from app.rig.link import LinkState, RigLink, Transport
 from app.rig.service import RigService
-from app.vision.quality import Quality
+from app.vision.quality import Quality, score_frame
 
 if TYPE_CHECKING:
     from app.rig.ble import BleClient
 
 log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class TriggerCapture:
+    """One frame read for the rig, with both its verdict and the bytes the page can persist."""
+
+    quality: Quality
+    jpeg: bytes
+
 
 #: How long `stop` waits for the BLE client's worker after the link is closed. A client inside a scan
 #: cannot be interrupted before the scan's own timeout, and the radio has to be released before the
@@ -37,11 +49,14 @@ BLE_STOP_SECONDS = 25.0
 #: seconds on this unit - the driver returns black frames while it settles at 5 fps - which is longer
 #: than the rig's four-second verdict timeout. So it is opened and locked once, then one frame per
 #: trigger is read (~0.2 s). `None` means not open; `_VERDICT_CAMERA_INDEX` remembers which device it
-#: belongs to, because the operator's `camera_index` can change (ADR 15).
+#: belongs to, because the operator's `camera_index` can change (ADR 0015).
 _VERDICT_CAMERA: object | None = None
 _VERDICT_CAMERA_INDEX: int | None = None
 _VERDICT_CAMERA_EXPOSURE: float | None = None
 _VERDICT_CAMERA_LOCK = threading.Lock()
+#: A live socket owns the physical camera while it is open. The verdict camera is closed before the
+#: live source opens, so Windows never sees two DirectShow handles for one device.
+_LIVE_CAMERA_OWNERS = 0
 
 
 class BleRigLink(RigLink):
@@ -60,8 +75,24 @@ class BleRigLink(RigLink):
         super().stop(timeout)
         self._client.stop(timeout=BLE_STOP_SECONDS)
 
+    def request_link(self) -> None:
+        """Ask the BLE client to start a fresh attempt after `Failed` or Disconnect (C1)."""
+        if self.state is LinkState.DOWN:
+            self.start()
+        self._client.request_link()
 
-def build_link(settings: Settings, session_factory: sessionmaker | None = None) -> RigLink | None:
+    def disconnect(self) -> None:
+        """Stop the reader and the BLE client, leaving both reusable by `request_link()`."""
+        super().stop()
+        self._client.disconnect()
+
+
+def build_link(
+    settings: Settings,
+    session_factory: sessionmaker | None = None,
+    *,
+    on_trigger: Callable[[Quality, bytes | None], None] | None = None,
+) -> RigLink | None:
     """The link when a wire is configured, otherwise None.
 
     None is the normal answer: a developer's machine, CI, and every machine that is not at the rig run
@@ -112,12 +143,12 @@ def build_link(settings: Settings, session_factory: sessionmaker | None = None) 
             keepalive_seconds=settings.rig_keepalive_seconds,
         )
     # The panel's verdict follows the same threshold as the capture route, read when the trigger
-    # arrives; without a database the link still works, at the configured value (ADR 15).
+    # arrives; without a database the link still works, at the configured value (ADR 0015).
     threshold: int | Callable[[], int] = settings.quality_threshold
     if session_factory is not None:
 
         def live_threshold() -> int:
-            """The threshold in force when a trigger arrives, not the one from start-up (ADR 15)."""
+            """The threshold in force when a trigger arrives, not the one from start-up (ADR 0015)."""
             return effective(session_factory, "quality_threshold", settings)
 
         threshold = live_threshold
@@ -128,7 +159,7 @@ def build_link(settings: Settings, session_factory: sessionmaker | None = None) 
     if session_factory is not None:
 
         def live_camera_index() -> int:
-            """The device index in force when a trigger arrives, not the one from start-up (ADR 15)."""
+            """The device index in force when a trigger arrives, not the one from start-up (ADR 0015)."""
             return effective(session_factory, "camera_index", settings)
 
         camera_index = live_camera_index
@@ -136,8 +167,33 @@ def build_link(settings: Settings, session_factory: sessionmaker | None = None) 
         link,
         capture=lambda: _camera_capture(camera_index(), settings.camera_exposure),
         threshold=threshold,
+        on_trigger=on_trigger,
     )
     return link
+
+
+def acquire_live_camera() -> None:
+    """Take the physical camera for the live socket and close the verdict handle first."""
+    global _LIVE_CAMERA_OWNERS, _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
+    source: object | None = None
+    with _VERDICT_CAMERA_LOCK:
+        _LIVE_CAMERA_OWNERS += 1
+        source = _VERDICT_CAMERA
+        _VERDICT_CAMERA = None
+        _VERDICT_CAMERA_INDEX = None
+        _VERDICT_CAMERA_EXPOSURE = None
+    if source is not None:
+        try:
+            source.close()  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001 - closing a dead handle is the best we can do
+            log.debug("rig: closing the verdict camera for the live feed failed", exc_info=True)
+
+
+def release_live_camera() -> None:
+    """Return the camera to the verdict path after the live socket closes."""
+    global _LIVE_CAMERA_OWNERS
+    with _VERDICT_CAMERA_LOCK:
+        _LIVE_CAMERA_OWNERS = max(0, _LIVE_CAMERA_OWNERS - 1)
 
 
 def _verdict_camera(index: int, exposure: float | None) -> object:
@@ -145,6 +201,8 @@ def _verdict_camera(index: int, exposure: float | None) -> object:
     from app.vision.capture import CameraSource
 
     global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
+    if _LIVE_CAMERA_OWNERS:
+        raise RuntimeError("the camera is serving a live preview")
     if (
         _VERDICT_CAMERA is not None
         and _VERDICT_CAMERA_INDEX == index
@@ -172,6 +230,8 @@ def warm_verdict_camera(camera_index: Callable[[], int], exposure: float | None 
     """Open and pin the verdict camera ahead of the first trigger; failures are logged, not raised."""
     try:
         with _VERDICT_CAMERA_LOCK:
+            if _LIVE_CAMERA_OWNERS:
+                return
             _verdict_camera(camera_index(), exposure)
         log.info("rig: verdict camera ready")
     except Exception:  # noqa: BLE001 - a missing camera costs a NO REPLY, not the server
@@ -180,21 +240,21 @@ def warm_verdict_camera(camera_index: Callable[[], int], exposure: float | None 
         )
 
 
-def _camera_capture(index: int, exposure: float | None = None) -> Quality:
-    """Grab one frame from the shared camera and score it, through the same code the capture endpoint uses.
-
-    The camera stays open and exposure-locked between triggers because pinning it costs several seconds
-    (the settle frames), and the rig waits four. A read that fails closes it, so the next trigger reopens
-    rather than trusting a dead handle; the service turns a raised exception into silence, which the rig
-    renders as NO REPLY - the honest answer when the shot failed.
-    """
-    from app.vision.quality import score_frame
-
+def _camera_capture(index: int, exposure: float | None = None) -> TriggerCapture:
+    """Grab one frame from the shared camera, encode it and score the bytes that will be stored."""
     global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
     with _VERDICT_CAMERA_LOCK:
         source = _verdict_camera(index, exposure)
         try:
-            return score_frame(source.read())  # type: ignore[attr-defined]
+            frame = source.read()  # type: ignore[attr-defined]
+            ok, buffer = cv2.imencode(".jpg", frame)
+            if not ok:
+                raise RuntimeError("JPEG encoding failed")
+            jpeg = buffer.tobytes()
+            decoded = cv2.imdecode(np.frombuffer(jpeg, dtype=np.uint8), cv2.IMREAD_COLOR)
+            if decoded is None:
+                raise RuntimeError("encoded frame could not be decoded")
+            return TriggerCapture(score_frame(decoded), jpeg)
         except Exception:
             try:
                 source.close()  # type: ignore[attr-defined]

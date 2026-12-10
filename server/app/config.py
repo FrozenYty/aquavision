@@ -25,7 +25,7 @@ class Settings(BaseSettings):
         env_prefix="AV_", env_file=".env", extra="ignore", populate_by_name=True
     )
 
-    # Shared with scripts/init_db.py — do not rename without changing it too.
+    # Shared with scripts/maintenance/init_db.py — do not rename without changing it too.
     db_dsn: str = Field(default="sqlite:///data/app.db", validation_alias="DB_DSN")
 
     # The secret is deliberately weak by default so a fresh clone runs; deployment must override it,
@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     jwt_hours: int = Field(default=8, validation_alias="AV_JWT_HOURS")
 
     data_dir: str = Field(default="data", validation_alias="AV_DATA_DIR")
-    # The zone every calendar question is answered in (ADR 14): a date filter's day, a statistics
+    # The zone every calendar question is answered in (ADR 0014): a date filter's day, a statistics
     # bucket, a report period, and the offset on every timestamp the API emits. Storage stays naive
     # UTC; this setting only decides how that instant reads.
     timezone: str = Field(default="Asia/Shanghai", validation_alias="AV_TIMEZONE")
@@ -53,7 +53,7 @@ class Settings(BaseSettings):
     # is the normal case for everyone who is not at the rig.
     rig_port: str = Field(default="", validation_alias="AV_RIG_PORT")
     rig_baud: int = Field(default=115200, validation_alias="AV_RIG_BAUD")
-    #: Which wire carries the rig link (ADR 16, docs/rig-transport-en.md §11): `serial` over the cable, or
+    #: Which wire carries the rig link (ADR 0016, docs/spec/rig-transport-en.md §11): `serial` over the cable, or
     #: `ble` for the finished rig, which is found by its advertised name and needs no port. Named rather
     #: than a boolean so a third carrier is one value and not a second flag nobody remembers.
     rig_transport: Literal["serial", "ble"] = Field(

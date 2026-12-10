@@ -1,4 +1,4 @@
-// Result export as CSV, kept free of the DOM so it can be tested by running it (tests/test_result_csv.py).
+// Result export as CSV, kept free of the DOM so it can be tested by running it (tests/web/test_result_csv.py).
 //
 // Encoding is the part that usually breaks: Excel reads a CSV as the system code page unless the file starts
 // with a UTF-8 byte-order mark, and then every Chinese class name turns to mojibake. So the text starts with

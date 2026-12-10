@@ -1,5 +1,5 @@
 // The demo-reset section on the settings page: the typed confirmation, which per-table counts the
-// page shows, and how a finished call reads. No DOM and no fetch here, so tests/test_mock_demo.py
+// page shows, and how a finished call reads. No DOM and no fetch here, so tests/web/test_mock_demo.py
 // can run these under Node the way canvas.js and versions.js are run.
 //
 // This control deletes data. A 404 means demo mode is off and nothing was deleted; it must never read
