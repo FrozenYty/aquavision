@@ -131,8 +131,10 @@ is why the ledger names its scope instead of counting every directory under `run
 `E4`, the hard-negative fine-tune that now serves, was evaluated on the frozen test split **once**,
 after this campaign ledger closed. Its read is recorded in `models/v8n-E4/metrics.json` and in the
 run row the harness wrote (`exp_id 9`); the checkpoint was chosen on the frozen val split as every
-other row was, and no retuning followed the read. Counting it, the split has been read thirteen
-times in total: the ten campaign passes, E4, and the two pre-campaign evaluations above.
+other row was, and no retuning followed the read. `E5`, the second AL-04 attempt, was read once
+under the same rule: its row is `exp_id 10`, the checkpoint was the best on the frozen val split
+(epoch 112 of 250), and no retuning followed. Counting the two, the split has been read fourteen
+times in total: the ten campaign passes, E4, E5, and the two pre-campaign evaluations above.
 
 ## 8. Reproduce these tables
 
@@ -167,8 +169,11 @@ numbers are not comparable.
 - **AL-04 (+0.0046 against the required +0.03).** The delivered result is E4's; the required margin
   is not reached, and the ablation shows why the stacked runs were worse. A2 scores higher on
   mAP@0.5:0.95 but its EMA head is not portable, and `E0-repeat` alone reaches a higher mAP@0.5.
-  The E5 attempt pre-registered on 12-10 (chlamys oversampling, 250 epochs) is the one remaining
-  move the lead's guidance allows; its result is not known when this report is written.
+  The E5 attempt pre-registered on 12-10 (chlamys oversampling x2, 250 epochs) was run and read
+  once: mAP@0.5 **0.8403**, +0.0003 over E0 and below its pre-registered line of 0.8700, with
+  mAP@0.5:0.95 +0.0095 and mean recall +0.0116. It raised chlamys recall to **0.6175** (E0 0.5899,
+  E4 0.6222), which is not enough for AL-03 either. Written up as MISS and not delivered; E4 stays
+  online.
 - **The gain A3 delivered is at the edge of the observed seed spread (D12 audit, run before E4).** The audit
   re-evaluated the delivered weights and reproduced every metric to the last digit; comparing with
   `E0-repeat` it found A3's mAP@0.5 gain (+0.0038) smaller than the seed-43 E0 gain (+0.0054), and

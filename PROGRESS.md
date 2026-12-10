@@ -1,3 +1,15 @@
+## 2026-12-11
+
+- **The pre-registered AL-04 attempt (E5) missed its line and was not delivered.** E5 trained 250
+  epochs from `yolov8n.pt` on the frozen DUO train list with every chlamys image doubled, seed 42;
+  the frozen val split chose epoch 112 and the test split was read once. mAP@0.5 **0.8403**
+  (E0 0.8400, so +0.0003 against the required +0.03; the pre-registered line was 0.8700),
+  mAP@0.5:0.95 0.6495 (+0.0095 over E0), mean recall 0.7863 (+0.0116); chlamys recall rose to
+  0.6175 (E0 0.5899, E4 0.6222) and is still below AL-03's 0.75. The run row is `exp_id 10`, the
+  run directory is local (`runs/detect/runs/E5`, 309 minutes), and no retuning followed the read.
+  Written up as MISS in `docs/quality/training-report-en.md` and `-zh.md`; E4 stays online, because
+  a flat mAP@0.5 is not an improvement worth replacing it for.
+
 ## 2026-12-10
 
 - **A tank polygon now decides which boxes exist.** `AV_TANK_ROI` takes normalised `x,y` points;
