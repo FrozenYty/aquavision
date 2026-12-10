@@ -1004,6 +1004,11 @@ minute rather than a meeting:
       - it is a reporting task and can start as soon as E0 is recorded: the table fills run by run, so it
         does not sit on the critical path at the end. The acceptance check is §5.3's - someone other than
         the owner reads it
+      - **E4 delivered and activated 12-10**: `docs/quality/training-report-en/zh.md` now names E4
+        (`model_version 4`) as the online version, carries its seven metrics and per-class table, and
+        counts its single test read; AL-03 (chlamys 0.6222) and AL-04 (+0.0046) still miss and AL-07
+        is still not measured. `tests/training/test_e4_acceptance.py` pins the delivered metrics;
+        A3's own acceptance test stays
 - [x] **P4-05** Defect closure · @FrozenYty · **delivered 11-28**: the audit's nine majors (eight code,
       one ADR) and the five the 11-28 review added are each closed with a regression check named in its
       entry, and the blocker and major rows are zero at this commit · done when every defect has a recorded

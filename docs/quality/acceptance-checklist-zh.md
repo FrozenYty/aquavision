@@ -54,9 +54,9 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | AC-27 | 新的并发上限约束后续任务，日志带前后值。 | TC-SYS-01 | `tests/api/test_params_live.py::test_a_limit_changed_at_the_page_binds_the_claims_that_follow` | closed |
 | AC-28 | 大批量让队列数字明显变化；磁盘超过阈值变红并带说明。 | TC-SYS-02 | `tests/api/test_monitoring.py::test_a_large_batch_moves_the_queue_figure`、`::test_disk_past_its_threshold_turns_the_item_red_with_a_note`（P3-09 交付） | closed |
 | AC-29 | 一次离线事件产生一条未读消息；一小时内重复不再增加。 | TC-SYS-03 | `tests/web/test_messages.py::test_repeated_failures_within_the_hour_add_nothing` | closed |
-| AC-30 | 固定测试集上 mAP@0.5 不低于 0.75、mAP@0.5:0.95 不低于 0.45。 | TC-ALG-01 | `tests/training/test_a3_acceptance.py::test_the_delivered_version_meets_the_map_thresholds`（交付版 A3 的指标）；七项指标与逐类表见 `../reports/training-report-en.md` §3-4 | closed |
-| AC-31 | 四类的召回不低于 0.75、精确率不低于 0.70。 | TC-ALG-02 | `../reports/training-report-en.md` §4：扇贝召回 0.5622 未达 0.75，其余三类通过 | manual |
-| AC-32 | 相对基线 mAP@0.5 至少 +0.03，FPS 至少保持 90 %。 | TC-ALG-03 | 对比已于 12-08 交付，mAP 那一半未达标（`../reports/training-report-en.md` §5）：+0.0039 对 +0.03，AL-05 以 E0 的 97.8 % 通过 | manual |
+| AC-30 | 固定测试集上 mAP@0.5 不低于 0.75、mAP@0.5:0.95 不低于 0.45。 | TC-ALG-01 | `tests/training/test_e4_acceptance.py::test_the_delivered_version_meets_the_map_thresholds`（在线版本 E4 的指标）；A3 自己的交付仍由 `tests/training/test_a3_acceptance.py` 守住；七项指标与逐类表见 `training-report-en.md` §3-4 | closed |
+| AC-31 | 四类的召回不低于 0.75、精确率不低于 0.70。 | TC-ALG-02 | `training-report-en.md` §4：E4 的扇贝召回 0.6222 未达 0.75，其余三类通过 | manual |
+| AC-32 | 相对基线 mAP@0.5 至少 +0.03，FPS 至少保持 90 %。 | TC-ALG-03 | 对比已于 12-08 交付，mAP 那一半未达标（`training-report-en.md` §5）：+0.0046 对 +0.03，AL-05 以 E0 的 115.7 % 通过 | manual |
 | AC-33 | 去重计数与人工读数偏差不超过 15 %。 | TC-ALG-04 | 未测量：没有带标注的水箱视频，测试集不能顶替（`../reports/training-report-en.md` §9） | manual |
 | AC-34 | 单帧端到端 GPU 上不超过 1.5 秒；列表接口 P90 不超过 2 秒。 | TC-PERF-01、TC-PERF-02 | `python scripts/maintenance/measure_performance.py --detect-only` 与 `--list-only` 在部署机上打印数字；`tests/training/test_measure_performance.py` 守的是脚本的算术，不是机器的速度 | manual |
 | AC-35 | 矩阵覆盖全部 29 条需求，每条都有验收项；过程文档齐全。 | TC-DOC-01、TC-DOC-02 | `scripts/checks/check_ac_coverage.py`（归属与所点测试存在）；逐行走矩阵与 SRS 第 7.3 节要人工（TC-DOC-01、TC-DOC-02） | manual |
@@ -81,7 +81,7 @@ SRS 表 8-1 的每条验收项一行，按编号排序，旁边是今天已有�
 | `AC-22` | manual | `tests/api/test_report_dashboard_agree.py` | P3-07，11-28 |
 | `AC-26` | manual | `tests/training/test_class_thresholds.py` | P3-15，11-16 |
 | `AC-28` | manual | `tests/api/test_monitoring.py` | P3-09，11-12 |
-| `AC-30` | manual | `tests/training/test_a3_acceptance.py`（交付版 A3 指标） | P4-04，12-08 |
+| `AC-30` | manual | `tests/training/test_e4_acceptance.py`（交付版 E4 指标；A3 的由 `test_a3_acceptance.py` 守住） | P4-04，12-10 |
 
 ## 六、这一页怎么自检
 

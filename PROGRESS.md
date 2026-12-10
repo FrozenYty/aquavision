@@ -55,6 +55,13 @@
   stacked images and only swaps visibility after the next JPEG has decoded; the previous frame stays
   on screen meanwhile. The result card and the captured-photo path are unchanged.
 
+- **The training report now names E4 as the delivered version.** `docs/quality/training-report-en/zh.md`
+  §2-4 carry E4's seven metrics and per-class rows beside A3's, §5 adds the hard-negative row with
+  the 0/15 held-out result, and §7 counts E4's single test read (the thirteenth read of the frozen
+  split in total). AC-30's evidence moves to `tests/training/test_e4_acceptance.py`; A3's own
+  acceptance test stays, and AL-03 (chlamys 0.6222), AL-04 (+0.0046) and AL-07 (not measured) are
+  unchanged as misses.
+
 ## 2026-12-09
 
 - **The physical rig button now completes capture, verdict, storage and detection, and the capture page
