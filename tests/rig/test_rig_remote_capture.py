@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "firmware" / "main" / "src"
 STATE = (SRC / "rig_state.h").read_text(encoding="utf-8")
 PROTOCOL = (SRC / "protocol.cpp").read_text(encoding="utf-8")
