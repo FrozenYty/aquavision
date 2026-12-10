@@ -73,6 +73,9 @@ MATRIX: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("POST", "/api/rig/connect", ALL_ROLES),
     ("POST", "/api/rig/disconnect", ALL_ROLES),
     ("POST", "/api/rig/ready", ALL_ROLES),
+    # The contract gives false-positive feedback to any signed-in user: the control sits on the
+    # capture page, and the judgment is about one box the operator just saw.
+    ("POST", "/api/feedback/false-positive", ALL_ROLES),
     ("POST", "/api/compare/frames/{frame_id}", ALL_ROLES),
     ("GET", "/api/datasets", ALL_ROLES),
     ("POST", "/api/detect/batches", ALL_ROLES),

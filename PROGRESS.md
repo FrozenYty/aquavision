@@ -71,6 +71,17 @@
   acceptance test stays, and AL-03 (chlamys 0.6222), AL-04 (+0.0046) and AL-07 (not measured) are
   unchanged as misses.
 
+- **The capture page's false-positive control now has a server behind it.** `POST
+  /api/feedback/false-positive` rejects one box - `review_status = 3`, the same state a review
+  rejection writes, so the reviewed counts and the hard-example pool drop it while the row stays
+  queryable - and cuts the box plus a ten percent margin out of the stored frame into
+  `data/negatives/false-positive/<frame_id>/<object_id>.jpg`, with a JSON sidecar naming the reason,
+  the box, the source image and the author. A repeat answers `already: true` and writes nothing; a
+  frame or box that does not exist is `40401`, a box from another frame, a disagreeing class or a
+  blank reason is `40002`, and a lost source image is a named error rather than a 500. The contract's
+  §6 table and its per-endpoint section carry the route, and `/api/health` publishes 54 contract
+  routes.
+
 ## 2026-12-09
 
 - **The physical rig button now completes capture, verdict, storage and detection, and the capture page
