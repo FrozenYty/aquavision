@@ -98,6 +98,7 @@ GET /api/frames?page=1&size=24&site=A3&start=2026-11-01&end=2026-11-03
 | POST | `/api/review/frames/{frame_id}/rollback` | 回滚到某个复核版本 | FR-M4-02 | P1 |
 | GET | `/api/hard-samples` | 难例池 | FR-M4-03 | P1 |
 | DELETE | `/api/hard-samples/{frame_id}` | 移出难例池 | FR-M4-03 | P1 |
+| POST | `/api/feedback/false-positive` | 把检测框标为误报，并把裁图留作负样本候选 | FR-M4-03 | P1 |
 | GET | `/api/datasets` | 数据集快照 | FR-M4-04 | P1 |
 | POST | `/api/datasets` | 导出数据集快照 | FR-M4-04 | P1 |
 | GET | `/api/stats/corrections` | 复核修正分布 | FR-M4-02 | P1 |
@@ -231,6 +232,20 @@ POST /api/review/frames/{frame_id}/rollback
 ```
 
 回滚把该条记录 `after_value` 里的框集合恢复为一个**新版本**，历史永不删除或改写。帧里存在、但目标集合里没有的框标记为 `review_status = 3`（已驳回）而不是删除；目标集合里、当前没有对应行的框以人工框补入，`review_status = 2`。回滚本身会向时间线追加一条 `rollback` 记录，带自己的前后框列表；响应与复核提交一致，另加它回滚到的 `log_id`。角色与提交相同（`analyst`、`algo`、`admin`）；读取时间线对所有已登录用户开放。不存在的 `log_id` 返回 `40401`；属于另一帧的 `log_id`，或目标集合与当前集合相同时返回 `40901`，且不写入任何记录。
+
+### 误报反馈
+
+```
+POST /api/feedback/false-positive
+{ "frame_id": "20261103T193012-0042", "object_id": 4711, "class_code": "strongylocentrotus",
+  "reason": "缸门合页，不是海胆" }
+
+→ { "frame_id": "20261103T193012-0042", "object_id": 4711, "class_code": "strongylocentrotus",
+    "review_status": 3, "candidate": "negatives/false-positive/20261103T193012-0042/4711.jpg",
+    "already": false }
+```
+
+这是操作员对某一个检测框的判断。框**不会被删除**：`review_status` 置为 `3`，也就是复核移除时写的同一个“已拒绝”状态，于是它退出按已复核口径统计的计数和难例池，同时保留可查。裁图是框本身再向四边各外扩其长边的百分之十、并裁到画面之内，写进 `data/negatives/false-positive/<frame_id>/<object_id>.jpg`，同名的 `.json` 附带原因、框、源图与提交人；`candidate` 就是相对数据根目录的这条路。对已经标为误报的框重复提交，返回同样的内容并带 `already: true`，不重复落盘。帧或框不存在返回 `40401`；框不属于该帧、`class_code` 与框不符、原因为空，返回 `40002`。任何已登录用户都可以提交；控件在采集页上。
 
 ### 数据集快照
 

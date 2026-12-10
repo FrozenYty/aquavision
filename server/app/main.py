@@ -49,6 +49,7 @@ from app.routers import (
     demo,
     detect,
     experiments,
+    feedback,
     hard_samples,
     live,
     models,
@@ -76,6 +77,7 @@ ROUTERS = (
     experiments.router,
     review.router,
     hard_samples.router,
+    feedback.router,
     datasets.router,
     stats.router,
     reports.router,
@@ -353,7 +355,7 @@ def create_app() -> FastAPI:
                 "database": database,
                 # Included routers are nested, so counting `app.routes` counts wrappers.
                 "routes": sum(len(router.routes) for router in ROUTERS) + 1,
-                "contract_routes": 53,
+                "contract_routes": 54,
                 "jwt_secret_is_default": settings.jwt_secret_is_default,
                 "rig": rig,
                 # P0: who owns the capture right now, and whether the rig is being told to show CAP.
