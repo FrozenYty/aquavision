@@ -196,6 +196,12 @@ def release_live_camera() -> None:
         _LIVE_CAMERA_OWNERS = max(0, _LIVE_CAMERA_OWNERS - 1)
 
 
+def live_camera_active() -> bool:
+    """Whether a live socket currently owns the physical camera."""
+    with _VERDICT_CAMERA_LOCK:
+        return _LIVE_CAMERA_OWNERS > 0
+
+
 def _verdict_camera(index: int, exposure: float | None) -> object:
     """The shared, exposure-locked camera for verdicts, opened on first use or when index/exposure change."""
     from app.vision.capture import CameraSource
