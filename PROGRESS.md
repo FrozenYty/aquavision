@@ -1,3 +1,15 @@
+## 2026-12-10
+
+- **E4 is delivered and activated.** `models/v8n-E4/` holds the tracked `best.pt`, `labels.txt`,
+  `metrics.json` and the local `best.onnx`, `results.csv`, `report.md`; the delivered metrics name
+  their files relative to the repository root and keep the single test pass recorded yesterday.
+  `scripts/register_model.py models/v8n-E4` registered `model_version 4` and made it the only online
+  version; `v8n-A3`, `v8n-E0` and the exploratory version stay candidates (status 2). Choice: E4
+  removes the door-visible false positives on the held-out negatives (60 boxes on 15 frames -> 0)
+  while DUO mAP stays flat and mean recall rises 3.1 points; chlamys recall 0.6222 still misses
+  AL-03 and AL-04 is +0.0046 against +0.03 - the delivery is argued on the false-positive and recall
+  evidence, not on AL-04.
+
 ## 2026-12-09
 
 - **P0/P1 tank-door negatives: the door-visible set takes A3's false positives to zero after a
