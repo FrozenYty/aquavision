@@ -1,5 +1,14 @@
 ## 2026-12-10
 
+- **A tank polygon now decides which boxes exist.** `AV_TANK_ROI` takes normalised `x,y` points;
+  empty is the whole frame, so an existing deployment changes nothing, and a box is kept when its
+  **centre** is inside - a near-wall animal whose box hangs over the edge stays. The filter runs
+  where boxes are made: the live socket (`app/routers/live.py`) and the detection queue
+  (`app/worker.py`), the one path a stored box takes - batch jobs and the rig button both arrive
+  through `create_batch` - so the statistics that count those rows inherit it. An unparsable value
+  stops the app at start-up. Tests: parser and centre rule, a socket test that the door box never
+  reaches the page, a queue test that `species_counts` counts only kept rows.
+
 - **Live preview and a stored photograph are now separate actions.** Connecting the camera opens the
   live feed only; nothing is written to `media_asset`. A new `Capture` button takes the current frame,
   posts it through the existing frame route, shows its quality score, and adds it to the strip. The

@@ -22,6 +22,7 @@ from app.models import SysParam, SysUser
 from app.routers import live
 from app.security import hash_password
 from app.vision.capture import CaptureError
+from app.vision.roi import Roi
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
 from starlette.websockets import WebSocketDisconnect
@@ -124,6 +125,14 @@ class FakeDetector:
     def predict(self, asset, conf_thr=0.5, iou_thr=0.45, max_det=100):
         self.calls += 1
         return [dict(BOX)]
+
+
+class TwoBoxDetector(FakeDetector):
+    """One box in the tank (centre 0.2) and one at the door (centre 0.85), for the ROI test."""
+
+    def predict(self, asset, conf_thr=0.5, iou_thr=0.45, max_det=100):
+        self.calls += 1
+        return [dict(BOX), {**BOX, "x": 0.8, "y": 0.1, "w": 0.1, "h": 0.1}]
 
 
 class BlockingDetector(FakeDetector):
@@ -288,6 +297,22 @@ def test_detect_carries_its_frame_id_and_the_documented_fields(client):
     assert detect["model_version"] == "fake-v8n"
     assert detect["conf_threshold"] == 0.5
     assert isinstance(detect["latency_ms"], int) and detect["latency_ms"] >= 0
+
+
+def test_boxes_outside_the_tank_polygon_never_reach_the_page(client):
+    """The live feed and the queue apply one filter: the page must not show the door as an urchin."""
+    client.app.state.frame_source = FakeSource()
+    client.app.state.detector = TwoBoxDetector()
+    # The left half of the picture is the "tank"; BOX is at 0.1 and the extra box at 0.8.
+    client.app.state.tank_roi = Roi.parse("0,0 0.5,0 0.5,1 0,1")
+    with client.websocket_connect("/ws/capture") as websocket:
+        handshake(websocket, sign_in(client))
+        start(websocket, detect_interval_ms=0)
+        detect, _frames = read_until(
+            websocket, lambda message, _frames: message["type"] == "detect"
+        )
+
+    assert detect["boxes"] == [BOX]
 
 
 def test_status_reports_fps_queue_and_model(client):

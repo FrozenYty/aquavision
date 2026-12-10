@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.detector import job_thresholds, keep_above_class_floors
 from app.models import DetectObject, DetectTask, DetectTaskItem, MediaAsset
 from app.notify import LEVEL_WARN, notify
+from app.vision.roi import FULL_FRAME, Roi
 
 log = logging.getLogger("aquavision.worker")
 
@@ -96,12 +97,17 @@ def process_task(
     on_progress: ProgressHook | None = None,
     should_stop: Callable[[], bool] | None = None,
     reason: str = NO_DETECTOR,
+    roi: Roi = FULL_FRAME,
 ) -> None:
     """Run the frames this task owns to done, failure, or cancellation.
 
     `detector` is injected so P2-05a can be tested without weights and P2-05b can replace it. With
     no detector the task fails with `reason` — the sentence the loader produced when it could not
     build one; this function never writes a box of its own.
+
+    `roi` is applied here rather than at the producers: a queued task is the one path every stored
+    box takes (`create_batch` feeds both batch jobs and rig captures), so neither can forget it and
+    the statistics that count those rows inherit it.
     """
     with session_factory() as session:
         task = session.get(DetectTask, task_id)
@@ -140,7 +146,7 @@ def process_task(
             session.commit()
 
             try:
-                boxes = run(asset)
+                boxes = roi.filter(run(asset))
                 for box in boxes:
                     session.add(
                         DetectObject(
@@ -212,6 +218,7 @@ def run_once(
     claim_lock: threading.Lock | None = None,
     reason: str = NO_DETECTOR,
     limit: Callable[[], int] | None = None,
+    roi: Roi = FULL_FRAME,
 ) -> bool:
     """Claim and process one task. Returns True when a task was taken."""
     if claim_lock is None:
@@ -221,7 +228,7 @@ def run_once(
             task_id = _claim(session_factory, limit)
     if task_id is None:
         return False
-    process_task(session_factory, task_id, detector, reason=reason)
+    process_task(session_factory, task_id, detector, reason=reason, roi=roi)
     return True
 
 
@@ -242,6 +249,7 @@ class Worker:
         detector: Detector | None = None,
         unavailable_reason: str | None = None,
         limit: Callable[[], int] | None = None,
+        roi: Roi = FULL_FRAME,
     ):
         self._session_factory = session_factory
         self._workers = max(1, workers)
@@ -249,6 +257,7 @@ class Worker:
         self._detector = detector
         self._unavailable_reason = unavailable_reason or NO_DETECTOR
         self._limit = limit
+        self._roi = roi
         self._stop = threading.Event()
         self._claim_lock = threading.Lock()
         self._threads_lock = threading.Lock()
@@ -304,6 +313,7 @@ class Worker:
                     claim_lock=self._claim_lock,
                     reason=self._unavailable_reason,
                     limit=self._limit,
+                    roi=self._roi,
                 )
             except Exception:  # noqa: BLE001 - one bad task must not kill the pool
                 log.exception("detect worker iteration failed")
