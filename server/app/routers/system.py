@@ -25,6 +25,7 @@ from app.deps import SessionDep, SettingsDep, UserDep, get_current_user, require
 from app.envelope import CONFLICT, NOT_FOUND, ApiError, ok
 from app.models import DetectTask, MediaAsset, SysLog, SysMessage, SysParam
 from app.params import PARAMETERS, effective
+from app.rig import protocol
 
 router = APIRouter(prefix="/api", tags=["system"], dependencies=[Depends(get_current_user)])
 
@@ -72,6 +73,24 @@ def connect_rig(request: Request, user: UserDep) -> dict[str, object]:
             "requested": False,
             "transport": "serial",
         }
+    )
+
+
+@router.post("/rig/ready")
+def ready_rig(request: Request) -> dict[str, object]:
+    """Return the rig panel to its idle screen after a page-triggered photo.
+
+    The page keeps the live preview and shows the last photo in a side card; after the result has
+    been visible it asks the panel to leave the score face, so the next photo never needs a manual
+    Return to live control.
+    """
+    link = getattr(request.app.state, "rig_link", None)
+    send = getattr(link, "send", None)
+    if callable(send):
+        send(protocol.ready())
+        return ok({"configured": True, "ready": True, "transport": "ble"})
+    return ok(
+        {"configured": link is not None, "ready": False, "transport": "serial" if link else None}
     )
 
 

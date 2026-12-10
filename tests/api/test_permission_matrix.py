@@ -72,6 +72,7 @@ MATRIX: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("POST", "/api/capture/sessions/{session_id}/frames", ALL_ROLES),
     ("POST", "/api/rig/connect", ALL_ROLES),
     ("POST", "/api/rig/disconnect", ALL_ROLES),
+    ("POST", "/api/rig/ready", ALL_ROLES),
     ("POST", "/api/compare/frames/{frame_id}", ALL_ROLES),
     ("GET", "/api/datasets", ALL_ROLES),
     ("POST", "/api/detect/batches", ALL_ROLES),

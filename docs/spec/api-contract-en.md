@@ -120,6 +120,7 @@ the number of routes is a consequence, not a target.
 | GET | `/api/monitor` | Runtime monitoring | FR-M8-01 | P1 |
 | POST | `/api/rig/connect` | Request a fresh BLE rig connection after a failed attempt | FR-M2-01 | P1 |
 | POST | `/api/rig/disconnect` | Drop the BLE rig link explicitly; the same link can be reconnected | FR-M2-01 | P1 |
+| POST | `/api/rig/ready` | Return the panel to its idle screen after a page-triggered photo | FR-M2-01 | P1 |
 | GET | `/api/messages` | In-app messages | FR-M8-02 | P2 |
 | POST | `/api/messages/{id}/read` | Mark a message read | FR-M8-02 | P2 |
 

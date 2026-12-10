@@ -120,6 +120,7 @@ GET /api/frames?page=1&size=24&site=A3&start=2026-11-01&end=2026-11-03
 | GET | `/api/monitor` | 运行监控 | FR-M8-01 | P1 |
 | POST | `/api/rig/connect` | BLE 失败后请求重新连接装置 | FR-M2-01 | P1 |
 | POST | `/api/rig/disconnect` | 主动断开 BLE 装置链路；之后可再次连接 | FR-M2-01 | P1 |
+| POST | `/api/rig/ready` | 网页拍照展示后让装置面板回到待机 | FR-M2-01 | P1 |
 | GET | `/api/messages` | 站内消息 | FR-M8-02 | P2 |
 | POST | `/api/messages/{id}/read` | 标记消息已读 | FR-M8-02 | P2 |
 
