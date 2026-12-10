@@ -14,7 +14,9 @@ def test_a_broken_page_fails_the_browser_drill(tmp_path):
     spec = importlib.util.spec_from_file_location("demo_dry_run", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    binary = module.browser_binary()
+    # A Windows Edge launcher can exit before its Chromium child opens the CDP port.
+    chrome = Path(os.environ.get("ProgramFiles", "")) / "Google/Chrome/Application/chrome.exe"
+    binary = str(chrome) if os.name == "nt" and chrome.is_file() else module.browser_binary()
     if not binary and os.environ.get("CI"):
         pytest.skip("P4-20 browser fixture requires Edge, Chrome or Chromium")
     assert binary, "P4-20 requires Edge, Chrome or Chromium on rehearsal machines"
@@ -39,6 +41,8 @@ def test_a_broken_page_fails_the_browser_drill(tmp_path):
             with module.browser(binary, tmp_path) as page:
                 good = module.inspect_screen(page, origin, "good", "#content", timeout=2)
                 bad = module.inspect_screen(page, origin, "bad", "#content", timeout=2)
+                if os.name == "nt":
+                    page.call("Browser.close")
             assert good["failures"] == []
             assert good["clicks"] == bad["clicks"] == 1
             assert bad["failures"] == ["required content not rendered: #content"]

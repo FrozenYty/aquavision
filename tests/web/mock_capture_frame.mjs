@@ -4,7 +4,7 @@
 // session: a frame from the mock with its boxes, the quality ring, the strip and the session
 // row. This drives the real capture page script, the real live.js and the real mock API in
 // Node - only the DOM and the clock are replaced - so the promise the page makes in its empty
-// state ("click 开始采集 and the picture and recognition results appear frame by frame") is a
+// state ("click 连接摄像头 and the picture and recognition results appear frame by frame") is a
 // behaviour a test can fail, not a claim in a comment.
 
 import assert from "node:assert/strict";
@@ -130,6 +130,10 @@ let source = HTML.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
 for (const [statement, names, url] of [...source.matchAll(/import\s+([\s\S]*?)\s+from\s+"([^"]+)";/g)]) {
   source = source.replace(statement, "");
   if (url.endsWith("layout.js")) continue;
+  if (url.endsWith("capture-support.js")) {
+      Object.assign(bindings, { mountCaptureSupport() {}, renderBoxFeedback() {} });
+      continue;
+    }
   const module = await import(new URL(url, pageUrl));
   const namespace = names.trim();
   if (namespace.startsWith("*")) bindings[namespace.split(/\s+/).at(-1)] = module;
@@ -145,11 +149,11 @@ $("site").value = "A3"; // the template's first <option>, which a real select st
 await until(() => $("sessions").innerHTML.includes("s-a3-001"), "the session list");
 
 // ---- 1. no feed started: the live view holds the invitation, not a frame --------------------
-assert.match(HTML, /<div id="live" class="av-empty">点击“开始采集”，画面与识别结果会在这里逐帧出现。/,
+assert.match(HTML, /<div id="live" class="av-empty">点击“连接摄像头”，画面与识别结果会在这里逐帧出现。/,
   "the empty live view must invite the operator to start a session");
 assert.equal($("live").innerHTML, "", "no feed has drawn anything yet");
 
-// ---- 2. click 开始采集: a waiting state, then a picture with boxes ---------------------------
+// ---- 2. click 连接摄像头: a waiting state, then a picture with boxes ---------------------------
 $("btn-open").onclick();
 let sawWaiting = false;
 await until(() => {
@@ -164,9 +168,12 @@ assert.match(liveFrame, /<div class="av-stage"><img src="[^"]*sample-01\.jpg"/,
   "the first frame is the mock's first still");
 assert.equal((liveFrame.match(/class="av-box /g) ?? []).length, 4,
   "sample-01 carries three annotations and the deliberate false positive");
-assert.doesNotMatch(liveFrame, /点击“开始采集”/, "a drawn frame must replace the invitation");
+assert.doesNotMatch(liveFrame, /点击“连接摄像头”/, "a drawn frame must replace the invitation");
 assert.equal($("count-total").textContent, "共 4 个目标", "per-class total comes from the boxes");
 assert.equal($("q-score").textContent, 86, "the first mock frame's quality score");
+assert.match($("q-meters").innerHTML, /清晰度/);
+assert.doesNotMatch($("q-meters").innerHTML, /未返回/, "all mock components must be drawn");
+assert.doesNotMatch(HTML, /getUserMedia|btn-webcam|<video\b/, "capture only uses the server path");
 assert.match($("q-verdict").innerHTML, /合格/, "a score of 86 is a pass");
 assert.equal($("feed-mode").textContent, "演示数据", "the page must say the feed is demo data");
 assert.match($("frame-meta").innerHTML, /2026|20\d\d[0-1]\d[0-3]\dT/, "the frame id is shown");
@@ -181,5 +188,17 @@ await until(() => $("live").innerHTML.includes("sample-02.jpg"), "the second moc
 assert.equal(($("live").innerHTML.match(/class="av-box /g) ?? []).length, 11,
   "sample-02 carries eleven annotations");
 assert.equal($("strip").inserted.length, 2, "two frames have joined the strip");
+
+runInNewContext(`applyUpdate({
+  frame_id: "fixture-no-components",
+  quality: { score: 0, verdict: "retake" },
+  boxes: [],
+  roi: { filtered_count: 2 },
+})`, bindings);
+assert.equal($("q-score").textContent, 0, "a real zero score remains visible");
+assert.equal(($("q-meters").innerHTML.match(/未返回/g) ?? []).length, 3, "old components must clear");
+assert.match($("roi-note").textContent, /已按缸内区域过滤（2 个框）/);
+runInNewContext(`applyUpdate({ frame_id: "fixture-no-roi", boxes: [] })`, bindings);
+assert.equal($("roi-note").hidden, true, "ROI metadata from a different frame must not carry forward");
 
 console.log("mock capture frame: waiting state, sample frame with boxes, next frame on the interval");

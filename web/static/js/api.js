@@ -66,7 +66,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, path, { query, body } = {}) {
+export async function request(method, path, { query, body, keepalive = false } = {}) {
   const qs = query ? `?${new URLSearchParams(clean(query))}` : "";
   let envelope;
   if (USE_MOCK) {
@@ -81,7 +81,7 @@ async function request(method, path, { query, body } = {}) {
       envelope = await Promise.race([
         (async () => {
           res = await fetch(`/api${path}${qs}`, {
-            method, signal: controller.signal,
+            method, signal: controller.signal, keepalive,
             headers: {
               "Content-Type": "application/json",
               ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -103,7 +103,8 @@ async function request(method, path, { query, body } = {}) {
       clearTimeout(deadline);
     }
     // Not JSON: usually a plain static server with no API behind it.
-    if (!envelope) {
+    if (typeof envelope?.code !== "number") {
+      if (typeof envelope?.detail === "string") throw new ApiError(res.status, envelope.detail);
       throw new ApiError(res.status, `没有找到接口服务（HTTP ${res.status}）。只想看原型，请在地址后加 ?mock=1`);
     }
   }
@@ -132,7 +133,7 @@ export const listCameras = () => request("GET", "/cameras");
 export const listSessions = (query) => request("GET", "/capture/sessions", { query });
 export const openSession = (body) => request("POST", "/capture/sessions", { body });
 export const grabFrame = (sessionId) => request("POST", `/capture/sessions/${sessionId}/frames`);
-export const closeSession = (sessionId) => request("POST", `/capture/sessions/${sessionId}/close`);
+export const closeSession = (sessionId) => request("POST", `/capture/sessions/${sessionId}/close`, { keepalive: true });
 // The physical rig connects at server start-up; this is the operator's retry after a failed scan.
 export const connectRig = () => request("POST", "/rig/connect");
 

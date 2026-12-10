@@ -33,7 +33,7 @@
           <h2 class="av-card-title">目标列表 <small class="text-secondary fw-normal" id="object-total"></small></h2>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 small">
-              <thead><tr><th>#</th><th>类别</th><th>置信度</th><th>状态</th></tr></thead>
+              <thead><tr><th>#</th><th>类别</th><th>置信度</th><th>状态</th><th>反馈</th></tr></thead>
               <tbody id="objects"></tbody>
             </table>
           </div>
@@ -78,6 +78,7 @@
     import * as api from "../static/js/api.js";
     import { esc, fmtTime, loadInto, qualityBadge, toast } from "../static/js/ui.js";
     import { CLASSES, REVIEW_STATUS, countByClass, stageHtml, statusBadge } from "../static/js/boxes.js";
+    import { createFeedbackControl } from "../static/js/capture-support.js";
     import { RESULT_COLUMNS, csvFilename, resultRows, toCsv } from "../static/js/csv.js";
 
     renderShell();
@@ -126,8 +127,12 @@
             <td class="av-mono">${b.object_id}</td>
             <td><span class="av-class av-class-${b.class_code}">${CLASSES[b.class_code] ?? esc(b.class_code)}</span></td>
             <td class="av-mono">${b.is_manual ? "人工" : b.confidence.toFixed(2)}</td>
-            <td>${statusBadge(b)}</td></tr>`).join("")
-        : '<tr><td colspan="4" class="text-secondary">这一帧没有识别结果</td></tr>';
+            <td>${statusBadge(b)}</td><td></td></tr>`).join("")
+        : '<tr><td colspan="5" class="text-secondary">这一帧没有识别结果</td></tr>';
+
+      boxes.forEach((box, index) => {
+        $("objects").rows[index].lastElementChild.append(createFeedbackControl(frame.frame_id, box));
+      });
 
       const counts = countByClass(boxes);
       $("counts").innerHTML = Object.entries(CLASSES).map(([code, name]) =>

@@ -10,13 +10,21 @@ import subprocess
 from pathlib import Path
 
 
-def test_the_mock_capture_page_draws_a_frame():
+def run_capture_fixture(name: str) -> None:
     node = shutil.which("node")
     assert node, "Node is required to verify the mock capture page"
     subprocess.run(
-        [node, str(Path(__file__).with_name("mock_capture_frame.mjs"))],
+        [node, str(Path(__file__).with_name(name))],
         check=True,
         capture_output=True,
         text=True,
         timeout=60,
     )
+
+
+def test_the_mock_capture_page_draws_a_frame():
+    run_capture_fixture("mock_capture_frame.mjs")
+
+
+def test_capture_connection_lifecycle_and_matrix():
+    run_capture_fixture("capture_feed.mjs")
