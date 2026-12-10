@@ -66,7 +66,10 @@
   `firmware/README.md` carries the command and the rule, and `tests/test_rig_remote_capture.py` holds
   the four sites to the source; the existing verdict-timer writer test now names the second
   capture-start clear. Local PlatformIO is not installed on this machine, so the compile evidence is
-  the CI `firmware` job; the server half of P0 (session ownership, `CMD CAPTURE` on open) follows.
+  the CI `firmware` job; that run showed the first `rig-ble` build on a clean machine fails because
+  platform 9.x (Arduino core 3.x) no longer bundles the BLE library, so `platformio.ini` now pins
+  `espressif32@6.13.0`, the last 6.x line, and the zh README carries the same command table. The
+  server half of P0 (session ownership, `CMD CAPTURE` on open) follows.
 
 - **P0/P1 tank-door negatives: the door-visible set takes A3's false positives to zero after a
   hard-negative fine-tune, with DUO flat and recall up.** The package (45 train + 15 held-out empty
