@@ -97,9 +97,11 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
 
-      - name: Build the rig controller
+      - name: Build both rig controllers
         working-directory: firmware/main
-        run: pio run
+        # Both wires: `default_envs` is rig-serial, so a bare `pio run` never compiles the BLE build,
+        # and a change to the shared sources has to compile in both.
+        run: pio run -e rig-serial -e rig-ble
 
   # P4-13: the delivered database script has to run, not only be reviewed. A MySQL service
   # container makes that check reproducible on a machine with no MySQL installed; the script is a

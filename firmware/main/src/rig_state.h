@@ -64,6 +64,12 @@ struct State {
   uint32_t verdictAt = 0;
   Link link = Link::Alive;
   bool heartbeatOn = true;
+  //: True while the PC, not the button, owns the current capture. `CMD CAPTURE` sets it when the web
+  //: page starts a session; the panel shows CAPTURING without an `EVT TRIGGER`, and the rig's own
+  //: four-second timeout is suspended because the PC owns the shot. It is cleared by `CMD READY`, by a
+  //: verdict, by a physical press taking local control back, and when the link goes away - a PC that
+  //: never says READY must not leave the panel spinning.
+  bool remoteCapture = false;
   //: The shared animation phase, 0 to `cfg::DISPLAY_ROTATE_STEPS` - 1: which step of the CAPTURING
   //: rotation is current. The panel lights that rim segment and the OLED fills that dot above its banner,
   //: so both screens read this one number. Derived by `serviceDisplay`, never advanced by a counter of its

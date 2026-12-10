@@ -63,6 +63,19 @@
   detector defect. The server's live socket and `/api/cameras` both report the USB camera at index 0
   (1920x1080) on this machine; `AV_CAMERA_INDEX=0` remains the deployment setting.
 
+- **P0 remote capture: the panel can be driven by the web page.** `CMD CAPTURE` puts the panel on
+  CAPTURING without an `EVT TRIGGER` and sets `remoteCapture`; `CMD READY` ends it. The rig's
+  four-second timeout is suspended while the PC owns the shot; an accepted `CMD RESULT`, a physical
+  press (which only takes local control back) and the link going `Gone` all clear the flag - the last
+  one also returns the panel to READY because the only sender of `CMD READY` has gone silent.
+  `firmware/README.md` carries the command and the rule, and `tests/test_rig_remote_capture.py` holds
+  the four sites to the source; the existing verdict-timer writer test now names the second
+  capture-start clear. Local PlatformIO is not installed on this machine, so the compile evidence is
+  the CI `firmware` job; that run showed the first `rig-ble` build on a clean machine fails because
+  platform 9.x (Arduino core 3.x) no longer bundles the BLE library, so `platformio.ini` now pins
+  `espressif32@6.13.0`, the last 6.x line, and the zh README carries the same command table. The
+  server half of P0 (session ownership, `CMD CAPTURE` on open) follows.
+
 - **P0/P1 tank-door negatives: the door-visible set takes A3's false positives to zero after a
   hard-negative fine-tune, with DUO flat and recall up.** The package (45 train + 15 held-out empty
   tank+door frames, 180 A3 false-positive crops from training frames, every file SHA-256 checked,

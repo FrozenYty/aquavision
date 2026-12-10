@@ -503,16 +503,17 @@ def test_the_verdict_face_is_stamped_with_the_loops_clock() -> None:
 
 
 def test_nothing_else_writes_the_verdict_timer() -> None:
-    """Set when a verdict arrives, cleared when a capture starts, written by nothing else."""
+    """Set when a verdict arrives, cleared when a capture starts - a press or `CMD CAPTURE`."""
     writers: list[str] = []
     for rel in ("firmware/main/src/main.cpp", "firmware/main/src/protocol.cpp"):
         for line in (REPO / rel).read_text(encoding="utf-8").splitlines():
             code = line.split("//")[0].strip()
             if "verdictAt =" in code:
                 writers.append(f"{rel}: {code}")
-    assert writers == ["firmware/main/src/main.cpp: state.verdictAt = 0;"], (
-        f"the verdict timer has more writers than the capture-start clear: {writers}"
-    )
+    assert writers == [
+        "firmware/main/src/main.cpp: state.verdictAt = 0;",
+        "firmware/main/src/protocol.cpp: state.verdictAt = 0;",
+    ], f"the verdict timer has writers other than the two capture-start clears: {writers}"
     # The stamp itself lives in the one helper, and both arming sites go through it.
     loop = MAIN.read_text(encoding="utf-8")
     assert loop.count("rig::armVerdictFace(state, now)") == 1
