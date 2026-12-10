@@ -10,8 +10,10 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.vision.roi import Roi
 
 
 class Settings(BaseSettings):
@@ -43,11 +45,25 @@ class Settings(BaseSettings):
     max_concurrency: int = Field(default=2, validation_alias="AV_MAX_CONCURRENCY")
     detect_interval_ms: int = Field(default=300, validation_alias="AV_DETECT_INTERVAL_MS")
     quality_threshold: int = Field(default=60, validation_alias="AV_QUALITY_THRESHOLD")
+    #: The tank's region of interest (P0/P1): a normalised polygon, `AV_TANK_ROI="x1,y1 x2,y2 ..."`.
+    #: Empty is the full frame. Boxes whose centre falls outside it are dropped on every path that
+    #: produces them - the live socket and the detection queue - so the statistics count only what
+    #: is in the tank, and a reflection of the room can no longer be an urchin.
+    tank_roi: str = Field(default="", validation_alias="AV_TANK_ROI")
     camera_index: int = Field(default=0, validation_alias="AV_CAMERA_INDEX")
     #: Exposure written to the camera before the exposure is locked. DirectShow units open at whatever
     #: auto-exposure last chose, and the first guess is usually too dark; the capture and rig paths both
     #: pin this value. Measured on the demo bench 11-29: -6 scored 60, -5 74, -4 94, -3 76 (over-exposed).
     camera_exposure: float = Field(default=-4.0, validation_alias="AV_CAMERA_EXPOSURE")
+    #: The capture geometry and JPEG quality are the deployment's, not the code's (P0). The demo
+    #: camera is opened at 1920x1080 and encoded at quality 60; another bench camera is one variable
+    #: away. The quality applies wherever the server encodes a frame itself - the live feed and the
+    #: rig verdict path; an uploaded frame is re-encoded by OpenCV's default, as before.
+    camera_width: int = Field(default=1920, ge=320, le=4096, validation_alias="AV_CAMERA_WIDTH")
+    camera_height: int = Field(default=1080, ge=240, le=2160, validation_alias="AV_CAMERA_HEIGHT")
+    frame_jpeg_quality: int = Field(
+        default=90, ge=30, le=100, validation_alias="AV_FRAME_JPEG_QUALITY"
+    )
 
     # The rig link (P2-17). Empty port means the link is off: the server runs fine without a board, which
     # is the normal case for everyone who is not at the rig.
@@ -85,6 +101,23 @@ class Settings(BaseSettings):
     # Demo mode (P3-06). Off by default because its one action deletes the business data: turning it
     # on is a deployment decision, not something a fresh clone gets by accident.
     demo_enabled: bool = Field(default=False, validation_alias="AV_DEMO_ENABLED")
+
+    @field_validator("tank_roi")
+    @classmethod
+    def _the_roi_must_parse(cls, value: str) -> str:
+        """Refuse a polygon at start-up, naming the variable, rather than at the first detection.
+
+        The alternative is a feed that keeps streaming boxes the deployment believes are filtered:
+        a typo in one coordinate would silently turn the filter off (or into a line) with nothing
+        on screen saying so.
+        """
+        Roi.parse(value)
+        return value
+
+    @property
+    def tank_roi_polygon(self) -> Roi:
+        """The parsed polygon; `FULL_FRAME` when `AV_TANK_ROI` is empty."""
+        return Roi.parse(self.tank_roi)
 
     @property
     def jwt_secret_is_default(self) -> bool:

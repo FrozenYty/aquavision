@@ -279,6 +279,11 @@ changing one of these needs a restart.
 - `AV_CAMERA_EXPOSURE` (default -4) is written to the camera before the exposure is locked, and the same
   value serves the live page, the scheduled capture and the rig's verdict. Re-measure it when the lamp or
   the polariser pair changes - procurement §3 records the bench sweep (60/74/94/76 at -6/-5/-4/-3).
+- `AV_TANK_ROI` is the tank's polygon, normalised `x,y` points separated by spaces or semicolons,
+  e.g. `0.06,0.10 0.94,0.10 0.94,0.96 0.06,0.96`; empty (the default) is the whole frame. A box
+  whose **centre** is outside it is dropped from the live feed and is not stored by the detection
+  queue - which is also how a rig capture reaches the database - so the dashboard and reports never
+  count the door, while a near-wall animal keeps its box. A value that is not a polygon stops the app.
 
 ```bash
 AV_SCHEDULE_ENABLED=1 AV_SCHEDULE_INTERVAL_MINUTES=10 AV_SCHEDULE_COUNT=6 \
