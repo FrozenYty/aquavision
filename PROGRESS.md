@@ -18,6 +18,11 @@
   service restart. The capture page's device button becomes `Disconnect device` while connected and returns
   to `Connect device` after disconnect. Live test on the bench: connected -> disconnect -> six health polls
   stayed disconnected -> connect -> streaming again, with the panel back on READY.
+- **Live preview no longer draws detections or a changing frame id.** The socket starts with
+  `detect:false`, so preview is image plus quality only; the frame id and timestamp are replaced by a
+  stable "live preview / not saved" label. A captured frame freezes the picture, shows its id, time,
+  boxes and counts, and has a Return to live control. The mock feed keeps its old recorded-frame
+  behaviour for the prototype fixture; the real server path is preview-only.
 
 ## 2026-12-09
 
