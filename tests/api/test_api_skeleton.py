@@ -22,6 +22,7 @@ from uuid import uuid4
 import cv2
 import numpy as np
 import pytest
+from app import timebase
 from app.config import get_settings
 from app.db import Base, engine_from_dsn
 from app.models import (
@@ -1260,7 +1261,10 @@ def test_stats_figures_follow_the_rows_detection_and_review_wrote(client):
     assert quality["rejected"] == rejected_frames
 
     trend = client.get("/api/stats/trend", headers=auth(token)).json()["data"]
-    today = datetime.now(UTC).date().isoformat()
+    # The route buckets by the operator's day (ADR 0014), so the test asks for that day, not UTC's:
+    # between 16:00 UTC and midnight they are different dates and the old assertion compared the
+    # frames against an empty bucket labelled yesterday.
+    today = timebase.to_zone(datetime.now(UTC)).date().isoformat()
     assert next(item["frames"] for item in trend["items"] if item["date"] == today) == frames_total
 
 
