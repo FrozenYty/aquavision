@@ -786,6 +786,28 @@ body {
   position: relative;
 }
 
+/* Two fixed buffers: a new JPEG becomes visible only after it has decoded, so the previous frame
+   stays on screen instead of the element being replaced (and flashing) five times a second. */
+.av-live-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--av-abyss);
+}
+
+.av-live-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.08s linear;
+}
+
+.av-live-stage img.is-visible {
+  opacity: 1;
+}
+
 .av-latency {
   position: absolute;
   top: var(--av-space-3);
