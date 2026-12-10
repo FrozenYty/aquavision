@@ -55,6 +55,11 @@
   stacked images and only swaps visibility after the next JPEG has decoded; the previous frame stays
   on screen meanwhile. The result card and the captured-photo path are unchanged.
 
+- **The capture-session route no longer probes the camera before opening the live feed.** The probe
+  opened a second DirectShow handle immediately before `/ws/capture`, and a `cv2.error` there could
+  leave the server unusable. The live socket is now the sole camera opener; a failure is reported by
+  the feed and the session is still released by the existing ownership path.
+
 ## 2026-12-09
 
 - **The physical rig button now completes capture, verdict, storage and detection, and the capture page
