@@ -74,6 +74,24 @@ def list_cameras(request: Request, settings: SettingsDep) -> dict[str, object]:
     from app.vision.capture import CameraSource, CaptureError
 
     index = effective(request.app.state.session_factory, "camera_index", settings)
+    from app.rig.wiring import live_camera_active
+
+    if live_camera_active():
+        # A probe here would open a second DirectShow handle while the live feed is using the device.
+        # The page only needs the name; the live header carries the real resolution.
+        return ok(
+            {
+                "items": [
+                    {
+                        "index": index,
+                        "name": f"本地摄像头 {index}",
+                        "width": 0,
+                        "height": 0,
+                        "available": True,
+                    }
+                ]
+            }
+        )
     try:
         source = CameraSource(index=index)
         source.open()

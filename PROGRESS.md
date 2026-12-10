@@ -39,7 +39,12 @@
   while DUO mAP stays flat and mean recall rises 3.1 points; chlamys recall 0.6222 still misses
   AL-03 and AL-04 is +0.0046 against +0.03 - the delivery is argued on the false-positive and recall
   evidence, not on AL-04.
-
+- **The live page no longer races the camera probe or the warm-up.** The verdict camera is opened
+  lazily on the first physical trigger instead of at start-up, `/api/cameras` returns metadata without
+  opening a second handle while a live feed owns the device, and a raw `cv2.error` during source open
+  closes the socket instead of escaping the WebSocket handler. A page-like probe with `/api/cameras`
+  called during a five-frame live feed completed and the server stayed up.
+>>>>>>> 7307f88 (fix(camera): open the verdict camera lazily and guard live probes)
 ## 2026-12-09
 
 - **The physical rig button now completes capture, verdict, storage and detection, and the capture page

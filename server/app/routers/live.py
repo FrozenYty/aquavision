@@ -170,6 +170,10 @@ async def capture_socket(websocket: WebSocket) -> None:
             # polling path, which is the documented fallback for a server that cannot serve the feed.
             await _close(websocket, CLOSE_CAPTURE_UNAVAILABLE, _reason(err))
             return
+        except Exception as err:  # noqa: BLE001 - OpenCV can raise a bare cv2.error
+            log.warning("live: camera could not open", exc_info=True)
+            await _close(websocket, CLOSE_CAPTURE_UNAVAILABLE, _reason(err))
+            return
 
         detector = getattr(websocket.app.state, "detector", None)
 
