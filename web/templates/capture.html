@@ -305,8 +305,10 @@
     async function refreshRigState() {
       if (api.USE_MOCK) { $("rig-state").textContent = ""; return; }
       try {
-        const health = await api.request("GET", "/health");
-        const rig = health.rig;
+        const response = await fetch("/api/health", { signal: AbortSignal.timeout(4500) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const { data: health } = await response.json();
+        const rig = health?.rig;
         $("rig-state").textContent = !rig
           ? "装置：状态未返回"
           : rig.connected
