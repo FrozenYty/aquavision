@@ -66,6 +66,10 @@ for (const page of pages) for (const fault of faults) {
   for (const [statement, names, url] of imports) {
     source = source.replace(statement, "");
     if (url.endsWith("layout.js")) continue;
+    if (url.endsWith("capture-support.js")) {
+      Object.assign(bindings, { mountCaptureSupport() {}, renderBoxFeedback() {} });
+      continue;
+    }
     const module = await import(new URL(url, new URL(`../../web/templates/${page}.html`, import.meta.url)));
     if (names.trim().startsWith("*")) bindings[names.trim().split(/\s+/).at(-1)] = module;
     else for (const name of names.replace(/[{}]/g, "").split(",").map((x) => x.trim()).filter(Boolean)) {
