@@ -225,6 +225,9 @@
       const kind = state === "live" ? (api.USE_MOCK ? "mock" : "socket") : state;
       if (kind !== "polling" || !frame.frame_id) $("latency").textContent = "";
       onState(kind, detail);
+      if (state === "failed" && [409, 40901].includes(detail?.code)) {
+        $("feed-mode").textContent = "其他页面正在使用摄像头。请在那个页面断开摄像头或关闭该标签页，然后重试。";
+      }
       if (state === "failed" || state === "disconnected") {
         frame = {};
         $("live").className = "av-empty";
