@@ -201,4 +201,14 @@ assert.match($("roi-note").textContent, /已按缸内区域过滤（2 个框）/
 runInNewContext(`applyUpdate({ frame_id: "fixture-no-roi", boxes: [] })`, bindings);
 assert.equal($("roi-note").hidden, true, "ROI metadata from a different frame must not carry forward");
 
+for (const code of [409, 40901]) {
+  runInNewContext(`setRunning("failed", { code: ${code}, message: "Conflict" })`, bindings);
+  assert.match($("feed-mode").textContent, /其他页面正在使用摄像头/);
+  assert.match($("feed-mode").textContent, /断开摄像头或关闭该标签页/);
+  assert.equal($("btn-open").disabled, false, "the refused tab can retry");
+  assert.equal($("btn-close").disabled, true, "the refused tab has no session to close");
+}
+runInNewContext('setRunning("failed", { code: 503, message: "Service unavailable" })', bindings);
+assert.match($("feed-mode").textContent, /Service unavailable/);
+
 console.log("mock capture frame: waiting state, sample frame with boxes, next frame on the interval");

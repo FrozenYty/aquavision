@@ -151,3 +151,45 @@ for (const [code, expected] of [[1011, "polling"], [4408, "failed"]]) {
   assert.deepEqual(feed.states.at(-1), [expected, "fixture close"]);
   await feed.stop();
 }
+
+{
+  let owner;
+  let nextSession = 0;
+  const closed = [];
+  globalThis.fetch = async (url) => {
+    if (url === "/api/capture/sessions") {
+      if (owner) return { ...response(40901, null, "Capture already owned"), status: 409 };
+      owner = `s-owner-${++nextSession}`;
+      return response(0, { session_id: owner });
+    }
+    assert.equal(url, `/api/capture/sessions/${owner}/close`);
+    closed.push(owner);
+    owner = undefined;
+    return { ...response(40401, null, "No persisted frames"), status: 404 };
+  };
+
+  async function finishOpening(tab) {
+    const opening = tab.connect({});
+    await flush();
+    const socket = sockets.at(-1);
+    socket.message({ type: "auth_ok" });
+    await opening;
+    socket.jpeg({ frame_id: owner });
+    assert.equal(tab.states.at(-1)[0], "live");
+  }
+
+  const first = recorder();
+  const second = recorder();
+  await finishOpening(first);
+  const activeSockets = sockets.length;
+  await second.connect({});
+  assert.deepEqual(second.states.at(-1), ["failed", "Capture already owned"]);
+  assert.equal(sockets.length, activeSockets, "the refused tab cannot start a second feed");
+  assert.deepEqual(closed, [], "the refused tab cannot close the owner's session");
+
+  await first.stop("pagehide");
+  assert.deepEqual(closed, ["s-owner-1"]);
+  await finishOpening(second);
+  await second.stop();
+  assert.deepEqual(closed, ["s-owner-1", "s-owner-2"]);
+}
