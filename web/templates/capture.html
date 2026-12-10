@@ -130,6 +130,8 @@
     let cameraState = "disconnected";
     let lastCapture = null;
     let readyTimer = null;
+    let liveImages = null;
+    let liveVisible = 0;
     const idle = $("live").textContent;
 
     // The server derives sessions from frames (frames, retakes); the prototype's fixtures add a site,
@@ -191,6 +193,24 @@
       while (strip.children.length > 8) strip.lastElementChild.remove();
     }
 
+    function renderLiveFrame(url) {
+      if (!liveImages) {
+        $("live").className = "";
+        $("live").innerHTML = '<div class="av-stage av-live-stage"><img alt=""><img alt=""></div>';
+        liveImages = [...$("live").querySelectorAll("img")];
+        liveVisible = 0;
+      }
+      const next = liveImages[1 - liveVisible];
+      if (next.dataset.src === url) return;
+      next.dataset.src = url;
+      next.onload = () => {
+        next.classList.add("is-visible");
+        liveImages[liveVisible].classList.remove("is-visible");
+        liveVisible = 1 - liveVisible;
+      };
+      next.src = url;
+    }
+
     // One update in, every reading out: the live preview never draws boxes or a frame id. A
     // capture renders into the "current photo" card and leaves the live picture alone.
     function applyUpdate(update) {
@@ -199,8 +219,7 @@
 
       if (update.live) {
         frame = { ...frame, ...update, boxes: [] };
-        $("live").className = "";
-        $("live").innerHTML = stageHtml(update.image_url, []);
+        renderLiveFrame(update.image_url);
         $("frame-meta").textContent = "实时预览 · 未保存";
         $("roi-note").hidden = true;
         syncCaptureButton();
@@ -214,6 +233,7 @@
       const fresh = update.frame_id && update.frame_id !== frame.frame_id;
       if (fresh) frame = {};
       frame = { ...frame, ...Object.fromEntries(Object.entries(update).filter(([, v]) => v !== undefined)) };
+      liveImages = null;
       $("live").className = frame.quality?.verdict === "retake" ? "is-retake" : "";
       $("live").innerHTML = stageHtml(frame.image_url, frame.boxes ?? []);
       if (frame.frame_id) {
@@ -313,6 +333,7 @@
 
     function onState(kind, detail) {
       feedMode = kind;
+      if (kind === "opening" || kind === "disconnected" || kind === "failed") liveImages = null;
       $("feed-mode").textContent = detail?.message ? `${MODE[kind]} · ${detail.message}` : MODE[kind];
       if ((kind === "mock" || kind === "polling" || kind === "socket") && !frame.frame_id) {
         $("live").className = "";
@@ -348,6 +369,7 @@
       if (state === "failed" || state === "disconnected") {
         frame = {};
         lastCapture = null;
+        liveImages = null;
         $("live").className = "av-empty";
         $("live").textContent = idle;
         $("frame-meta").textContent = "—";

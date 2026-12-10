@@ -50,6 +50,11 @@
   `POST /api/rig/ready`, so the next capture starts from an idle panel. The page keeps the last result
   until the next capture or a disconnect.
 
+- **The live preview is double-buffered instead of rebuilt on every JPEG.** The old render replaced
+  the whole live element five times a second, which made the picture flash. The page now keeps two
+  stacked images and only swaps visibility after the next JPEG has decoded; the previous frame stays
+  on screen meanwhile. The result card and the captured-photo path are unchanged.
+
 ## 2026-12-09
 
 - **The physical rig button now completes capture, verdict, storage and detection, and the capture page
