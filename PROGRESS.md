@@ -24,6 +24,12 @@
   boxes and counts, and has a Return to live control. The mock feed keeps its old recorded-frame
   behaviour for the prototype fixture; the real server path is preview-only.
 
+- **The live socket and the verdict path no longer hold two camera handles at once.** Opening the live
+  preview now closes the cached verdict camera first and records a live owner; the first physical
+  trigger after the page closes reopens the verdict camera on demand. The Windows DirectShow crash
+  that killed the process after `Connect camera` is gone; a five-frame live probe completed with BLE still
+  connected.
+
 ## 2026-12-09
 
 - **The physical rig button now completes capture, verdict, storage and detection, and the capture page

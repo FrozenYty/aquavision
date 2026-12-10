@@ -151,6 +151,12 @@ async def capture_socket(websocket: WebSocket) -> None:
         if await _authenticate(websocket, settings) is None:
             return
 
+        injected_source = getattr(websocket.app.state, "frame_source", None)
+        live_owner = injected_source is None
+        if live_owner:
+            from app.rig.wiring import acquire_live_camera
+
+            await run_in_threadpool(acquire_live_camera)
         source = _frame_source(websocket, settings)
         try:
             await run_in_threadpool(source.open)
@@ -174,6 +180,10 @@ async def capture_socket(websocket: WebSocket) -> None:
         if source is not None:
             with contextlib.suppress(Exception):
                 await run_in_threadpool(source.close)
+        if "live_owner" in locals() and live_owner:
+            from app.rig.wiring import release_live_camera
+
+            await run_in_threadpool(release_live_camera)
 
 
 async def _authenticate(websocket: WebSocket, settings: Settings) -> SysUser | None:
