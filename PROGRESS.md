@@ -1,7 +1,5 @@
 ## 2026-12-10
 
-## 2026-12-10
-
 - **Live preview and a stored photograph are now separate actions.** Connecting the camera opens the
   live feed only; nothing is written to `media_asset`. A new `Capture` button takes the current frame,
   posts it through the existing frame route, shows its quality score, and adds it to the strip. The

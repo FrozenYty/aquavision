@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SCRIPT = REPO / "scripts" / "prepare_negatives_dataset.py"
+SCRIPT = REPO / "scripts" / "data" / "prepare_negatives_dataset.py"
 
 
 def _build_package(tmp_path: Path) -> Path:

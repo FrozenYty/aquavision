@@ -18,7 +18,7 @@ The script extracts the zip into a new directory, verifies every file against `m
 The package is private project material: it is extracted under `data/` and never committed.
 
 Usage:
-    python scripts/prepare_negatives_dataset.py \\
+    python scripts/data/prepare_negatives_dataset.py \\
         --zip aquavision-tank-door-negatives-2026-12-09.zip
 """
 

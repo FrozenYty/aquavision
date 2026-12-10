@@ -7,9 +7,9 @@ number of frames with at least one box, the boxes per class, and the worst frame
 an argument, printed in the output and never tuned here.
 
 Usage:
-    python scripts/evaluate_negatives.py --weights models/v8n-A3/best.pt \\
+    python scripts/training/evaluate_negatives.py --weights models/v8n-A3/best.pt \\
         --images data/tank-door-negatives/negatives/usb-tank-door/val
-    python scripts/evaluate_negatives.py --weights ... --images ... --compare <baseline.json>
+    python scripts/training/evaluate_negatives.py --weights ... --images ... --compare <baseline.json>
 """
 
 from __future__ import annotations
