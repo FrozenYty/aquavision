@@ -14,6 +14,11 @@ on:
 
 jobs:
   check:
+    # The documentation, lint and test job is the required branch check. Make it depend on the
+    # firmware build and fail explicitly when that build fails, so a red firmware job can never be
+    # merged just because branch protection only names "check".
+    needs: firmware
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -77,6 +82,12 @@ jobs:
 
       - name: Tests
         run: pytest -q -rs
+
+      - name: Firmware build must pass
+        if: needs.firmware.result != 'success'
+        run: |
+          echo "::error::firmware job result: ${{ needs.firmware.result }}"
+          exit 1
 
   firmware:
     runs-on: ubuntu-latest
