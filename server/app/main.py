@@ -242,6 +242,26 @@ def create_app() -> FastAPI:
     # with a fake factory, so two detectors run on one frame without ultralytics installed.
     app.state.model_loader = load_version
     app.state.dsn = dsn
+
+    # P0: one capture owner at a time, and the rig told with `CMD CAPTURE` / `CMD READY`. The link is
+    # read lazily because the registry is built before the lifespan starts it (and tests build no link).
+    from app.capture_ownership import CaptureOwnership
+
+    app.state.capture_ownership = CaptureOwnership(lambda: getattr(app.state, "rig_link", None))
+
+    def probe_camera() -> None:
+        """Open and close the camera once; a device that cannot open fails the session open."""
+        from app.vision.capture import CameraSource, CaptureError
+
+        index = params.effective(app.state.session_factory, "camera_index", settings)
+        try:
+            source = CameraSource(index=index)
+            source.open()
+            source.close()
+        except CaptureError as err:
+            raise ApiError(INTERNAL, f"相机不可用：{err}") from err
+
+    app.state.camera_probe = probe_camera
     app.state.worker_enabled = settings.worker_enabled
     app.state.worker_poll_seconds = settings.worker_poll_seconds
     app.state.max_concurrency = settings.max_concurrency
@@ -330,6 +350,12 @@ def create_app() -> FastAPI:
                 "contract_routes": 53,
                 "jwt_secret_is_default": settings.jwt_secret_is_default,
                 "rig": rig,
+                # P0: who owns the capture right now, and whether the rig is being told to show CAP.
+                "capture": (
+                    ownership.status()
+                    if (ownership := getattr(app.state, "capture_ownership", None)) is not None
+                    else {"owner": None, "capturing": False}
+                ),
             }
         )
 

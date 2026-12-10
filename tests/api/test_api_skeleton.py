@@ -67,6 +67,8 @@ def client(tmp_path, monkeypatch):
     from app.main import create_app
 
     app = create_app()
+    # No camera on the test machine: the session open must not probe one (P0).
+    app.state.camera_probe = lambda: None
     engine = engine_from_dsn(f"sqlite:///{(tmp_path / 'api.db').as_posix()}")
     app.state.engine = engine
     app.state.session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
@@ -224,6 +226,28 @@ def test_a_role_cannot_reach_a_privileged_route(client):
         assert response.status_code == 403, f"{method} {path} was not refused"
         assert response.json()["code"] == 40301
         assert response.json()["data"] is None
+
+
+def test_one_capture_owner_at_a_time_and_close_releases(client):
+    token = sign_in(client)
+
+    first = client.post("/api/capture/sessions", headers=auth(token))
+    assert first.status_code == 200
+    session = first.json()["data"]
+    assert session["owner"] >= 1
+
+    second = client.post("/api/capture/sessions", headers=auth(token))
+    assert second.status_code == 409
+    assert second.json()["code"] == 40901
+
+    # No frame was posted: the answer is 404, but the owner is released and the next open succeeds.
+    closed = client.post(
+        f"/api/capture/sessions/{session['session_id']}/close", headers=auth(token)
+    )
+    assert closed.status_code == 404
+
+    third = client.post("/api/capture/sessions", headers=auth(token))
+    assert third.status_code == 200
 
 
 def test_capture_scores_the_frame_and_is_idempotent(client):
@@ -507,13 +531,16 @@ def test_validation_errors_use_the_envelope(client):
 
 
 def capture_one(client: TestClient, token: str, seed: int = 0) -> tuple[dict, dict]:
-    """Open a session and post one frame; return both payloads."""
+    """Open a session, post one frame, close it - one capture owner at a time (P0)."""
     session = client.post("/api/capture/sessions", headers=auth(token)).json()["data"]
-    frame = client.post(
-        f"/api/capture/sessions/{session['session_id']}/frames",
-        json={"point_code": "A3", "image_b64": a_frame(seed)},
-        headers=auth(token),
-    ).json()["data"]
+    try:
+        frame = client.post(
+            f"/api/capture/sessions/{session['session_id']}/frames",
+            json={"point_code": "A3", "image_b64": a_frame(seed)},
+            headers=auth(token),
+        ).json()["data"]
+    finally:
+        client.post(f"/api/capture/sessions/{session['session_id']}/close", headers=auth(token))
     return session, frame
 
 
@@ -594,7 +621,13 @@ def test_opening_a_session_returns_an_id_and_a_timestamp(client):
 
 def test_closing_a_session_reports_the_frame_count(client):
     token = sign_in(client)
-    session, _ = capture_one(client, token)
+    # Not `capture_one`: that helper closes the session, and this test is the close.
+    session = client.post("/api/capture/sessions", headers=auth(token)).json()["data"]
+    client.post(
+        f"/api/capture/sessions/{session['session_id']}/frames",
+        json={"point_code": "A3", "image_b64": a_frame(0)},
+        headers=auth(token),
+    )
     body = client.post(
         f"/api/capture/sessions/{session['session_id']}/close", headers=auth(token)
     ).json()

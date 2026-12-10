@@ -30,6 +30,24 @@ TMP_ROOT = Path(__file__).resolve().parent.parent / ".cache" / "tests"
 REMOVAL_BACKOFF = (0.0, 0.05, 0.2, 0.5)
 
 
+@pytest.fixture(autouse=True)
+def no_physical_camera(monkeypatch):
+    """Every app this suite builds runs on a machine without a camera.
+
+    The session open probes the device and refuses when it cannot open one (P0). In tests that is
+    noise - a fake DB and a fake everything else - so the probe is removed at the one place every
+    test builds the app; a test that wants it can still set `app.state.camera_probe` itself.
+    """
+    from app.main import create_app as original
+
+    def create_app_without_probe():
+        app = original()
+        app.state.camera_probe = None
+        return app
+
+    monkeypatch.setattr("app.main.create_app", create_app_without_probe)
+
+
 @pytest.fixture
 def tmp_path() -> Path:
     """A fresh empty directory, removed when the test ends."""

@@ -140,6 +140,7 @@ async def capture_socket(websocket: WebSocket) -> None:
     """One capture connection: auth, then a frames-and-detections stream until `stop`."""
     settings = get_settings()
     source: FrameSource | None = None
+    ownership = getattr(websocket.app.state, "capture_ownership", None)
     try:
         # FR-M1-02 keeps the capture endpoints local, and this socket is the one that streams the
         # camera. A peer on another machine is refused at the handshake, before the upgrade is
@@ -157,6 +158,10 @@ async def capture_socket(websocket: WebSocket) -> None:
             from app.rig.wiring import acquire_live_camera
 
             await run_in_threadpool(acquire_live_camera)
+        # P0: the live feed holds the camera, so a capture session opened by this page skips the
+        # camera probe; the stream is the camera check.
+        if ownership is not None:
+            ownership.live_connected = True
         source = _frame_source(websocket, settings)
         try:
             await run_in_threadpool(source.open)
@@ -181,6 +186,11 @@ async def capture_socket(websocket: WebSocket) -> None:
     except WebSocketDisconnect:
         return
     finally:
+        # A page that goes away cannot call close, so its capture is released here and the rig is told
+        # to leave CAPTURING (`CMD READY`); without a wire both are no-ops.
+        if ownership is not None:
+            ownership.live_connected = False
+            ownership.release()
         if source is not None:
             with contextlib.suppress(Exception):
                 await run_in_threadpool(source.close)

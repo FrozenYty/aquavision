@@ -44,7 +44,6 @@
   opening a second handle while a live feed owns the device, and a raw `cv2.error` during source open
   closes the socket instead of escaping the WebSocket handler. A page-like probe with `/api/cameras`
   called during a five-frame live feed completed and the server stayed up.
->>>>>>> 7307f88 (fix(camera): open the verdict camera lazily and guard live probes)
 - **Capture is now live-always with a side "current photo" card.** Pressing Capture stores the frame,
   renders it with its boxes in the side card, and leaves the live preview running; there is no
   Return to live mode. The page asks the rig to leave the score face five seconds later through
@@ -68,6 +67,16 @@
   showed the tank because the main view was in browser-camera mode; they are different cameras, not a
   detector defect. The server's live socket and `/api/cameras` both report the USB camera at index 0
   (1920x1080) on this machine; `AV_CAMERA_INDEX=0` remains the deployment setting.
+
+- **P0 server half: one capture owner and the rig told.** `server/app/capture_ownership.py` holds a
+  process-local owner with a 120 s lease: a second `POST /api/capture/sessions` is 409, only the
+  owner may close (403), and a failed camera check, an expired lease, a close without frames and
+  the live socket going away all release the owner and send `CMD READY`; opening sends
+  `CMD CAPTURE`. `POST .../close` releases before counting frames, so a session with no frames still
+  puts READY on the wire (the answer stays 404). `/api/health` reports
+  `capture: {owner, capturing}`; the session open skips the camera probe while a live socket holds
+  the device. The link is faked in the tests; hardware acceptance is the lead's, and the panel side
+  of the protocol is the firmware PR.
 
 - **P0 remote capture: the panel can be driven by the web page.** `CMD CAPTURE` puts the panel on
   CAPTURING without an `EVT TRIGGER` and sets `remoteCapture`; `CMD READY` ends it. The rig's
