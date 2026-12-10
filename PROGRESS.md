@@ -44,6 +44,11 @@
   opening a second handle while a live feed owns the device, and a raw `cv2.error` during source open
   closes the socket instead of escaping the WebSocket handler. A page-like probe with `/api/cameras`
   called during a five-frame live feed completed and the server stayed up.
+- **Capture is now live-always with a side "current photo" card.** Pressing Capture stores the frame,
+  renders it with its boxes in the side card, and leaves the live preview running; there is no
+  Return to live mode. The page asks the rig to leave the score face five seconds later through
+  `POST /api/rig/ready`, so the next capture starts from an idle panel. The page keeps the last result
+  until the next capture or a disconnect.
 
 ## 2026-12-09
 

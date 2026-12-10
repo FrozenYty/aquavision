@@ -16,11 +16,11 @@
         <select class="form-select w-auto" id="site" aria-label="点位">
           <option value="A3">点位 A3</option><option value="B1">点位 B1</option>
         </select>
-        <button class="btn btn-primary text-nowrap" id="btn-open" type="button">连接摄像头</button>
-        <button class="btn btn-success text-nowrap" id="btn-capture" type="button" disabled>拍照</button>
-        <button class="btn btn-outline-secondary text-nowrap" id="btn-live" type="button" disabled>返回实时</button>
-        <button class="btn btn-outline-secondary text-nowrap" id="btn-close" type="button" disabled>断开摄像头</button>
+        <span class="badge text-bg-secondary align-self-center" id="camera-state">相机未连接</span>
+        <button class="btn btn-outline-primary text-nowrap" id="btn-open" type="button">连接</button>
+        <button class="btn btn-outline-secondary text-nowrap" id="btn-close" type="button" disabled>断开</button>
         <button class="btn btn-outline-secondary text-nowrap" id="btn-rig" type="button">连接装置</button>
+        <button class="btn btn-success text-nowrap" id="btn-capture" type="button" disabled>拍照</button>
       </div>
     </div>
 
@@ -40,8 +40,15 @@
         </section>
       </div>
       <div class="col-xl-4 d-flex flex-column gap-3">
+        <section class="av-card" id="capture-result-card">
+          <h2 class="av-card-title">本次拍照 <small class="text-secondary fw-normal" id="capture-result-meta">尚未拍照</small></h2>
+          <div id="capture-result-stage" class="av-stage">
+            <div class="av-empty">实时预览不保存；按“拍照”后，这里显示这张照片和识别框。</div>
+          </div>
+          <div class="small text-secondary mt-2" id="capture-result-extra">—</div>
+        </section>
         <section class="av-card">
-          <h2 class="av-card-title">质量分</h2>
+          <h2 class="av-card-title">本次质量</h2>
           <div class="d-flex align-items-center gap-4">
             <svg class="av-ring" id="q-ring" viewBox="0 0 120 120" aria-hidden="true">
               <circle cx="60" cy="60" r="52" class="av-ring-track"></circle>
@@ -49,13 +56,13 @@
             </svg>
             <div>
               <div class="av-kpi-value" id="q-score">—</div>
-              <div class="small" id="q-verdict">等待第一帧</div>
+              <div class="small" id="q-verdict">尚未拍照</div>
             </div>
           </div>
           <div class="d-grid gap-2 mt-3" id="q-meters"></div>
         </section>
         <section class="av-card">
-          <h2 class="av-card-title">本帧计数 <small class="text-secondary fw-normal" id="count-total"></small></h2>
+          <h2 class="av-card-title">本次计数 <small class="text-secondary fw-normal" id="count-total"></small></h2>
           <ul class="list-unstyled mb-0 d-grid gap-1" id="counts"></ul>
         </section>
         <section class="av-card">
@@ -121,8 +128,8 @@
     let frame = {};
     let feedMode;
     let cameraState = "disconnected";
-    let showingSaved = false;
-    let liveFrame = null;
+    let lastCapture = null;
+    let readyTimer = null;
     const idle = $("live").textContent;
 
     // The server derives sessions from frames (frames, retakes); the prototype's fixtures add a site,
@@ -184,24 +191,18 @@
       while (strip.children.length > 8) strip.lastElementChild.remove();
     }
 
-    // One update in, every reading out: picture, boxes, quality, counts, strip and latency.
+    // One update in, every reading out: the live preview never draws boxes or a frame id. A
+    // capture renders into the "current photo" card and leaves the live picture alone.
     function applyUpdate(update) {
       if (update.latency_ms !== undefined) $("latency").textContent = `延迟 ${update.latency_ms} ms`;
       else if (update.age_ms !== undefined) $("latency").textContent = `距采集 ${(update.age_ms / 1000).toFixed(1)} s`;
 
-      // Live preview: image and quality only. No boxes, no counts, no per-frame id - the frame id
-      // changes five times a second and makes the row jump.
       if (update.live) {
-        liveFrame = update;
-        if (showingSaved) return;
-        frame = { ...frame, ...update, boxes: [], components: update.components };
+        frame = { ...frame, ...update, boxes: [] };
         $("live").className = "";
         $("live").innerHTML = stageHtml(update.image_url, []);
         $("frame-meta").textContent = "实时预览 · 未保存";
         $("roi-note").hidden = true;
-        renderQuality(frame.quality, frame.components);
-        renderCounts([]);
-        $("count-total").textContent = "实时预览不计数";
         syncCaptureButton();
         return;
       }
@@ -213,40 +214,45 @@
       const fresh = update.frame_id && update.frame_id !== frame.frame_id;
       if (fresh) frame = {};
       frame = { ...frame, ...Object.fromEntries(Object.entries(update).filter(([, v]) => v !== undefined)) };
-      if (update.saved) showingSaved = true;
       $("live").className = frame.quality?.verdict === "retake" ? "is-retake" : "";
       $("live").innerHTML = stageHtml(frame.image_url, frame.boxes ?? []);
       if (frame.frame_id) {
         $("frame-meta").innerHTML = `<span class="av-mono">${esc(frame.frame_id)}</span>${frame.captured_at ? ` · ${fmtTime(frame.captured_at)}` : ""}`;
       }
       renderQuality(frame.quality, frame.components);
+      renderCounts(frame.boxes ?? []);
       $("roi-note").textContent = roiNote(frame.roi);
       $("roi-note").hidden = !$("roi-note").textContent;
-      renderCounts(frame.boxes ?? []);
       syncCaptureButton();
-      if (fresh && (api.USE_MOCK || feedMode === "polling" || update.saved)) {
+      if (fresh && (api.USE_MOCK || feedMode === "polling")) {
         addToStrip(frame);
         loadSessions(true);
       }
     }
 
-    function syncCaptureButton() {
-      const connected = cameraState === "live" || cameraState === "polling";
-      $("btn-capture").disabled = api.USE_MOCK || showingSaved || !connected || !frame.image_url;
-      $("btn-live").disabled = !showingSaved;
+    function renderCaptureResult(entry, boxes = []) {
+      const quality = entry.quality ?? {};
+      lastCapture = { ...entry, boxes, components: entry.components };
+      $("capture-result-meta").textContent = [entry.frame_id, entry.captured_at ? fmtTime(entry.captured_at) : ""].filter(Boolean).join(" · ");
+      $("capture-result-stage").innerHTML = stageHtml(entry.image_url, boxes);
+      const countText = boxes.length
+        ? `${boxes.length} 个目标 · ${Object.entries(countByClass(boxes)).filter(([, n]) => n).map(([code, n]) => `${CLASSES[code] ?? code} × ${n}`).join(" · ")}`
+        : "等待识别结果…";
+      $("capture-result-extra").textContent = countText;
+      renderQuality(quality, entry.components);
+      renderCounts(boxes);
     }
 
-    function resumeLive() {
-      if (!showingSaved) return;
-      showingSaved = false;
-      liveFrame = null;
-      $("btn-live").disabled = true;
-      if (frame.image_url) {
-        // The next live update arrives within the camera period; keep the last picture meanwhile.
-        $("frame-meta").textContent = "实时预览 · 未保存";
-        $("roi-note").hidden = true;
-      }
-      syncCaptureButton();
+    function scheduleRigReady() {
+      clearTimeout(readyTimer);
+      readyTimer = setTimeout(() => {
+        api.readyRig().catch(() => {});
+      }, 5000);
+    }
+
+    function syncCaptureButton() {
+      const connected = cameraState === "live" || cameraState === "polling";
+      $("btn-capture").disabled = api.USE_MOCK || !connected || !frame.image_url;
     }
 
     function blobToBase64(blob) {
@@ -277,9 +283,11 @@
       try {
         const image_b64 = await imageBytes(frame.image_url);
         const saved = await api.grabFrame(sessionId, { point_code: $("site").value, image_b64 });
-        applyUpdate({ ...saved, saved: true, boxes: [], components: saved.quality_components });
-        addToStrip(saved);
+        const entry = { ...saved, components: saved.quality_components };
+        renderCaptureResult(entry, []);
+        addToStrip(entry);
         loadSessions(true);
+        scheduleRigReady();
         toast(`已拍照 ${saved.frame_id} · 质量 ${saved.quality.score}（${saved.quality.verdict === "ok" ? "通过" : "需重拍"}）`, "success");
         loadCapturedObjects(saved.frame_id);
       } catch (error) {
@@ -293,9 +301,8 @@
       for (let attempt = 0; attempt < 20; attempt += 1) {
         try {
           const { items: boxes, roi } = await api.getObjects(frameId);
-          if (!showingSaved || frame.frame_id !== frameId) return;
-          frame = { ...frame, boxes, roi };
-          applyUpdate({ ...frame, boxes, roi, saved: true });
+          if (lastCapture?.frame_id !== frameId) return;
+          renderCaptureResult({ ...lastCapture, roi }, boxes);
           if (boxes.length) return;
         } catch {
           // The frame is stored; the worker may still be starting. Keep polling.
@@ -316,10 +323,16 @@
 
     function setRunning(state, detail) {
       cameraState = state;
-      if (state === "failed" || state === "disconnected") {
-        showingSaved = false;
-        liveFrame = null;
-      }
+      const CAMERA_LABEL = {
+        disconnected: "相机未连接", opening: "正在连接", live: "相机已连接",
+        polling: "相机轮询", stopping: "正在断开", failed: "相机连接失败",
+      };
+      $("camera-state").textContent = CAMERA_LABEL[state] ?? "相机未连接";
+      $("camera-state").className = state === "live"
+        ? "badge text-bg-success align-self-center"
+        : state === "polling" ? "badge text-bg-warning align-self-center"
+          : state === "failed" ? "badge text-bg-danger align-self-center"
+            : "badge text-bg-secondary align-self-center";
       const active = state === "opening" || state === "live" || state === "polling";
       $("btn-open").disabled = active || state === "stopping";
       $("btn-close").disabled = !active;
@@ -334,10 +347,14 @@
       }
       if (state === "failed" || state === "disconnected") {
         frame = {};
+        lastCapture = null;
         $("live").className = "av-empty";
         $("live").textContent = idle;
         $("frame-meta").textContent = "—";
         $("roi-note").hidden = true;
+        $("capture-result-meta").textContent = "尚未拍照";
+        $("capture-result-stage").innerHTML = '<div class="av-empty">实时预览不保存；按“拍照”后，这里显示这张照片和识别框。</div>';
+        $("capture-result-extra").textContent = "—";
         renderQuality(null);
         renderCounts([]);
       }
@@ -353,7 +370,6 @@
     });
     $("btn-open").onclick = () => feed.connect({ site: $("site").value });
     $("btn-capture").onclick = () => captureOnce();
-    $("btn-live").onclick = () => resumeLive();
     $("btn-close").onclick = async () => { await feed.stop(); await loadSessions(); };
     window.addEventListener?.("pagehide", () => { void feed.stop("pagehide"); });
     mountCaptureSupport($("capture-support"), { pointCode: () => $("site").value });
