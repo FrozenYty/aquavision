@@ -54,6 +54,9 @@ _VERDICT_CAMERA: object | None = None
 _VERDICT_CAMERA_INDEX: int | None = None
 _VERDICT_CAMERA_EXPOSURE: float | None = None
 _VERDICT_CAMERA_LOCK = threading.Lock()
+#: A live socket owns the physical camera while it is open. The verdict camera is closed before the
+#: live source opens, so Windows never sees two DirectShow handles for one device.
+_LIVE_CAMERA_OWNERS = 0
 
 
 class BleRigLink(RigLink):
@@ -169,11 +172,37 @@ def build_link(
     return link
 
 
+def acquire_live_camera() -> None:
+    """Take the physical camera for the live socket and close the verdict handle first."""
+    global _LIVE_CAMERA_OWNERS, _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
+    source: object | None = None
+    with _VERDICT_CAMERA_LOCK:
+        _LIVE_CAMERA_OWNERS += 1
+        source = _VERDICT_CAMERA
+        _VERDICT_CAMERA = None
+        _VERDICT_CAMERA_INDEX = None
+        _VERDICT_CAMERA_EXPOSURE = None
+    if source is not None:
+        try:
+            source.close()  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001 - closing a dead handle is the best we can do
+            log.debug("rig: closing the verdict camera for the live feed failed", exc_info=True)
+
+
+def release_live_camera() -> None:
+    """Return the camera to the verdict path after the live socket closes."""
+    global _LIVE_CAMERA_OWNERS
+    with _VERDICT_CAMERA_LOCK:
+        _LIVE_CAMERA_OWNERS = max(0, _LIVE_CAMERA_OWNERS - 1)
+
+
 def _verdict_camera(index: int, exposure: float | None) -> object:
     """The shared, exposure-locked camera for verdicts, opened on first use or when index/exposure change."""
     from app.vision.capture import CameraSource
 
     global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
+    if _LIVE_CAMERA_OWNERS:
+        raise RuntimeError("the camera is serving a live preview")
     if (
         _VERDICT_CAMERA is not None
         and _VERDICT_CAMERA_INDEX == index
@@ -201,6 +230,8 @@ def warm_verdict_camera(camera_index: Callable[[], int], exposure: float | None 
     """Open and pin the verdict camera ahead of the first trigger; failures are logged, not raised."""
     try:
         with _VERDICT_CAMERA_LOCK:
+            if _LIVE_CAMERA_OWNERS:
+                return
             _verdict_camera(camera_index(), exposure)
         log.info("rig: verdict camera ready")
     except Exception:  # noqa: BLE001 - a missing camera costs a NO REPLY, not the server
