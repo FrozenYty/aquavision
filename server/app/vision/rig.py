@@ -18,9 +18,9 @@ outside this script - it needs the lamp photographed by a phone, not frames from
 None of them needs a model, a database or the API — only frames. That is deliberate: when the rig is
 wrong, the reason should not be buried under three other layers.
 
-    python scripts/test_rig.py                            # from a camera
-    python scripts/test_rig.py --index 1 --minutes 10
-    python scripts/test_rig.py --images data/frames/...   # from captured frames
+    python scripts/probes/probe_rig.py                            # from a camera
+    python scripts/probes/probe_rig.py --index 1 --minutes 10
+    python scripts/probes/probe_rig.py --images data/frames/...   # from captured frames
 """
 
 from __future__ import annotations
@@ -219,7 +219,7 @@ def target_check(frames: list[np.ndarray]) -> tuple[bool, Measurement]:
 def flicker_check(first: np.ndarray, last: np.ndarray) -> tuple[bool, Measurement]:
     """Light stability: brightness drift between the first and last frame of a continuous run.
 
-    The symbol keeps its old name because `tests/test_rig_measure.py` imports it; the check it performs
+    The symbol keeps its old name because `tests/rig/test_rig_measure.py` imports it; the check it performs
     is light stability, while flicker is the phone-camera row procurement §6 measures with a phone.
     """
     drift = brightness_ratio(first, last)

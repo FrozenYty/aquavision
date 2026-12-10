@@ -10,7 +10,7 @@ Instructions for AI assistants working in this repository. Read this before your
 Read, in this order:
 
 ```
-PLAN.md  ->  PROGRESS.md  ->  CONTRIBUTING.md  ->  docs/architecture-en.md  ->  the ADR that touches your change
+PLAN.md  ->  PROGRESS.md  ->  CONTRIBUTING.md  ->  docs/spec/architecture-en.md  ->  the ADR that touches your change
 ```
 
 - Find out **who you are helping** (§3). Ask your user if it is not stated.
@@ -74,7 +74,7 @@ the user a list of chores you could have done yourself. Ask once, plainly, with 
 **8. Specify the state matrix before you write the code.** Before writing firmware, or any code that
 talks to hardware, write the states, the events, and the cell each pair lands in. The pairs nobody
 wrote down are where the demo fails — a second press that fires two frames, a verdict that arrives
-after the operator was told the shot failed. `docs/rig-state-machine-en.md` is the example: four
+after the operator was told the shot failed. `docs/spec/rig-state-machine-en.md` is the example: four
 screens and two link states against every event, every cell filled, and the invariant — a capture carries no
 verdict timer, a verdict face carries one — checked in the firmware loop rather than assumed.
 
@@ -93,21 +93,21 @@ verdict timer, a verdict face carries one — checked in the firmware loop rathe
 ## 6. Verify and report
 
 ```bash
-python scripts/check-bilingual.py      # bilingual pairs in sync
-python scripts/check-language.py       # no Chinese in English documents
-python scripts/check-progress.py       # PROGRESS.md well formed
-python scripts/check-paths.py          # no machine-specific paths
-python scripts/check-adr-index.py      # every decision record is listed in the architecture table
-python scripts/check-ac-coverage.py    # every acceptance item is owned, and a closed one names a test
-python scripts/check-defect-evidence.py  # every closed defect names the test that fails if it returns
-python scripts/check-index.py          # every document the index names exists
-python scripts/check-commit-messages.py --range origin/main..HEAD   # no tool credited as co-author
+python scripts/checks/check_bilingual.py      # bilingual pairs in sync
+python scripts/checks/check_language.py       # no Chinese in English documents
+python scripts/checks/check_progress.py       # PROGRESS.md well formed
+python scripts/checks/check_paths.py          # no machine-specific paths
+python scripts/checks/check_adr_index.py      # every decision record is listed in the architecture table
+python scripts/checks/check_ac_coverage.py    # every acceptance item is owned, and a closed one names a test
+python scripts/checks/check_defect_evidence.py  # every closed defect names the test that fails if it returns
+python scripts/checks/check_index.py          # every document the index names exists
+python scripts/checks/check_commit_messages.py --range origin/main..HEAD   # no tool credited as co-author
 python -m ruff check .                 # lint
 python -m ruff format --check .        # format
 pytest -q                              # tests
 ```
 
-`check-paths.py` reads the repository's documents, but the rule it enforces is wider than its reach:
+`check_paths.py` reads the repository's documents, but the rule it enforces is wider than its reach:
 anything you write for someone else to read — a task brief, a message meant to be forwarded, an answer
 that will be pasted into a group chat — uses paths relative to the repository root, never an absolute
 path on the machine that wrote it. Say "the repository root" rather than where the repository is.

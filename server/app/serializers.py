@@ -21,7 +21,7 @@ REVIEW_STATUS = {0: "pending", 1: "confirmed", 2: "modified", 3: "rejected"}
 def iso(value: Any) -> str | None:
     """A stored naive-UTC (or aware) datetime as the contract's outbound timestamp.
 
-    ADR 14: the offset is the configured zone's, and this is the one converter every payload uses.
+    ADR 0014: the offset is the configured zone's, and this is the one converter every payload uses.
     """
     return timebase.iso(value)
 

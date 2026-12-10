@@ -43,6 +43,70 @@ def _current(db: Session, settings: Settings) -> dict[str, object]:
     return values
 
 
+@router.post("/rig/connect")
+def connect_rig(request: Request, user: UserDep) -> dict[str, object]:
+    """Ask a configured BLE link for a fresh connection attempt (C1).
+
+    The server connects at start-up, so this is the operator's retry after a failed scan or a board
+    that was switched on late. A serial link has no equivalent request; it is reported as configured
+    and left to its own retry loop rather than pretending this route reopens it.
+    """
+    link = getattr(request.app.state, "rig_link", None)
+    if link is None:
+        return ok({"configured": False, "connected": False, "requested": False})
+    request_link = getattr(link, "request_link", None)
+    if callable(request_link):
+        request_link()
+        return ok(
+            {
+                "configured": True,
+                "connected": bool(link.connected),
+                "requested": True,
+                "transport": "ble",
+            }
+        )
+    return ok(
+        {
+            "configured": True,
+            "connected": bool(link.connected),
+            "requested": False,
+            "transport": "serial",
+        }
+    )
+
+
+@router.post("/rig/disconnect")
+def disconnect_rig(request: Request) -> dict[str, object]:
+    """Drop the BLE link on purpose, leaving the same link object reusable by Connect.
+
+    A user who cannot disconnect has to power-cycle the board or restart the service; this route is
+    the explicit control that makes the link state match what the operator sees. Serial links live
+    in the process and are reported as not remotely disconnectable rather than silently ignored.
+    """
+    link = getattr(request.app.state, "rig_link", None)
+    if link is None:
+        return ok({"configured": False, "connected": False, "disconnected": False})
+    disconnect = getattr(link, "disconnect", None)
+    if callable(disconnect):
+        disconnect()
+        return ok(
+            {
+                "configured": True,
+                "connected": bool(getattr(link, "connected", False)),
+                "disconnected": True,
+                "transport": "ble",
+            }
+        )
+    return ok(
+        {
+            "configured": True,
+            "connected": bool(getattr(link, "connected", False)),
+            "disconnected": False,
+            "transport": "serial",
+        }
+    )
+
+
 @router.get("/params")
 def get_params(db: SessionDep, settings: SettingsDep) -> dict[str, object]:
     return ok(_current(db, settings))
@@ -184,7 +248,7 @@ def monitor(request: Request, db: SessionDep, settings: SettingsDep) -> dict[str
             "failure_rate": failure_rate,
             "worker": worker,
             # The limit in force, not the one the process started with: the page reads this figure
-            # back and must not be told a number the queue is not honouring (ADR 15).
+            # back and must not be told a number the queue is not honouring (ADR 0015).
             "max_concurrency": effective(
                 request.app.state.session_factory, "max_concurrency", settings
             ),

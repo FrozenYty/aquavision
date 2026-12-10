@@ -1,4 +1,4 @@
-"""The PC end of the rig link over BLE (docs/rig-transport-en.md, P3-38).
+"""The PC end of the rig link over BLE (docs/spec/rig-transport-en.md, P3-38).
 
 The rig has two state machines and this module is the second one on this side of the wire. `rig/link.py`
 owns the conversation - the keepalive, the parser, `Alive`/`Gone` - and never learns which carrier it is
@@ -8,7 +8,7 @@ is `Streaming`, and not otherwise**. `link.py` is not edited for this, because t
 invariant one layer down - a transport exists if and only if its state is `OPEN`.
 
 The seven states, the ten events and every cell between them are §7 of the document, transcribed below
-and checked cell by cell in `tests/test_rig_ble.py`:
+and checked cell by cell in `tests/rig/test_rig_ble.py`:
 
 | State \\ Event | C1 request | C2 seen | C3 scan timeout | C4 connected | C5 failed | C6 subscribed | C7 sub timeout | C8 line in | C9 link lost | C10 backoff |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -63,7 +63,7 @@ NUS_TX_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"  # the rig notifies here
 
 #: §9's timings. The scan and connect budgets are the platform's worst case rather than a measured mean -
 #: a Windows BLE scan and a Windows BLE connection can each genuinely take this long, and the measurement
-#: that would replace these numbers is `scripts/test_rig_ble.py`.
+#: that would replace these numbers is `scripts/probes/probe_rig_ble.py`.
 SCAN_TIMEOUT_SECONDS = 20.0
 CONNECT_TIMEOUT_SECONDS = 20.0
 #: Chosen, not measured: long enough for a subscription round trip on a loaded link, short enough that a
@@ -237,6 +237,16 @@ class BleLinkCore:
     def request_link(self) -> Cell:
         """C1: a link is requested - by the service at start-up, or by an operator after `Failed`."""
         return self.apply(BleEvent.REQUEST_LINK)
+
+    def reset(self) -> None:
+        """Return to `Disconnected` after a deliberate stop, so a later request starts a new worker."""
+        self._attempts = 0
+        if self._state is BleState.DISCONNECTED:
+            return
+        self._state = BleState.DISCONNECTED
+        log.info("rig ble: reset -> disconnected")
+        if self._on_state is not None:
+            self._on_state(self._state)
 
     def backoff(self) -> float:
         """How long to wait before the next attempt. The budget of attempts is what bounds this."""
@@ -553,7 +563,7 @@ class BleClient:
         """Pretend the radio is unreachable for `seconds`: the current link is dropped, and a scan finds
         nothing until the hold ends.
 
-        This is the measurement seam of `scripts/test_rig_ble.py`, not part of §7's machine: a three-second
+        This is the measurement seam of `scripts/probes/probe_rig_ble.py`, not part of §7's machine: a three-second
         outage of a rig that is on a bench and powered is otherwise produced by unplugging it, which the
         script cannot do. The reconnect attempts themselves are the real ones - the client keeps scanning,
         backing off and trying, because from its side nothing about the outage is special.
@@ -579,6 +589,16 @@ class BleClient:
             if not thread.is_alive():
                 with self._lock:
                     self._thread = None
+
+    def disconnect(self, timeout: float = 5.0) -> None:
+        """Stop the worker and forget the link, leaving `request_link()` able to start again.
+
+        This is the operator's Disconnect, not process shutdown: `stop()` alone leaves the core
+        state where it was, so a later `request_link()` would start a worker that immediately waits
+        for a link that no longer exists.
+        """
+        self.stop(timeout=timeout)
+        self._core.reset()
 
     def write_blocking(self, data: bytes) -> None:
         """One GATT write, from the calling thread. **This blocks that thread** up to

@@ -1,6 +1,6 @@
 // The review page's version panel: what a timeline entry reads as, whether the restore button may
 // act, and what a finished rollback means for the canvas. No DOM and no fetch here, so
-// tests/test_review_versions_page.py can run these under Node the way canvas.js is run.
+// tests/web/test_review_versions_page.py can run these under Node the way canvas.js is run.
 //
 // A refused rollback is a normal outcome, not an exception: the reviewer picked a version that is
 // already the current set, or an entry that belongs to another frame. The server answers 409, the

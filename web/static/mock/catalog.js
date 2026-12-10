@@ -1,6 +1,6 @@
 // Mock data for the pages beyond the prototype walk-through (P-05, P-08, P-09, P-11, P-12, P-13).
 // Hand-set and fixed, like fixtures.js: a demo that changes on every reload looks broken.
-// Every route these pages call is in docs/api-contract-en.md §6. The field names below are older
+// Every route these pages call is in docs/spec/api-contract-en.md §6. The field names below are older
 // than the contract and do not all match the server's; each page aligns them when it moves to real
 // data, which is when a mismatch would actually show.
 
@@ -27,7 +27,7 @@ export const DATASETS = [
 ];
 
 // Inspection reports (FR-M5-04), in the shape the reports route returns. A report's period is stored
-// as whole local days in the operating zone (ADR 14), so the timestamps carry that zone's offset:
+// as whole local days in the operating zone (ADR 0014), so the timestamps carry that zone's offset:
 // the day a filter compares is the operating day, not a UTC one.
 export const REPORTS = [
   { report_id: 12, report_code: "RP261106-012", period_start: "2026-11-01T00:00:00+08:00", period_end: "2026-11-06T23:59:59+08:00", template: "standard", basis: "reviewed", model_version_id: 4, status: "ready", error_msg: null, file_path: "reports/RP261106-012.md", created_at: "2026-11-06T09:00:00+08:00" },

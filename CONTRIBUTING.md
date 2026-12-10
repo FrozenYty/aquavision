@@ -41,7 +41,7 @@ Co-authored-by: Claude Code <noreply@anthropic.com>     ← rejected
 A squash merge copies the single commit's message onto `main` verbatim, and GitHub counts that trailer
 as another contributor — so a one-line footer becomes a name on the repository's contributor list.
 Removing it afterwards means rewriting `main`, which changes every hash on the branch and forces every
-clone to reset. `scripts/check-commit-messages.py` fails the build when one appears, and CI runs it on
+clone to reset. `scripts/checks/check_commit_messages.py` fails the build when one appears, and CI runs it on
 every pull request.
 
 Human co-authors are ordinary teamwork and are allowed: the rule is about crediting a tool, not about
@@ -86,16 +86,16 @@ check runs only on pull requests.
 |---|---|---|
 | Lint | `ruff check .` | `ruff check . --fix` |
 | Format | `ruff format --check .` | `ruff format .` |
-| Docs | `python scripts/check-bilingual.py` | update the missing language |
-| Language | `python scripts/check-language.py` | move the Chinese into the `-zh` file |
-| Progress | `python scripts/check-progress.py` | one entry per day, date heading only |
-| Paths | `python scripts/check-paths.py` | write it relative to the repository root |
-| ADR index | `python scripts/check-adr-index.py` | list the record in the architecture ADR table |
-| Acceptance coverage | `python scripts/check-ac-coverage.py` | give the item a task, or give the claim a test |
-| Defect evidence | `python scripts/check-defect-evidence.py` | name the test that fails if the defect returns |
-| Document index | `python scripts/check-index.py` | make the path exist, or remove the row |
-| Commit messages | `python scripts/check-commit-messages.py --range origin/<base>..HEAD` | remove the tool footer (§2) |
-| Frontend assets | `python scripts/check-frontend-budget.py` | keep each page below 128 KiB JS and 320 KiB CSS |
+| Docs | `python scripts/checks/check_bilingual.py` | update the missing language |
+| Language | `python scripts/checks/check_language.py` | move the Chinese into the `-zh` file |
+| Progress | `python scripts/checks/check_progress.py` | one entry per day, date heading only |
+| Paths | `python scripts/checks/check_paths.py` | write it relative to the repository root |
+| ADR index | `python scripts/checks/check_adr_index.py` | list the record in the architecture ADR table |
+| Acceptance coverage | `python scripts/checks/check_ac_coverage.py` | give the item a task, or give the claim a test |
+| Defect evidence | `python scripts/checks/check_defect_evidence.py` | name the test that fails if the defect returns |
+| Document index | `python scripts/checks/check_index.py` | make the path exist, or remove the row |
+| Commit messages | `python scripts/checks/check_commit_messages.py --range origin/<base>..HEAD` | remove the tool footer (§2) |
+| Frontend assets | `python scripts/checks/check_frontend_budget.py` | keep each page below 128 KiB JS and 320 KiB CSS |
 | Tests | `pytest -q` | write the failing test first |
 
 The frontend budget counts uncompressed local JS/CSS, inline scripts/styles, and the deduplicated transitive graph of literal imports, including optional mock imports. Fonts and images are outside this budget. The check prints every page and exits non-zero above either ceiling; missing or external dependencies also fail.
@@ -109,17 +109,17 @@ negotiated. Comments and docstrings are English.
 - Deliverables carry a version, not a date: `srs-v1.4.docx`. Things that **cannot** be committed - a vendor
 document that forbids republication, a binary original - live outside the repository, and no shared document
 names where they are (§6).
-- Design documents come in pairs: `architecture-en.md` and `architecture-zh.md`, with English as
+- Design documents come in pairs: `docs/spec/architecture-en.md` and `docs/spec/architecture-zh.md`, with English as
   the source of truth. `README.md` / `README-zh.md` follow the same rule.
 - **An English document carries no Chinese prose.** Describe the part, not its Chinese brand name:
   “8-channel bidirectional level shifter” rather than the shop listing title. Product names,
   quotations and search strings that only exist in Chinese belong in the `-zh` counterpart. The one
   exception is the README language switcher, which is navigation rather than prose.
 - Diagrams are Mermaid code blocks inside Markdown, never image files — **with one exception**: the rig's
-  pin-by-pin wiring is `docs/rig-wiring.svg`, drawn by `scripts/draw_wiring.py`. Mermaid cannot show the
+  pin-by-pin wiring is `docs/figures/rig-wiring.svg`, drawn by `scripts/maintenance/draw_wiring.py`. Mermaid cannot show the
   order of a header's pins, and that order is exactly what a person holding a jumper wire needs. The
   exception is only defensible because it is reproducible: the script is committed beside the picture, the
-  picture is text rather than a bitmap, and `tests/test_wiring_document.py` holds both the table and the
+  picture is text rather than a bitmap, and `tests/rig/test_wiring_document.py` holds both the table and the
   script to `firmware/main/src/config.h`, so a pin that moves cannot leave a drawing behind.
 - Never commit:
 
@@ -136,6 +136,14 @@ runs/                 training output: checkpoints, logs, predictions
   `data/`: that directory is the runtime data root and moves with `AV_DATA_DIR`, so a tracked artefact
   there would be a file whose address changes with configuration.
 
+- **Caches live under `.cache/`, and they are ignored.** `pyproject.toml` points pytest at
+  `.cache/pytest` and ruff at `.cache/ruff`; `tests/conftest.py` puts test scratch in `.cache/tests`;
+  `firmware/main/platformio.ini` puts PlatformIO's core, build and libdeps trees in
+  `.cache/platformio/`. Python's `__pycache__` cannot be redirected by a repository setting: set
+  `PYTHONPYCACHEPREFIX` to the absolute path of `.cache/pycache` in the shell, or run
+  `python scripts/maintenance/clean_caches.py --apply` after a session. The cleanup script never touches `data/`,
+  `models/`, `.git/` or source.
+
 Size is a consequence, not a target. What decides is whether a file needs to share history with the
 code:
 
@@ -147,7 +155,7 @@ code:
   training run leaves behind. They are large, they are produced wholesale and thrown away, and git
   keeps every version forever.
 
-**This reverses what this section said until 2026-11-11**, and the reversal is recorded in ADR 13. The
+**This reverses what this section said until 2026-11-11**, and the reversal is recorded in ADR 0013. The
 old rule sent weights to GitHub Releases, but nothing was ever published there - zero releases, zero
 tags - and the README never carried the checksum the rule promised, so the rule's useful half had never
 been implemented. What it did produce was a project whose model could not be obtained from the

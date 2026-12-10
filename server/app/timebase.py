@@ -1,4 +1,4 @@
-"""The one interpretation of a calendar day (ADR 14).
+"""The one interpretation of a calendar day (ADR 0014).
 
 Storage keeps `captured_at` naive UTC: two deployments' rows must be comparable, and UTC is the only
 representation where that is true. Everything an operator calls a date - a filter range, a bucket, a
@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 from app.config import get_settings
 
-#: The zone a deployment operates in unless it says otherwise (ADR 14).
+#: The zone a deployment operates in unless it says otherwise (ADR 0014).
 DEFAULT_TIMEZONE = "Asia/Shanghai"
 
 
