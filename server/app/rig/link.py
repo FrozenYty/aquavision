@@ -163,6 +163,12 @@ class RigLink:
         for thread in self._threads:
             thread.join(timeout=timeout)
         self._threads.clear()
+        # A manual disconnect must be able to restart the same object: DOWN is the only state
+        # `start()` accepts. A caller that is shutting the process down does not restart it, so
+        # leaving STOPPING here would make the page's Disconnect button permanent.
+        with self._lock:
+            if self._state is LinkState.STOPPING:
+                self._state = LinkState.DOWN
 
     def send(self, line: str) -> bool:
         """Write one command. False when there is no open port - never an exception in a caller."""

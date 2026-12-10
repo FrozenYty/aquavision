@@ -13,6 +13,11 @@
   28 task items and 32 objects were removed, and `data/frames` was emptied; a copy of the database
   was kept as `data/flow.db.before-clear-20261210`. Model versions, users, species and settings
   were not touched. The private negative-image packages were not deleted.
+- **The BLE rig can now be disconnected from the page.** `POST /api/rig/disconnect` stops the BLE
+  client and puts the link back in `DOWN`, so the same object can reconnect instead of requiring a
+  service restart. The capture page's device button becomes `Disconnect device` while connected and returns
+  to `Connect device` after disconnect. Live test on the bench: connected -> disconnect -> six health polls
+  stayed disconnected -> connect -> streaming again, with the panel back on READY.
 
 ## 2026-12-09
 

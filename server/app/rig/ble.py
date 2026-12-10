@@ -238,6 +238,16 @@ class BleLinkCore:
         """C1: a link is requested - by the service at start-up, or by an operator after `Failed`."""
         return self.apply(BleEvent.REQUEST_LINK)
 
+    def reset(self) -> None:
+        """Return to `Disconnected` after a deliberate stop, so a later request starts a new worker."""
+        self._attempts = 0
+        if self._state is BleState.DISCONNECTED:
+            return
+        self._state = BleState.DISCONNECTED
+        log.info("rig ble: reset -> disconnected")
+        if self._on_state is not None:
+            self._on_state(self._state)
+
     def backoff(self) -> float:
         """How long to wait before the next attempt. The budget of attempts is what bounds this."""
         index = min(max(self._attempts - 1, 0), len(self._backoff) - 1)
@@ -579,6 +589,16 @@ class BleClient:
             if not thread.is_alive():
                 with self._lock:
                     self._thread = None
+
+    def disconnect(self, timeout: float = 5.0) -> None:
+        """Stop the worker and forget the link, leaving `request_link()` able to start again.
+
+        This is the operator's Disconnect, not process shutdown: `stop()` alone leaves the core
+        state where it was, so a later `request_link()` would start a worker that immediately waits
+        for a link that no longer exists.
+        """
+        self.stop(timeout=timeout)
+        self._core.reset()
 
     def write_blocking(self, data: bytes) -> None:
         """One GATT write, from the calling thread. **This blocks that thread** up to
