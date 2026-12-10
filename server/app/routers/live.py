@@ -108,6 +108,7 @@ class _CapturedFrame:
 class _StartConfig:
     fps: float
     detect_interval_ms: int
+    detect: bool = True
 
     @classmethod
     def from_message(
@@ -126,9 +127,11 @@ class _StartConfig:
             interval = int(message.get("detect_interval_ms", default_interval))
         except (TypeError, ValueError):
             interval = default_interval
+        detect = message.get("detect", True)
         return cls(
             fps=min(max(fps, MIN_FPS), MAX_FPS),
             detect_interval_ms=max(0, interval),
+            detect=detect if isinstance(detect, bool) else True,
         )
 
 
@@ -266,6 +269,11 @@ async def _feed(
                         "score": captured.quality.score,
                         "verdict": captured.quality.verdict,
                     },
+                    "quality_components": {
+                        "sharpness": round(captured.quality.sharpness, 2),
+                        "brightness": round(captured.quality.brightness, 2),
+                        "colorcast": round(captured.quality.colorcast, 2),
+                    },
                 },
                 captured.jpeg,
             )
@@ -274,7 +282,12 @@ async def _feed(
             if detection is not None and detection.done():
                 detection = None
             # One detection in flight at a time: a slow model must not queue an inference per frame.
-            if detector is not None and detection is None and now * 1000 >= next_detect:
+            if (
+                config.detect
+                and detector is not None
+                and detection is None
+                and now * 1000 >= next_detect
+            ):
                 detection = asyncio.create_task(_detect(sender, detector, captured, settings))
                 next_detect = now + config.detect_interval_ms / 1000
 

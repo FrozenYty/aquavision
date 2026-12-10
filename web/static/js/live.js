@@ -158,6 +158,7 @@ function socketFeed(sessionId, onUpdate, onState, onError, signal) {
         if (lastUrl) URL.revokeObjectURL(lastUrl);
         lastUrl = URL.createObjectURL(event.data);
         onUpdate({
+          live: true,
           image_url: lastUrl, frame_id: header.frame_id, captured_at: header.captured_at,
           quality: header.quality, components: header.quality_components ?? header.components,
           width: header.width, height: header.height, roi: header.roi, boxes: [],
@@ -173,7 +174,7 @@ function socketFeed(sessionId, onUpdate, onState, onError, signal) {
         authed = true;
         clearTimeout(timer);
         timer = setTimeout(() => ws.close(), SOCKET_TIMEOUT_MS);
-        ws.send(JSON.stringify({ type: "start", session_id: sessionId, fps: 10, detect_interval_ms: 300 }));
+        ws.send(JSON.stringify({ type: "start", session_id: sessionId, fps: 5, detect_interval_ms: 300, detect: false }));
         resolve(stop);
         return;
       }

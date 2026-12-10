@@ -18,6 +18,7 @@
         </select>
         <button class="btn btn-primary text-nowrap" id="btn-open" type="button">连接摄像头</button>
         <button class="btn btn-success text-nowrap" id="btn-capture" type="button" disabled>拍照</button>
+        <button class="btn btn-outline-secondary text-nowrap" id="btn-live" type="button" disabled>返回实时</button>
         <button class="btn btn-outline-secondary text-nowrap" id="btn-close" type="button" disabled>断开摄像头</button>
         <button class="btn btn-outline-secondary text-nowrap" id="btn-rig" type="button">连接装置</button>
       </div>
@@ -120,6 +121,8 @@
     let frame = {};
     let feedMode;
     let cameraState = "disconnected";
+    let showingSaved = false;
+    let liveFrame = null;
     const idle = $("live").textContent;
 
     // The server derives sessions from frames (frames, retakes); the prototype's fixtures add a site,
@@ -185,11 +188,32 @@
     function applyUpdate(update) {
       if (update.latency_ms !== undefined) $("latency").textContent = `延迟 ${update.latency_ms} ms`;
       else if (update.age_ms !== undefined) $("latency").textContent = `距采集 ${(update.age_ms / 1000).toFixed(1)} s`;
-      if (!("boxes" in update)) return;
 
+      // Live preview: image and quality only. No boxes, no counts, no per-frame id - the frame id
+      // changes five times a second and makes the row jump.
+      if (update.live) {
+        liveFrame = update;
+        if (showingSaved) return;
+        frame = { ...frame, ...update, boxes: [], components: update.components };
+        $("live").className = "";
+        $("live").innerHTML = stageHtml(update.image_url, []);
+        $("frame-meta").textContent = "实时预览 · 未保存";
+        $("roi-note").hidden = true;
+        renderQuality(frame.quality, frame.components);
+        renderCounts([]);
+        $("count-total").textContent = "实时预览不计数";
+        syncCaptureButton();
+        return;
+      }
+
+      // A detection message for the socket preview is intentionally ignored: boxes belong to a
+      // stored photograph, not to the live preview. Polling stored frames still renders them.
+      if (feedMode === "socket" && !update.live && !update.saved) return;
+      if (!("boxes" in update)) return;
       const fresh = update.frame_id && update.frame_id !== frame.frame_id;
       if (fresh) frame = {};
       frame = { ...frame, ...Object.fromEntries(Object.entries(update).filter(([, v]) => v !== undefined)) };
+      if (update.saved) showingSaved = true;
       $("live").className = frame.quality?.verdict === "retake" ? "is-retake" : "";
       $("live").innerHTML = stageHtml(frame.image_url, frame.boxes ?? []);
       if (frame.frame_id) {
@@ -200,17 +224,29 @@
       $("roi-note").hidden = !$("roi-note").textContent;
       renderCounts(frame.boxes ?? []);
       syncCaptureButton();
-      if (fresh) {
-        if (api.USE_MOCK || feedMode === "polling") {
-          addToStrip(frame);
-          loadSessions(true);
-        }
+      if (fresh && (api.USE_MOCK || feedMode === "polling" || update.saved)) {
+        addToStrip(frame);
+        loadSessions(true);
       }
     }
 
     function syncCaptureButton() {
       const connected = cameraState === "live" || cameraState === "polling";
-      $("btn-capture").disabled = api.USE_MOCK || !connected || !frame.image_url;
+      $("btn-capture").disabled = api.USE_MOCK || showingSaved || !connected || !frame.image_url;
+      $("btn-live").disabled = !showingSaved;
+    }
+
+    function resumeLive() {
+      if (!showingSaved) return;
+      showingSaved = false;
+      liveFrame = null;
+      $("btn-live").disabled = true;
+      if (frame.image_url) {
+        // The next live update arrives within the camera period; keep the last picture meanwhile.
+        $("frame-meta").textContent = "实时预览 · 未保存";
+        $("roi-note").hidden = true;
+      }
+      syncCaptureButton();
     }
 
     function blobToBase64(blob) {
@@ -241,14 +277,30 @@
       try {
         const image_b64 = await imageBytes(frame.image_url);
         const saved = await api.grabFrame(sessionId, { point_code: $("site").value, image_b64 });
-        applyUpdate({ ...saved, boxes: frame.boxes ?? [], components: saved.quality_components });
+        applyUpdate({ ...saved, saved: true, boxes: [], components: saved.quality_components });
         addToStrip(saved);
         loadSessions(true);
         toast(`已拍照 ${saved.frame_id} · 质量 ${saved.quality.score}（${saved.quality.verdict === "ok" ? "通过" : "需重拍"}）`, "success");
+        loadCapturedObjects(saved.frame_id);
       } catch (error) {
         toast(error.message, "danger");
       } finally {
         syncCaptureButton();
+      }
+    }
+
+    async function loadCapturedObjects(frameId) {
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        try {
+          const { items: boxes, roi } = await api.getObjects(frameId);
+          if (!showingSaved || frame.frame_id !== frameId) return;
+          frame = { ...frame, boxes, roi };
+          applyUpdate({ ...frame, boxes, roi, saved: true });
+          if (boxes.length) return;
+        } catch {
+          // The frame is stored; the worker may still be starting. Keep polling.
+        }
+        await new Promise((resolve) => setTimeout(resolve, 400));
       }
     }
 
@@ -264,6 +316,10 @@
 
     function setRunning(state, detail) {
       cameraState = state;
+      if (state === "failed" || state === "disconnected") {
+        showingSaved = false;
+        liveFrame = null;
+      }
       const active = state === "opening" || state === "live" || state === "polling";
       $("btn-open").disabled = active || state === "stopping";
       $("btn-close").disabled = !active;
@@ -297,6 +353,7 @@
     });
     $("btn-open").onclick = () => feed.connect({ site: $("site").value });
     $("btn-capture").onclick = () => captureOnce();
+    $("btn-live").onclick = () => resumeLive();
     $("btn-close").onclick = async () => { await feed.stop(); await loadSessions(); };
     window.addEventListener?.("pagehide", () => { void feed.stop("pagehide"); });
     mountCaptureSupport($("capture-support"), { pointCode: () => $("site").value });
