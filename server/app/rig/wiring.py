@@ -22,7 +22,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.config import Settings
 from app.params import effective
-from app.rig.link import RigLink, Transport
+from app.rig.link import LinkState, RigLink, Transport
 from app.rig.service import RigService
 from app.vision.quality import Quality, score_frame
 
@@ -73,8 +73,15 @@ class BleRigLink(RigLink):
         self._client.stop(timeout=BLE_STOP_SECONDS)
 
     def request_link(self) -> None:
-        """Ask the BLE client to start a fresh attempt after `Failed` (C1)."""
+        """Ask the BLE client to start a fresh attempt after `Failed` or Disconnect (C1)."""
+        if self.state is LinkState.DOWN:
+            self.start()
         self._client.request_link()
+
+    def disconnect(self) -> None:
+        """Stop the reader and the BLE client, leaving both reusable by `request_link()`."""
+        super().stop()
+        self._client.disconnect()
 
 
 def build_link(

@@ -302,13 +302,21 @@
     mountCaptureSupport($("capture-support"), { pointCode: () => $("site").value });
 
     if (api.USE_MOCK) $("btn-rig").hidden = true;
+    let rigConnected = false;
     $("btn-rig").onclick = async () => {
       $("btn-rig").disabled = true;
       try {
-        const rig = await api.connectRig();
-        toast(rig.configured
-          ? (rig.transport === "ble" ? "已请求连接装置（BLE），请等状态变为已连接" : "装置使用串口，服务端会自动重连")
-          : "服务端没有配置装置链路（AV_RIG_TRANSPORT）", rig.configured ? "success" : "info");
+        if (rigConnected) {
+          const rig = await api.disconnectRig();
+          toast(rig.disconnected
+            ? "已断开装置（BLE），可以重新连接"
+            : "串口链路由服务端管理，页面不能远程断开", rig.disconnected ? "success" : "info");
+        } else {
+          const rig = await api.connectRig();
+          toast(rig.configured
+            ? (rig.transport === "ble" ? "已请求连接装置（BLE），请等状态变为已连接" : "装置使用串口，服务端会自动重连")
+            : "服务端没有配置装置链路（AV_RIG_TRANSPORT）", rig.configured ? "success" : "info");
+        }
       } catch (err) {
         toast(err.message, "danger");
       } finally {
@@ -362,10 +370,12 @@
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const { data: health } = await response.json();
         const rig = health?.rig;
+        rigConnected = Boolean(rig?.connected);
+        $("btn-rig").textContent = rigConnected ? "断开装置" : "连接装置";
         $("rig-state").textContent = !rig
           ? "装置：状态未返回"
           : rig.connected
-            ? "装置：已连接"
+            ? "装置：已连接（可手动断开）"
             : rig.gap
               ? "装置：已断开，正在重连"
               : "装置：未连接";

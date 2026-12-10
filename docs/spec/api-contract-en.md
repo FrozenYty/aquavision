@@ -119,6 +119,7 @@ the number of routes is a consequence, not a target.
 | POST | `/api/demo/reset` | Reset business data for a rehearsal | FR-M7-01 | P1 |
 | GET | `/api/monitor` | Runtime monitoring | FR-M8-01 | P1 |
 | POST | `/api/rig/connect` | Request a fresh BLE rig connection after a failed attempt | FR-M2-01 | P1 |
+| POST | `/api/rig/disconnect` | Drop the BLE rig link explicitly; the same link can be reconnected | FR-M2-01 | P1 |
 | GET | `/api/messages` | In-app messages | FR-M8-02 | P2 |
 | POST | `/api/messages/{id}/read` | Mark a message read | FR-M8-02 | P2 |
 

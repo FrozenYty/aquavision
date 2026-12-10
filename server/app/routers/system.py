@@ -75,6 +75,38 @@ def connect_rig(request: Request, user: UserDep) -> dict[str, object]:
     )
 
 
+@router.post("/rig/disconnect")
+def disconnect_rig(request: Request) -> dict[str, object]:
+    """Drop the BLE link on purpose, leaving the same link object reusable by Connect.
+
+    A user who cannot disconnect has to power-cycle the board or restart the service; this route is
+    the explicit control that makes the link state match what the operator sees. Serial links live
+    in the process and are reported as not remotely disconnectable rather than silently ignored.
+    """
+    link = getattr(request.app.state, "rig_link", None)
+    if link is None:
+        return ok({"configured": False, "connected": False, "disconnected": False})
+    disconnect = getattr(link, "disconnect", None)
+    if callable(disconnect):
+        disconnect()
+        return ok(
+            {
+                "configured": True,
+                "connected": bool(getattr(link, "connected", False)),
+                "disconnected": True,
+                "transport": "ble",
+            }
+        )
+    return ok(
+        {
+            "configured": True,
+            "connected": bool(getattr(link, "connected", False)),
+            "disconnected": False,
+            "transport": "serial",
+        }
+    )
+
+
 @router.get("/params")
 def get_params(db: SessionDep, settings: SettingsDep) -> dict[str, object]:
     return ok(_current(db, settings))
