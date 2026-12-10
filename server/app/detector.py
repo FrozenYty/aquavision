@@ -187,7 +187,7 @@ def class_thresholds(session_factory) -> dict[str, float]:
     """The per-class confidence floors in force (FR-M6-04, AC-26), read from `species_dict`.
 
     Read at the moment a job starts, not cached at start-up: an operator's edit has to bind the next
-    job, which is the same rule ADR 15 states for the system parameters.
+    job, which is the same rule ADR 0015 states for the system parameters.
     """
     with session_factory() as session:
         rows = session.execute(select(SpeciesDict.class_code, SpeciesDict.conf_thr)).all()
@@ -257,7 +257,7 @@ def resolve_weight_path(weight_path: str) -> Path:
     `model_version.weight_path` is written once, when a version is registered, and read on whichever
     machine serves that database. Anchoring a relative path to the process working directory made the
     same registration work from the repository root and fail from `server/` or from a service manager
-    with another directory. ADR 13 fixes the anchor as the repository root - the same anchor
+    with another directory. ADR 0013 fixes the anchor as the repository root - the same anchor
     `app.db.resolve_dsn` uses for a relative SQLite file. Absolute paths are kept as they are, so an
     explicitly local registration still means what it says.
     """

@@ -22,7 +22,7 @@ router = APIRouter(prefix="/api/stats", tags=["stats"], dependencies=[Depends(ge
 
 
 def _window(days: int) -> tuple[datetime, datetime]:
-    """The one local-day window every statistics route counts over (ADR 14).
+    """The one local-day window every statistics route counts over (ADR 0014).
 
     The last `days` local calendar days ending today in `AV_TIMEZONE`, from the start of the oldest
     day (inclusive) to the start of tomorrow (exclusive), both expressed as the naive UTC the columns
@@ -177,7 +177,7 @@ def quality_rejection(
 
 @router.get("/trend")
 def capture_trend(db: SessionDep, days: int = Query(default=7, ge=1, le=90)) -> dict[str, object]:
-    """Frames per local day (ADR 14). Days with no capture are present with a zero, so the line has
+    """Frames per local day (ADR 0014). Days with no capture are present with a zero, so the line has
     no gaps that read as missing data rather than as a quiet day."""
     items = []
     for day in timebase.recent_days(days):

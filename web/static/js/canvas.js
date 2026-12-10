@@ -1,5 +1,5 @@
 // Geometry for the review canvas, kept free of the DOM so it can be tested by running it
-// (tests/test_review_canvas.py). Boxes are normalised to 0..1 from the top-left corner (api-contract §6).
+// (tests/web/test_review_canvas.py). Boxes are normalised to 0..1 from the top-left corner (api-contract §6).
 //
 // Zoom changes the stage's real width inside a scrolling viewport; it is never a CSS transform. So the
 // stage's bounding rectangle is always the picture as drawn, and one conversion is enough at any zoom

@@ -108,12 +108,13 @@ class _CapturedFrame:
 class _StartConfig:
     fps: float
     detect_interval_ms: int
+    detect: bool = True
 
     @classmethod
     def from_message(
         cls, message: dict[str, Any], default_interval: int = DEFAULT_DETECT_INTERVAL_MS
     ) -> _StartConfig:
-        """The client's own interval when it sends one, otherwise the value in force (ADR 15).
+        """The client's own interval when it sends one, otherwise the value in force (ADR 0015).
 
         The client sends the interval it wants on every start message, so this default is what an
         operator's change to `detect_interval_ms` governs.
@@ -126,9 +127,11 @@ class _StartConfig:
             interval = int(message.get("detect_interval_ms", default_interval))
         except (TypeError, ValueError):
             interval = default_interval
+        detect = message.get("detect", True)
         return cls(
             fps=min(max(fps, MIN_FPS), MAX_FPS),
             detect_interval_ms=max(0, interval),
+            detect=detect if isinstance(detect, bool) else True,
         )
 
 
@@ -148,6 +151,12 @@ async def capture_socket(websocket: WebSocket) -> None:
         if await _authenticate(websocket, settings) is None:
             return
 
+        injected_source = getattr(websocket.app.state, "frame_source", None)
+        live_owner = injected_source is None
+        if live_owner:
+            from app.rig.wiring import acquire_live_camera
+
+            await run_in_threadpool(acquire_live_camera)
         source = _frame_source(websocket, settings)
         try:
             await run_in_threadpool(source.open)
@@ -171,6 +180,10 @@ async def capture_socket(websocket: WebSocket) -> None:
         if source is not None:
             with contextlib.suppress(Exception):
                 await run_in_threadpool(source.close)
+        if "live_owner" in locals() and live_owner:
+            from app.rig.wiring import release_live_camera
+
+            await run_in_threadpool(release_live_camera)
 
 
 async def _authenticate(websocket: WebSocket, settings: Settings) -> SysUser | None:
@@ -266,6 +279,11 @@ async def _feed(
                         "score": captured.quality.score,
                         "verdict": captured.quality.verdict,
                     },
+                    "quality_components": {
+                        "sharpness": round(captured.quality.sharpness, 2),
+                        "brightness": round(captured.quality.brightness, 2),
+                        "colorcast": round(captured.quality.colorcast, 2),
+                    },
                 },
                 captured.jpeg,
             )
@@ -274,7 +292,12 @@ async def _feed(
             if detection is not None and detection.done():
                 detection = None
             # One detection in flight at a time: a slow model must not queue an inference per frame.
-            if detector is not None and detection is None and now * 1000 >= next_detect:
+            if (
+                config.detect
+                and detector is not None
+                and detection is None
+                and now * 1000 >= next_detect
+            ):
                 detection = asyncio.create_task(_detect(sender, detector, captured, settings))
                 next_detect = now + config.detect_interval_ms / 1000
 

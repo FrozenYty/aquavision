@@ -1,6 +1,6 @@
 """The fourteen tables of the data model, as SQLAlchemy declarative models (P1-01).
 
-The field-by-field dictionary in docs/data-model-en.md §3 is the source of truth;
+The field-by-field dictionary in docs/spec/data-model-en.md §3 is the source of truth;
 every column here is transcribed from it, in dictionary order. Types follow §2:
 snake_case tables, <entity>_id primary keys, BIGINT / TIMESTAMP / SMALLINT 0-1
 booleans, SMALLINT enum codes (never a database ENUM), NUMERIC for ratios and
@@ -379,7 +379,7 @@ class Report(Base):
 
 
 class DetectTaskItem(Base):
-    """One frame assigned to one task, and the outcome for it (data model §3.14, ADR 12).
+    """One frame assigned to one task, and the outcome for it (data model §3.14, ADR 0012).
 
     A task does not discover its frames: `create_batch` writes one item per frame when the task is
     created, so the work list is fixed and every worker sees the same one. The row is also where

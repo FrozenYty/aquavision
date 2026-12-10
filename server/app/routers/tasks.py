@@ -108,7 +108,7 @@ def retry_task(task_id: int, db: SessionDep, user: UserDep) -> dict[str, object]
         raise ApiError(CONFLICT, "只有失败的任务可以重试")
     # A retry is a fresh attempt at the same work: every item goes back to pending and the boxes the
     # failed run produced are dropped. This is deliberately not what a restart does - a restart keeps
-    # the finished items (ADR 12), while a retry is the operator asking for the run again.
+    # the finished items (ADR 0012), while a retry is the operator asking for the run again.
     db.execute(delete(DetectObject).where(DetectObject.task_id == task_id))
     db.execute(
         update(DetectTaskItem)
@@ -136,14 +136,14 @@ def retry_task(task_id: int, db: SessionDep, user: UserDep) -> dict[str, object]
 def next_task_code(db) -> str:
     """`DTyyMMdd-serial` (data model §3.4), shared by the live and the batch entry points.
 
-    The date is the operator's local day (ADR 14), not the UTC day the timestamps are stored under.
+    The date is the operator's local day (ADR 0014), not the UTC day the timestamps are stored under.
     """
     serial = db.scalar(select(func.count(DetectTask.task_id))) or 0
     return f"DT{timebase.now().strftime('%y%m%d')}-{serial + 1:03d}"
 
 
 def create_batch(db, body: BatchBody) -> DetectTask:
-    """Insert a queued batch task and assign the frames it will run (ADR 12).
+    """Insert a queued batch task and assign the frames it will run (ADR 0012).
 
     The selection happens once, here. A task's work list is fixed at creation and identical for every
     worker, and two forms are accepted: `asset_count` takes that many frames from the queue,

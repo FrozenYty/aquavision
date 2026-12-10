@@ -21,7 +21,7 @@ pyserial==3.5
 # that drives the rig over the radio needs it installed.
 bleak==3.1.0
 # tzdata: Windows ships no IANA database, so ZoneInfo("Asia/Shanghai") raises there without it.
-# app/timebase.py resolves AV_TIMEZONE on every deployment (ADR 14), not only where the OS has zones.
+# app/timebase.py resolves AV_TIMEZONE on every deployment (ADR 0014), not only where the OS has zones.
 tzdata==2026.6
 # Not imported by this repository: ultralytics imports Pillow for image loading. Pinned here so the
 # full training environment is reproducible.

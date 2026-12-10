@@ -1,7 +1,7 @@
 """The PC end of the rig link: a small state machine around one serial port (P2-17).
 
 The rig has its own state machine - four screens, two link states, documented in
-`docs/rig-state-machine-en.md` - and this is the other half of the same conversation. Its job is narrow:
+`docs/spec/rig-state-machine-en.md` - and this is the other half of the same conversation. Its job is narrow:
 hold the port open, send `CMD PING` every two seconds because the rig's liveness rule requires it, hand
 every received event to a callback, and get out of the way.
 
@@ -163,6 +163,12 @@ class RigLink:
         for thread in self._threads:
             thread.join(timeout=timeout)
         self._threads.clear()
+        # A manual disconnect must be able to restart the same object: DOWN is the only state
+        # `start()` accepts. A caller that is shutting the process down does not restart it, so
+        # leaving STOPPING here would make the page's Disconnect button permanent.
+        with self._lock:
+            if self._state is LinkState.STOPPING:
+                self._state = LinkState.DOWN
 
     def send(self, line: str) -> bool:
         """Write one command. False when there is no open port - never an exception in a caller."""
