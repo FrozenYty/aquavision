@@ -1,0 +1,31 @@
+# E5 - the second AL-04 attempt, under the lead's guidance of 12-10: keep YOLOv8n, stop fishing seeds,
+# give the rarest class more of the schedule. The only changes against E0 are (a) every training image
+# that carries a chlamys box appears twice in the train list (`scripts/data/prepare_chlamys_oversample.py`)
+# and (b) 250 epochs instead of 100. Frozen val still selects the checkpoint; the test split is read once.
+# Pre-registered before the run: success is mAP@0.5 >= 0.8700 on the frozen test split (E0: 0.8400, AL-04
+# asks +0.03). Anything less is written up as MISS; the config is hashed into the run manifest.
+experiment: E5
+version: v8n-E5
+model: yolov8n.pt
+data: data/dataset-e5/dataset.yaml
+snapshot: DUO-85:15-frozen
+snapshot_file: data/frozen/snapshot.json
+labels: models/v8n-E0/labels.txt
+split_ratio: "85:15"
+imgsz: 640
+epochs: 250
+batch: 16
+seed: 42
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+device: "0"
+workers: 4
+patience: 100
+project: runs
+name: E5
+baseline: false
+augment: {hsv_h: 0.015, hsv_s: 0.7, hsv_v: 0.4, degrees: 0.0, translate: 0.1, scale: 0.5, shear: 0.0, perspective: 0.0, flipud: 0.0, fliplr: 0.5, mosaic: 1.0, mixup: 0.0, copy_paste: 0.0}
+note: 'AL-04 attempt 2: chlamys oversampling x2, 250 epochs, success = test mAP@0.5 >= 0.8700'
