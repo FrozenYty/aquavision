@@ -98,5 +98,5 @@ export function createCaptureFeed({ openSession, closeSession, openFeed, renderS
     }
   }
 
-  return { connect, stop };
+  return { connect, stop, sessionId: () => run?.id ?? null };
 }

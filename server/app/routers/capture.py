@@ -32,6 +32,7 @@ from app.envelope import BAD_PARAM, INTERNAL, NOT_FOUND, ApiError, ok
 from app.models import MediaAsset, SysLog
 from app.notify import LEVEL_WARN, notify
 from app.params import effective
+from app.rig import protocol
 from app.vision.capture import make_frame_id
 from app.vision.quality import score_frame
 
@@ -246,6 +247,16 @@ def grab_frame(
         "colorcast": round(quality.colorcast, 2),
     }
     payload["queued"] = verdict_ok
+
+    # A page-triggered still must be visible on the panel too. This is deliberately separate from
+    # `CMD RESULT`: the panel may be idle (no physical capture in flight), and a stray RESULT would
+    # raise a fault. The score command writes the same verdict face without claiming a capture start.
+    link = getattr(request.app.state, "rig_link", None)
+    send = getattr(link, "send", None)
+    if callable(send):
+        reason = protocol.REASON_NONE if verdict_ok else protocol.reason_for(quality)
+        send(protocol.score_display(int(quality.score), "PASS" if verdict_ok else "RETAKE", reason))
+
     return ok(payload)
 
 

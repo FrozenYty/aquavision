@@ -132,7 +132,7 @@ export const login = (username, password) =>
 export const listCameras = () => request("GET", "/cameras");
 export const listSessions = (query) => request("GET", "/capture/sessions", { query });
 export const openSession = (body) => request("POST", "/capture/sessions", { body });
-export const grabFrame = (sessionId) => request("POST", `/capture/sessions/${sessionId}/frames`);
+export const grabFrame = (sessionId, body) => request("POST", `/capture/sessions/${sessionId}/frames`, body ? { body } : undefined);
 export const closeSession = (sessionId) => request("POST", `/capture/sessions/${sessionId}/close`, { keepalive: true });
 // The physical rig connects at server start-up; this is the operator's retry after a failed scan.
 export const connectRig = () => request("POST", "/rig/connect");

@@ -1,3 +1,19 @@
+## 2026-12-10
+
+- **Live preview and a stored photograph are now separate actions.** Connecting the camera opens the
+  live feed only; nothing is written to `media_asset`. A new `Capture` button takes the current frame,
+  posts it through the existing frame route, shows its quality score, and adds it to the strip. The
+  previous flow made every preview look like a capture; the page now says that preview is not saved.
+- **A page-triggered photograph reaches the ESP32 panel.** The server sends `CMD SCORE <score>
+  <PASS|RETAKE> <REASON>` after the frame is stored; the firmware accepts it in the idle state and
+  writes the same verdict face as a physical capture, without starting a capture or firing the
+  four-second capture timeout. Protocol tests cover the new line. Hardware flashing and panel
+  verification remain to be done.
+- **Demo capture data was cleared deliberately.** The old 36 media assets, 28 detection tasks,
+  28 task items and 32 objects were removed, and `data/frames` was emptied; a copy of the database
+  was kept as `data/flow.db.before-clear-20261210`. Model versions, users, species and settings
+  were not touched. The private negative-image packages were not deleted.
+
 ## 2026-12-09
 
 - **The physical rig button now completes capture, verdict, storage and detection, and the capture page

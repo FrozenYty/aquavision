@@ -103,6 +103,11 @@ def test_the_written_commands_are_the_ones_the_firmware_parses() -> None:
         protocol.result(30, "RETAKE", protocol.REASON_LOW_LIGHT)
         == "CMD RESULT 30 RETAKE LOW_LIGHT\n"
     )
+    assert protocol.score_display(94, "PASS") == "CMD SCORE 94 PASS NONE\n"
+    assert (
+        protocol.score_display(30, "RETAKE", protocol.REASON_LOW_LIGHT)
+        == "CMD SCORE 30 RETAKE LOW_LIGHT\n"
+    )
 
 
 def test_the_reason_names_the_weakest_sub_score() -> None:

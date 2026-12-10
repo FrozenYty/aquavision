@@ -518,7 +518,9 @@ def test_nothing_else_writes_the_verdict_timer() -> None:
     assert loop.count("rig::armVerdictFace(state, now)") == 1
     assert "state.verdictAt = now;" not in loop
     parser = PROTOCOL.read_text(encoding="utf-8")
-    assert parser.count("rig::armVerdictFace(state, now)") == 1
+    # Both the physical capture's verdict (`CMD RESULT`) and the page's still (`CMD SCORE`) arm a
+    # verdict face. Neither may write `verdictAt` directly.
+    assert parser.count("rig::armVerdictFace(state, now)") == 2
 
 
 def test_live_is_a_subscriber_listening_not_an_attachment() -> None:

@@ -89,6 +89,16 @@ def result(score: int, verdict: str, reason: str = REASON_NONE) -> str:
     return f"{COMMAND_PREFIX}RESULT {score} {verdict} {reason}\n"
 
 
+def score_display(score: int, verdict: str, reason: str = REASON_NONE) -> str:
+    """`CMD SCORE <score> <PASS|RETAKE> <REASON>` for a page-triggered capture.
+
+    Unlike `CMD RESULT`, this does not require the panel to be in CAPTURING: the page can take a
+    still from its live preview while the panel is idle, and the panel should still show the score of
+    that frame. The firmware treats it as a verdict face, not as a capture start.
+    """
+    return f"{COMMAND_PREFIX}SCORE {score} {verdict} {reason}\n"
+
+
 def reason_for(quality: Quality) -> str:
     """The cause the panel should name, taken from the weakest sub-score.
 

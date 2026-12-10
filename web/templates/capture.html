@@ -17,6 +17,7 @@
           <option value="A3">点位 A3</option><option value="B1">点位 B1</option>
         </select>
         <button class="btn btn-primary text-nowrap" id="btn-open" type="button">连接摄像头</button>
+        <button class="btn btn-success text-nowrap" id="btn-capture" type="button" disabled>拍照</button>
         <button class="btn btn-outline-secondary text-nowrap" id="btn-close" type="button" disabled>断开摄像头</button>
         <button class="btn btn-outline-secondary text-nowrap" id="btn-rig" type="button">连接装置</button>
       </div>
@@ -118,6 +119,7 @@
     let page = 1;
     let frame = {};
     let feedMode;
+    let cameraState = "disconnected";
     const idle = $("live").textContent;
 
     // The server derives sessions from frames (frames, retakes); the prototype's fixtures add a site,
@@ -197,11 +199,56 @@
       $("roi-note").textContent = roiNote(frame.roi);
       $("roi-note").hidden = !$("roi-note").textContent;
       renderCounts(frame.boxes ?? []);
+      syncCaptureButton();
       if (fresh) {
         if (api.USE_MOCK || feedMode === "polling") {
           addToStrip(frame);
           loadSessions(true);
         }
+      }
+    }
+
+    function syncCaptureButton() {
+      const connected = cameraState === "live" || cameraState === "polling";
+      $("btn-capture").disabled = api.USE_MOCK || !connected || !frame.image_url;
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function imageBytes(url) {
+      const headers = /^blob:/.test(url) ? undefined : {
+        Authorization: `Bearer ${localStorage.getItem("av_token") ?? ""}`,
+      };
+      const response = await fetch(url, { headers });
+      if (!response.ok) throw new Error(`无法读取当前画面（HTTP ${response.status}）`);
+      return blobToBase64(await response.blob());
+    }
+
+    async function captureOnce() {
+      const sessionId = feed.sessionId();
+      if (!sessionId || !frame.image_url) {
+        toast("先连接摄像头，等画面出现后再拍照", "info");
+        return;
+      }
+      $("btn-capture").disabled = true;
+      try {
+        const image_b64 = await imageBytes(frame.image_url);
+        const saved = await api.grabFrame(sessionId, { point_code: $("site").value, image_b64 });
+        applyUpdate({ ...saved, boxes: frame.boxes ?? [], components: saved.quality_components });
+        addToStrip(saved);
+        loadSessions(true);
+        toast(`已拍照 ${saved.frame_id} · 质量 ${saved.quality.score}（${saved.quality.verdict === "ok" ? "通过" : "需重拍"}）`, "success");
+      } catch (error) {
+        toast(error.message, "danger");
+      } finally {
+        syncCaptureButton();
       }
     }
 
@@ -216,6 +263,7 @@
     }
 
     function setRunning(state, detail) {
+      cameraState = state;
       const active = state === "opening" || state === "live" || state === "polling";
       $("btn-open").disabled = active || state === "stopping";
       $("btn-close").disabled = !active;
@@ -237,6 +285,7 @@
         renderQuality(null);
         renderCounts([]);
       }
+      syncCaptureButton();
     }
 
     const feed = createCaptureFeed({
@@ -247,6 +296,7 @@
       },
     });
     $("btn-open").onclick = () => feed.connect({ site: $("site").value });
+    $("btn-capture").onclick = () => captureOnce();
     $("btn-close").onclick = async () => { await feed.stop(); await loadSessions(); };
     window.addEventListener?.("pagehide", () => { void feed.stop("pagehide"); });
     mountCaptureSupport($("capture-support"), { pointCode: () => $("site").value });
@@ -330,7 +380,7 @@
     $("count-total").textContent = "";
     $("source-note").textContent = api.USE_MOCK
       ? "影像来自 DUO 公开数据集样张；正式版由 USB 摄像头实时供帧"
-      : "画面来自服务端 USB 摄像头";
+      : "实时预览不保存；按“拍照”才入库并同步装置分数";
     // The server lists cameras as { items }; the prototype's fixture is a bare list.
     api.listCameras()
       .then((d) => {

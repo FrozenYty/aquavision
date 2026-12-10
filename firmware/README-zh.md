@@ -269,6 +269,7 @@ PC 留着记录——而一块在按下很久之后还写着 ` 95P` 的面板，
 | → PC | `EVT INVARIANT <screen> <link>` | 固件本不该进入的状态——采集带着判定计时器，或判定画面没有计时器；它是监视器，线上永远不该出现 |
 | → PC | `EVT PONG` | 对 `CMD PING` 的应答 |
 | PC → | `CMD RESULT <score> <PASS\|RETAKE> <REASON>` | 要显示什么，仅在 CAPTURING 时有效；分数会被夹到 0–100 |
+| PC → | `CMD SCORE <score> <PASS\|RETAKE> <REASON>` | 面板空闲时显示网页拍照的分数；写同一个判定面，但不启动采集 |
 | PC → | `CMD READY` | 回到空闲屏幕 |
 | PC → | `CMD PING` | 存活检查 |
 | PC → | `CMD SCAN` | 重新扫描 I2C 总线，报出每个应答的地址 |

@@ -321,6 +321,7 @@ rebuilt.
 | → PC | `EVT INVARIANT <screen> <link>` | a state the firmware should never be in - a capture carrying a verdict timer, or a verdict face without one; a monitor, never expected on the wire |
 | → PC | `EVT PONG` | answer to `CMD PING` |
 | PC → | `CMD RESULT <score> <PASS\|RETAKE> <REASON>` | what to display, valid only in CAPTURING; the score is clamped to 0-100 |
+| PC → | `CMD SCORE <score> <PASS\|RETAKE> <REASON>` | show the score of a page-triggered still while the panel is idle; writes the same verdict face without starting a capture |
 | PC → | `CMD READY` | back to the idle screen |
 | PC → | `CMD PING` | liveness check |
 | PC → | `CMD SCAN` | rescan the I2C bus and report every address that answers |
