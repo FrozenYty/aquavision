@@ -255,19 +255,6 @@ def create_app() -> FastAPI:
 
     app.state.capture_ownership = CaptureOwnership(lambda: getattr(app.state, "rig_link", None))
 
-    def probe_camera() -> None:
-        """Open and close the camera once; a device that cannot open fails the session open."""
-        from app.vision.capture import CameraSource, CaptureError
-
-        index = params.effective(app.state.session_factory, "camera_index", settings)
-        try:
-            source = CameraSource(index=index)
-            source.open()
-            source.close()
-        except CaptureError as err:
-            raise ApiError(INTERNAL, f"相机不可用：{err}") from err
-
-    app.state.camera_probe = probe_camera
     app.state.worker_enabled = settings.worker_enabled
     app.state.worker_poll_seconds = settings.worker_poll_seconds
     app.state.max_concurrency = settings.max_concurrency

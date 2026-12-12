@@ -68,8 +68,6 @@ def client(tmp_path, monkeypatch):
     from app.main import create_app
 
     app = create_app()
-    # No camera on the test machine: the session open must not probe one (P0).
-    app.state.camera_probe = lambda: None
     engine = engine_from_dsn(f"sqlite:///{(tmp_path / 'api.db').as_posix()}")
     app.state.engine = engine
     app.state.session_factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
@@ -597,7 +595,7 @@ def test_cameras_answers_with_an_items_list(client, monkeypatch):
     from app.vision.capture import CaptureError
 
     class NoCamera:
-        def __init__(self, index):
+        def __init__(self, index, **_geometry):
             self.index = index
 
         def open(self):

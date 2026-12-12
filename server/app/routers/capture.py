@@ -71,7 +71,7 @@ def list_cameras(request: Request, settings: SettingsDep) -> dict[str, object]:
     The server is assumed to run on the capture machine (architecture §2). When no device opens the
     list is empty — that is the truth, and the interface already has an empty state for it.
     """
-    from app.vision.capture import CameraSource, CaptureError
+    from app.vision.capture import CaptureError, camera_from_settings
 
     index = effective(request.app.state.session_factory, "camera_index", settings)
     from app.rig.wiring import live_camera_active
@@ -93,7 +93,7 @@ def list_cameras(request: Request, settings: SettingsDep) -> dict[str, object]:
             }
         )
     try:
-        source = CameraSource(index=index)
+        source = camera_from_settings(settings, index)
         source.open()
         width, height = source.size
         source.close()

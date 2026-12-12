@@ -43,7 +43,7 @@ from app.envelope import ApiError
 from app.models import MediaAsset, SysUser
 from app.params import effective
 from app.security import load_user
-from app.vision.capture import CameraSource, CaptureError, make_frame_id
+from app.vision.capture import CaptureError, camera_from_settings, make_frame_id
 from app.vision.quality import Quality, score_frame
 from app.vision.roi import FULL_FRAME, Roi
 
@@ -63,9 +63,8 @@ AUTH_TIMEOUT_SECONDS = 5.0
 #: A close reason is at most 123 bytes on the wire; a device error message in Chinese can be longer.
 CLOSE_REASON_BYTES = 120
 
-#: JPEG quality used for the frame unit. The REST capture route re-encodes from the uploaded bytes
-#: with OpenCV's default too, and both paths score the decoded image, not the in-memory one.
-JPEG_QUALITY = 90
+#: The frame unit's JPEG quality is `AV_FRAME_JPEG_QUALITY` (default 90), the same setting the rig
+#: verdict and the scheduled capture use: it belongs to the deployment's camera, not to this socket.
 
 #: A feed rate outside this range is a client mistake, not a preference worth honouring.
 MIN_FPS = 1.0
@@ -294,7 +293,9 @@ async def _feed(
     try:
         while True:
             frame_started = time.monotonic()
-            captured = await run_in_threadpool(_grab, source, index + 1, threshold)
+            captured = await run_in_threadpool(
+                _grab, source, index + 1, threshold, settings.frame_jpeg_quality
+            )
             index += 1
             await sender.frame(
                 {
@@ -415,11 +416,13 @@ def _run_detector(
     return boxes, latency_ms
 
 
-def _grab(source: FrameSource, index: int, threshold: Callable[[], int]) -> _CapturedFrame:
+def _grab(
+    source: FrameSource, index: int, threshold: Callable[[], int], jpeg_quality: int
+) -> _CapturedFrame:
     """Read, encode and score one frame, exactly as `vision.capture.CaptureSession.grab` does."""
     captured_monotonic = time.monotonic()
     frame = source.read()
-    ok, buffer = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])
+    ok, buffer = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, jpeg_quality])
     if not ok:
         raise CaptureError("JPEG 编码失败")
     # Score the decoded bytes: JPEG smoothing moves the Laplacian, so a score from the in-memory array
@@ -475,9 +478,8 @@ def _frame_source(websocket: WebSocket, settings: Settings) -> FrameSource:
     injected = getattr(websocket.app.state, "frame_source", None)
     if injected is not None:
         return injected
-    return CameraSource(
-        index=effective(websocket.app.state.session_factory, "camera_index", settings),
-        exposure=settings.camera_exposure,
+    return camera_from_settings(
+        settings, effective(websocket.app.state.session_factory, "camera_index", settings)
     )
 
 

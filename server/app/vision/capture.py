@@ -26,12 +26,16 @@ import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import cv2
 import numpy as np
 
 from app import timebase
 from app.vision.quality import Quality, score_frame
+
+if TYPE_CHECKING:
+    from app.config import Settings
 
 DEFAULT_WIDTH = 1920
 DEFAULT_HEIGHT = 1080
@@ -256,6 +260,24 @@ class CameraSource:
             int(self._cap.get(cv2.CAP_PROP_FRAME_WIDTH)) or self.width,
             int(self._cap.get(cv2.CAP_PROP_FRAME_HEIGHT)) or self.height,
         )
+
+
+def camera_from_settings(settings: Settings, index: int) -> CameraSource:
+    """The deployment's camera, configured in one place (P0).
+
+    `AV_CAMERA_WIDTH`, `AV_CAMERA_HEIGHT` and `AV_CAMERA_EXPOSURE` are deployment settings, not
+    code: the same build serves the demo bench's 1920x1080 sensor and a smaller one, and a camera
+    that needs its own exposure. Every path that opens the camera for the running system - the live
+    feed, the verdict camera, the scheduled capture and `/api/cameras` - builds it here, so a
+    setting cannot be honoured by one path and ignored by another. The bench CLI at the bottom of
+    this module keeps its own arguments: it is a probe, not a deployment.
+    """
+    return CameraSource(
+        index=index,
+        width=settings.camera_width,
+        height=settings.camera_height,
+        exposure=settings.camera_exposure,
+    )
 
 
 class ImageFolderSource:

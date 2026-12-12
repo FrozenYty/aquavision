@@ -48,11 +48,11 @@ BLE_STOP_SECONDS = 25.0
 #: The camera the rig's verdicts are taken from. Opening it and pinning the exposure costs about six
 #: seconds on this unit - the driver returns black frames while it settles at 5 fps - which is longer
 #: than the rig's four-second verdict timeout. So it is opened and locked once, then one frame per
-#: trigger is read (~0.2 s). `None` means not open; `_VERDICT_CAMERA_INDEX` remembers which device it
-#: belongs to, because the operator's `camera_index` can change (ADR 0015).
+#: trigger is read (~0.2 s). `None` means not open; `_VERDICT_CAMERA_KEY` remembers which device and
+#: which geometry/exposure it was opened with, because the operator's `camera_index` can change
+#: (ADR 0015) and a deployment restart with another `AV_CAMERA_*` must not reuse the old handle.
 _VERDICT_CAMERA: object | None = None
-_VERDICT_CAMERA_INDEX: int | None = None
-_VERDICT_CAMERA_EXPOSURE: float | None = None
+_VERDICT_CAMERA_KEY: tuple[int, float | None, int, int] | None = None
 _VERDICT_CAMERA_LOCK = threading.Lock()
 #: A live socket owns the physical camera while it is open. The verdict camera is closed before the
 #: live source opens, so Windows never sees two DirectShow handles for one device.
@@ -165,7 +165,7 @@ def build_link(
         camera_index = live_camera_index
     service = RigService(
         link,
-        capture=lambda: _camera_capture(camera_index(), settings.camera_exposure),
+        capture=lambda: _camera_capture(camera_index(), settings),
         threshold=threshold,
         on_trigger=on_trigger,
     )
@@ -174,14 +174,13 @@ def build_link(
 
 def acquire_live_camera() -> None:
     """Take the physical camera for the live socket and close the verdict handle first."""
-    global _LIVE_CAMERA_OWNERS, _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
+    global _LIVE_CAMERA_OWNERS, _VERDICT_CAMERA, _VERDICT_CAMERA_KEY
     source: object | None = None
     with _VERDICT_CAMERA_LOCK:
         _LIVE_CAMERA_OWNERS += 1
         source = _VERDICT_CAMERA
         _VERDICT_CAMERA = None
-        _VERDICT_CAMERA_INDEX = None
-        _VERDICT_CAMERA_EXPOSURE = None
+        _VERDICT_CAMERA_KEY = None
     if source is not None:
         try:
             source.close()  # type: ignore[attr-defined]
@@ -202,18 +201,23 @@ def live_camera_active() -> bool:
         return _LIVE_CAMERA_OWNERS > 0
 
 
-def _verdict_camera(index: int, exposure: float | None) -> object:
-    """The shared, exposure-locked camera for verdicts, opened on first use or when index/exposure change."""
-    from app.vision.capture import CameraSource
+def _verdict_camera(index: int, settings: Settings | None = None) -> object:
+    """The shared, exposure-locked camera for verdicts, opened on first use or when its key changes.
 
-    global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
+    The key is the device index plus the deployment's geometry and exposure: the operator can move
+    `camera_index` at run time (ADR 0015), and a handle opened at another resolution or exposure is
+    not the camera this request asked for.
+    """
+    from app.vision.capture import CameraSource, camera_from_settings
+
+    global _VERDICT_CAMERA, _VERDICT_CAMERA_KEY
     if _LIVE_CAMERA_OWNERS:
         raise RuntimeError("the camera is serving a live preview")
-    if (
-        _VERDICT_CAMERA is not None
-        and _VERDICT_CAMERA_INDEX == index
-        and _VERDICT_CAMERA_EXPOSURE == exposure
-    ):
+    if settings is None:
+        key: tuple[int, float | None, int, int] = (index, None, 0, 0)
+    else:
+        key = (index, settings.camera_exposure, settings.camera_width, settings.camera_height)
+    if _VERDICT_CAMERA is not None and _VERDICT_CAMERA_KEY == key:
         return _VERDICT_CAMERA
     if _VERDICT_CAMERA is not None:
         try:
@@ -221,24 +225,24 @@ def _verdict_camera(index: int, exposure: float | None) -> object:
         except Exception:  # noqa: BLE001 - closing a dead handle is the best we can do
             log.debug("rig: closing the old verdict camera failed", exc_info=True)
         _VERDICT_CAMERA = None
-        _VERDICT_CAMERA_INDEX = None
-        _VERDICT_CAMERA_EXPOSURE = None
-    source = CameraSource(index=index, exposure=exposure)
+        _VERDICT_CAMERA_KEY = None
+    source = (
+        CameraSource(index=index) if settings is None else camera_from_settings(settings, index)
+    )
     source.open()
     source.lock_exposure()
     _VERDICT_CAMERA = source
-    _VERDICT_CAMERA_INDEX = index
-    _VERDICT_CAMERA_EXPOSURE = exposure
+    _VERDICT_CAMERA_KEY = key
     return source
 
 
-def warm_verdict_camera(camera_index: Callable[[], int], exposure: float | None = None) -> None:
+def warm_verdict_camera(camera_index: Callable[[], int], settings: Settings | None = None) -> None:
     """Open and pin the verdict camera ahead of the first trigger; failures are logged, not raised."""
     try:
         with _VERDICT_CAMERA_LOCK:
             if _LIVE_CAMERA_OWNERS:
                 return
-            _verdict_camera(camera_index(), exposure)
+            _verdict_camera(camera_index(), settings)
         log.info("rig: verdict camera ready")
     except Exception:  # noqa: BLE001 - a missing camera costs a NO REPLY, not the server
         log.warning(
@@ -246,14 +250,19 @@ def warm_verdict_camera(camera_index: Callable[[], int], exposure: float | None 
         )
 
 
-def _camera_capture(index: int, exposure: float | None = None) -> TriggerCapture:
+def _camera_capture(index: int, settings: Settings | None = None) -> TriggerCapture:
     """Grab one frame from the shared camera, encode it and score the bytes that will be stored."""
-    global _VERDICT_CAMERA, _VERDICT_CAMERA_INDEX, _VERDICT_CAMERA_EXPOSURE
+    global _VERDICT_CAMERA, _VERDICT_CAMERA_KEY
     with _VERDICT_CAMERA_LOCK:
-        source = _verdict_camera(index, exposure)
+        source = _verdict_camera(index, settings)
         try:
             frame = source.read()  # type: ignore[attr-defined]
-            ok, buffer = cv2.imencode(".jpg", frame)
+            quality = settings.frame_jpeg_quality if settings is not None else None
+            ok, buffer = (
+                cv2.imencode(".jpg", frame)
+                if quality is None
+                else cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, quality])
+            )
             if not ok:
                 raise RuntimeError("JPEG encoding failed")
             jpeg = buffer.tobytes()
