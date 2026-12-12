@@ -135,9 +135,11 @@ def open_session(request: Request, user: UserDep) -> dict[str, object]:
     """
     session_id = f"s-{uuid.uuid4().hex[:12]}"
     ownership = _ownership(request)
-    probe = getattr(request.app.state, "camera_probe", None)
-    check = (lambda: None) if ownership.live_connected or probe is None else probe
-    ownership.open(session_id, user.user_id, check_camera=check)
+    # The live socket owns the camera and opens it itself. Probing here opened a second DirectShow
+    # handle just before that socket, which on this machine raised cv2.error and could leave the
+    # server unusable. A camera that cannot open is reported by the live socket; this route only
+    # claims the session and sends CMD CAPTURE.
+    ownership.open(session_id, user.user_id, check_camera=lambda: None)
     return ok(
         {
             "session_id": session_id,

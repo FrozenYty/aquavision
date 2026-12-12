@@ -76,6 +76,10 @@
   stacked images and only swaps visibility after the next JPEG has decoded; the previous frame stays
   on screen meanwhile. The result card and the captured-photo path are unchanged.
 
+- **The capture-session route no longer probes the camera before opening the live feed.** The probe
+  opened a second DirectShow handle immediately before `/ws/capture`, and a `cv2.error` there could
+  leave the server unusable. The live socket is now the sole camera opener; a failure is reported by
+  the feed and the session is still released by the existing ownership path.
 - **The training report now names E4 as the delivered version.** `docs/quality/training-report-en/zh.md`
   §2-4 carry E4's seven metrics and per-class rows beside A3's, §5 adds the hard-negative row with
   the 0/15 held-out result, and §7 counts E4's single test read (the thirteenth read of the frozen
