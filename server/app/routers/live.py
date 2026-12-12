@@ -45,6 +45,7 @@ from app.params import effective
 from app.security import load_user
 from app.vision.capture import CameraSource, CaptureError, make_frame_id
 from app.vision.quality import Quality, score_frame
+from app.vision.roi import FULL_FRAME, Roi
 
 log = logging.getLogger("aquavision.live")
 
@@ -182,7 +183,14 @@ async def capture_socket(websocket: WebSocket) -> None:
             return effective(websocket.app.state.session_factory, "quality_threshold", settings)
 
         await websocket.send_json({"type": "auth_ok"})
-        await _serve(websocket, source, detector, settings, threshold)
+        await _serve(
+            websocket,
+            source,
+            detector,
+            settings,
+            threshold,
+            getattr(websocket.app.state, "tank_roi", FULL_FRAME),
+        )
     except WebSocketDisconnect:
         return
     finally:
@@ -225,6 +233,7 @@ async def _serve(
     detector: Detector | None,
     settings: Settings,
     threshold: Callable[[], int],
+    roi: Roi,
 ) -> None:
     """Wait for `start`, run the feed until `stop`, and cancel it if the client goes away."""
     sender = _Sender(websocket)
@@ -253,6 +262,7 @@ async def _serve(
                             ),
                         ),
                         threshold,
+                        roi,
                     )
                 )
             elif kind == "stop":
@@ -273,6 +283,7 @@ async def _feed(
     settings: Settings,
     config: _StartConfig,
     threshold: Callable[[], int],
+    roi: Roi,
 ) -> None:
     """Capture at the requested rate and stream frame units; detections run beside the feed."""
     index = 0
@@ -312,7 +323,7 @@ async def _feed(
                 and detection is None
                 and now * 1000 >= next_detect
             ):
-                detection = asyncio.create_task(_detect(sender, detector, captured, settings))
+                detection = asyncio.create_task(_detect(sender, detector, captured, settings, roi))
                 next_detect = now + config.detect_interval_ms / 1000
 
             frames_in_window += 1
@@ -343,14 +354,23 @@ async def _feed(
 
 
 async def _detect(
-    sender: _Sender, detector: Detector, captured: _CapturedFrame, settings: Settings
+    sender: _Sender,
+    detector: Detector,
+    captured: _CapturedFrame,
+    settings: Settings,
+    roi: Roi,
 ) -> None:
-    """Run one frame through the detector in the thread pool and answer with §7's `detect`."""
+    """Run one frame through the detector in the thread pool and answer with §7's `detect`.
+
+    The tank polygon is applied here, before the result leaves: the same filter the queue writes
+    with, so the page and the stored rows agree.
+    """
     try:
         boxes, latency_ms = await run_in_threadpool(_run_detector, detector, captured, settings)
     except Exception:  # noqa: BLE001 - one failed inference must not end the stream
         log.exception("live: detection failed for %s", captured.frame_id)
         return
+    boxes = roi.filter(boxes)
     await sender.detect(
         {
             "type": "detect",

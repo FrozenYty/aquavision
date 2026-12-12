@@ -49,6 +49,7 @@ from app.routers import (
     demo,
     detect,
     experiments,
+    feedback,
     hard_samples,
     live,
     models,
@@ -62,6 +63,7 @@ from app.routers import (
 )
 from app.routers.capture import MAX_BODY_BYTES
 from app.schedule import Scheduler
+from app.vision.roi import FULL_FRAME
 from app.worker import Worker
 
 log = logging.getLogger("aquavision")
@@ -75,6 +77,7 @@ ROUTERS = (
     experiments.router,
     review.router,
     hard_samples.router,
+    feedback.router,
     datasets.router,
     stats.router,
     reports.router,
@@ -142,6 +145,9 @@ async def lifespan(app: FastAPI):
             unavailable_reason=detector_error,
             # The operator's limit, read at each claim rather than fixed at start-up (ADR 0015).
             limit=lambda: params.effective(app.state.session_factory, "max_concurrency"),
+            # The tank polygon is deployment geometry, not an operator preference: it is parsed once
+            # when the app is built and every stored box passes it (`app/vision/roi.py`).
+            roi=getattr(app.state, "tank_roi", FULL_FRAME),
         )
         worker.start()
         app.state.worker = worker
@@ -266,6 +272,8 @@ def create_app() -> FastAPI:
     app.state.worker_poll_seconds = settings.worker_poll_seconds
     app.state.max_concurrency = settings.max_concurrency
     app.state.schedule_enabled = settings.schedule_enabled
+    # Parsed at start-up, where `Settings` already refused a polygon that does not make sense.
+    app.state.tank_roi = settings.tank_roi_polygon
 
     app.middleware("http")(request_context)
 
@@ -347,7 +355,7 @@ def create_app() -> FastAPI:
                 "database": database,
                 # Included routers are nested, so counting `app.routes` counts wrappers.
                 "routes": sum(len(router.routes) for router in ROUTERS) + 1,
-                "contract_routes": 53,
+                "contract_routes": 54,
                 "jwt_secret_is_default": settings.jwt_secret_is_default,
                 "rig": rig,
                 # P0: who owns the capture right now, and whether the rig is being told to show CAP.

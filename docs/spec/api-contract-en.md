@@ -98,6 +98,7 @@ the number of routes is a consequence, not a target.
 | POST | `/api/review/frames/{frame_id}/rollback` | Roll back to a review version | FR-M4-02 | P1 |
 | GET | `/api/hard-samples` | Hard-example pool | FR-M4-03 | P1 |
 | DELETE | `/api/hard-samples/{frame_id}` | Remove a hard example | FR-M4-03 | P1 |
+| POST | `/api/feedback/false-positive` | Mark a box as a false positive and keep its crop as a negative candidate | FR-M4-03 | P1 |
 | GET | `/api/datasets` | Dataset snapshots | FR-M4-04 | P1 |
 | POST | `/api/datasets` | Export a dataset snapshot | FR-M4-04 | P1 |
 | GET | `/api/stats/corrections` | Review correction distribution | FR-M4-02 | P1 |
@@ -266,6 +267,28 @@ with its own before and after lists, and the response mirrors a review submissio
 it replayed. The roles are the same as a submission (`analyst`, `algo`, `admin`); reading the timeline
 is open to every signed-in user. A `log_id` that does not exist answers `40401`; one that belongs to
 another frame, or a target set equal to the current set, answers `40901` without writing anything.
+
+### False-positive feedback
+
+```
+POST /api/feedback/false-positive
+{ "frame_id": "20261103T193012-0042", "object_id": 4711, "class_code": "strongylocentrotus",
+  "reason": "the door hinge, not an urchin" }
+
+→ { "frame_id": "20261103T193012-0042", "object_id": 4711, "class_code": "strongylocentrotus",
+    "review_status": 3, "candidate": "negatives/false-positive/20261103T193012-0042/4711.jpg",
+    "already": false }
+```
+
+The operator's judgement about one box. The box is **not deleted**: `review_status` becomes `3`, the
+same rejected state a review writes, so it leaves the reviewed statistics and the hard-example pool
+while staying queryable. The crop is the box plus ten percent of its longer side on each side, clipped
+to the frame, written under `data/negatives/false-positive/<frame_id>/<object_id>.jpg` with a `.json`
+sidecar carrying the reason, the box, the source image and the author; `candidate` is that path
+relative to the data root. Repeating a request for a box already rejected answers the same payload
+with `already: true` and writes nothing. A frame or box that does not exist answers `40401`; a box
+that belongs to another frame, a `class_code` that disagrees with it, or a blank reason answers
+`40002`. Any signed-in user may submit; the control lives on the capture page.
 
 ### Dataset snapshot
 

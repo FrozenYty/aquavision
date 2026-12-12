@@ -1,4 +1,25 @@
+## 2026-12-11
+
+- **The pre-registered AL-04 attempt (E5) missed its line and was not delivered.** E5 trained 250
+  epochs from `yolov8n.pt` on the frozen DUO train list with every chlamys image doubled, seed 42;
+  the frozen val split chose epoch 112 and the test split was read once. mAP@0.5 **0.8403**
+  (E0 0.8400, so +0.0003 against the required +0.03; the pre-registered line was 0.8700),
+  mAP@0.5:0.95 0.6495 (+0.0095 over E0), mean recall 0.7863 (+0.0116); chlamys recall rose to
+  0.6175 (E0 0.5899, E4 0.6222) and is still below AL-03's 0.75. The run row is `exp_id 10`, the
+  run directory is local (`runs/detect/runs/E5`, 309 minutes), and no retuning followed the read.
+  Written up as MISS in `docs/quality/training-report-en.md` and `-zh.md`; E4 stays online, because
+  a flat mAP@0.5 is not an improvement worth replacing it for.
+
 ## 2026-12-10
+
+- **A tank polygon now decides which boxes exist.** `AV_TANK_ROI` takes normalised `x,y` points;
+  empty is the whole frame, so an existing deployment changes nothing, and a box is kept when its
+  **centre** is inside - a near-wall animal whose box hangs over the edge stays. The filter runs
+  where boxes are made: the live socket (`app/routers/live.py`) and the detection queue
+  (`app/worker.py`), the one path a stored box takes - batch jobs and the rig button both arrive
+  through `create_batch` - so the statistics that count those rows inherit it. An unparsable value
+  stops the app at start-up. Tests: parser and centre rule, a socket test that the door box never
+  reaches the page, a queue test that `species_counts` counts only kept rows.
 
 - **Live preview and a stored photograph are now separate actions.** Connecting the camera opens the
   live feed only; nothing is written to `media_asset`. A new `Capture` button takes the current frame,
@@ -59,6 +80,23 @@
   opened a second DirectShow handle immediately before `/ws/capture`, and a `cv2.error` there could
   leave the server unusable. The live socket is now the sole camera opener; a failure is reported by
   the feed and the session is still released by the existing ownership path.
+- **The training report now names E4 as the delivered version.** `docs/quality/training-report-en/zh.md`
+  §2-4 carry E4's seven metrics and per-class rows beside A3's, §5 adds the hard-negative row with
+  the 0/15 held-out result, and §7 counts E4's single test read (the thirteenth read of the frozen
+  split in total). AC-30's evidence moves to `tests/training/test_e4_acceptance.py`; A3's own
+  acceptance test stays, and AL-03 (chlamys 0.6222), AL-04 (+0.0046) and AL-07 (not measured) are
+  unchanged as misses.
+
+- **The capture page's false-positive control now has a server behind it.** `POST
+  /api/feedback/false-positive` rejects one box - `review_status = 3`, the same state a review
+  rejection writes, so the reviewed counts and the hard-example pool drop it while the row stays
+  queryable - and cuts the box plus a ten percent margin out of the stored frame into
+  `data/negatives/false-positive/<frame_id>/<object_id>.jpg`, with a JSON sidecar naming the reason,
+  the box, the source image and the author. A repeat answers `already: true` and writes nothing; a
+  frame or box that does not exist is `40401`, a box from another frame, a disagreeing class or a
+  blank reason is `40002`, and a lost source image is a named error rather than a 500. The contract's
+  §6 table and its per-endpoint section carry the route, and `/api/health` publishes 54 contract
+  routes.
 
 ## 2026-12-09
 
