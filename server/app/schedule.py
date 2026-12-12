@@ -40,6 +40,7 @@ from app.vision.capture import (
     CameraSource,
     CaptureSession,
     FrameRecord,
+    camera_from_settings,
     default_session_id,
 )
 
@@ -283,16 +284,21 @@ class Scheduler:
                 session_id=(
                     f"{default_session_id(self._site, timebase.now())}-{self._count}-{index:04d}"
                 ),
+                # The same deployment quality the live feed and the rig verdict use (P0).
+                jpeg_quality=self._settings.frame_jpeg_quality,
             )
             return session, [session.grab() for _ in range(self._frames)]
         finally:
             source.close()
 
     def _camera_source(self) -> CameraSource:
-        """The device index in force, read per firing like every other operator parameter (ADR 0015)."""
-        return CameraSource(
-            index=effective(self._session_factory, "camera_index", self._settings),
-            exposure=self._settings.camera_exposure,
+        """The device index in force, read per firing like every other operator parameter (ADR 0015).
+
+        The geometry and exposure are the deployment's, through the one helper every path shares.
+        """
+        return camera_from_settings(
+            self._settings,
+            effective(self._session_factory, "camera_index", self._settings),
         )
 
     def _record_batch(

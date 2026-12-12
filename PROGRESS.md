@@ -1,3 +1,16 @@
+## 2026-12-12
+
+- **The camera's geometry and quality are settings now, not copies in code.** `AV_CAMERA_WIDTH`,
+  `AV_CAMERA_HEIGHT` (default 1920x1080) and `AV_FRAME_JPEG_QUALITY` (default 90) existed in
+  `Settings` but nothing read them: each construction site took the module defaults, and the live
+  socket encoded at a hardcoded 90. Every production path - the live feed, the rig's verdict camera
+  (which now also re-opens when the geometry changes, not only the index), the scheduled capture and
+  `/api/cameras` - builds the camera through `camera_from_settings`, and the rig's own JPEG encode
+  uses the configured quality. The dead `camera_probe` seam #307 left behind (no caller after the
+  session route stopped probing) is removed with its test fixture. Tests: the helper carries the
+  settings, `/api/cameras` opens the configured geometry, and the live encoder passes the configured
+  quality to OpenCV; the runbook names the three variables in both languages.
+
 ## 2026-12-11
 
 - **The pre-registered AL-04 attempt (E5) missed its line and was not delivered.** E5 trained 250
