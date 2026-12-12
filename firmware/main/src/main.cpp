@@ -75,10 +75,13 @@ void serviceButton(uint32_t now) {
 
   // While the web page owns the capture, the button does not start one: the page's session is the shot,
   // and a second frame from the button would be two pictures for one capture. The press still does
-  // something the operator can feel - it takes local control back - and the next press captures.
+  // something the operator can feel - it takes local control back and puts the panel back on READY;
+  // leaving it on CAPTURING would let the rig's four-second timeout paint a false RETAKE.
   if (state.remoteCapture) {
     state.remoteCapture = false;
+    state.screen = rig::Screen::Ready;
     state.markDirty();
+    protocol::emitScreen(state);
     return;
   }
 

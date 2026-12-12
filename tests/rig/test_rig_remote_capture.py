@@ -64,8 +64,12 @@ def test_a_press_takes_local_control_back_and_does_not_capture() -> None:
     block = _between(MAIN, "void serviceButton", "void serviceCaptureTimeout")
     press = block.index("if (state.remoteCapture)")
     capture = block.index("state.screen = rig::Screen::Capturing;")
+    guard = block[press:capture]
     assert press < capture, "the remote guard must run before the capture starts"
-    assert "state.remoteCapture = false;" in block[press:capture]
+    assert "state.remoteCapture = false;" in guard
+    # Leaving the face on CAPTURING would let the four-second timeout paint a false RETAKE.
+    assert "state.screen = rig::Screen::Ready;" in guard
+    assert "emitScreen(state)" in guard
 
 
 def test_a_lost_link_returns_a_remote_capture_to_idle() -> None:
