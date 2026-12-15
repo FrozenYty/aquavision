@@ -930,7 +930,7 @@ Handles: `@FrozenYty` Tianyu Yao · `@Gtechson` Gao Tianxiang · `@chemflowers` 
       live pass in that order, with no manual database edit between items, and the acceptance checklist
       is the traceability back to each closing task; **@IkeaFyj, the checker §5.3 names, has not
       signed** - the absence is recorded, not fabricated. The 36-row order and sign-off sheet is in the
-      project's private companion repository (`deliverables/gate3-demonstration-sheet.pdf`); every P0-P3
+      project's private companion repository (`deliverables/gate3/gate3-demonstration-sheet.pdf`); every P0-P3
       task is ticked and
       every acceptance item is owned with a test behind every closed one
 
