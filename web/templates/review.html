@@ -13,6 +13,7 @@
     <div class="av-page-header">
       <h1>人工复核</h1>
       <div class="av-page-actions">
+        <select class="form-select form-select-sm w-auto" id="frame-select" aria-label="选择图片" title="选择要复核的图片" hidden></select>
         <a class="btn btn-outline-secondary text-nowrap" id="btn-back" href="image-browser.html">返回结果详情</a>
         <button class="btn btn-primary text-nowrap" id="btn-submit" type="button">提交复核</button>
       </div>
@@ -85,6 +86,33 @@
     const MODIFIED = 2;
     const CONFIRMED = 1;
     const HANDLES = ["nw", "ne", "sw", "se"];
+    let pickerLoaded = false;
+
+    // Make every stored frame reachable from this page, not only the one in ?id= / the saved place.
+    async function syncFramePicker(currentId) {
+      const select = $("frame-select");
+      if (!pickerLoaded) {
+        try {
+          const { items } = await api.listFrames({ page: 1, size: 100 });
+          select.innerHTML = items.map((f) => {
+            const q = f.quality ?? {};
+            const verdict = q.verdict === "ok" ? "合格" : "需重拍";
+            return `<option value="${esc(f.frame_id)}">${esc(f.frame_id)} · ${esc(fmtTime(f.captured_at))} · 质量 ${q.score ?? "—"}（${verdict}）</option>`;
+          }).join("");
+          pickerLoaded = true;
+          select.hidden = items.length === 0;
+        } catch {
+          select.hidden = true;
+          return;
+        }
+      }
+      if ([...select.options].some((option) => option.value === currentId)) select.value = currentId;
+    }
+    $("frame-select").addEventListener("change", (event) => {
+      const next = new URL(location.href);
+      next.searchParams.set("id", event.target.value);
+      location.href = next.href;
+    });
 
     const place = placeStore("av_review_place", () => toast("浏览器未允许保存复核位置，刷新后需重新选择。请允许此站点使用存储。", "warning"));
     const savedPlace = place.read();
@@ -551,6 +579,7 @@
         objects = boxes;
         initialCount = boxes.length;
         $("frame-id").textContent = frame.frame_id;
+        void syncFramePicker(frame.frame_id);
         $("btn-back").href = `result-detail.html?id=${encodeURIComponent(frame.frame_id)}`;
         const restored = restorePlace(savedPlace, { frameId, objectIds: boxes.map((box) => box.object_id) });
         setZoom(restored.zoom);

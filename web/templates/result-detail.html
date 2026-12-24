@@ -13,6 +13,7 @@
     <div class="av-page-header">
       <h1>结果详情</h1>
       <div class="av-page-actions">
+        <select class="form-select form-select-sm w-auto" id="frame-select" aria-label="选择图片" title="选择要查看的图片" hidden></select>
         <a class="btn btn-outline-secondary text-nowrap" href="capture.html">返回采集</a>
         <a class="btn btn-outline-primary text-nowrap" href="image-browser.html">影像浏览</a>
         <button class="btn btn-outline-primary text-nowrap" id="btn-export" type="button" disabled>导出 CSV</button>
@@ -85,6 +86,34 @@
 
     const $ = (id) => document.getElementById(id);
     let shown = null; // the frame and boxes on screen: the export writes exactly these, so its rows equal the page's count
+    let pickerLoaded = false;
+
+    // The old page could only show the frame in ?id= (or the newest one). Let the operator pick any stored
+    // frame here instead of having to go back through 影像浏览 each time.
+    async function syncFramePicker(currentId) {
+      const select = $("frame-select");
+      if (!pickerLoaded) {
+        try {
+          const { items } = await api.listFrames({ page: 1, size: 100 });
+          select.innerHTML = items.map((f) => {
+            const q = f.quality ?? {};
+            const verdict = q.verdict === "ok" ? "合格" : "需重拍";
+            return `<option value="${esc(f.frame_id)}">${esc(f.frame_id)} · ${esc(fmtTime(f.captured_at))} · 质量 ${q.score ?? "—"}（${verdict}）</option>`;
+          }).join("");
+          pickerLoaded = true;
+          select.hidden = items.length === 0;
+        } catch {
+          select.hidden = true;
+          return;
+        }
+      }
+      if ([...select.options].some((option) => option.value === currentId)) select.value = currentId;
+    }
+    $("frame-select").addEventListener("change", (event) => {
+      const next = new URL(location.href);
+      next.searchParams.set("id", event.target.value);
+      location.href = next.href;
+    });
 
     // One row per box listed on this page. An empty result says so and makes no file: an empty CSV would
     // read as "exported, nothing found" when nothing was exported at all.
@@ -114,6 +143,7 @@
       $("btn-export").disabled = false;
       $("frame-id").textContent = frame.frame_id;
       $("btn-review").href = `review.html?id=${encodeURIComponent(frame.frame_id)}`;
+      void syncFramePicker(frame.frame_id);
       $("stage").className = frame.quality.verdict === "ok" ? "" : "is-retake";
       $("stage").innerHTML = stageHtml(frame.image_url, boxes);
       $("frame-meta").innerHTML =
