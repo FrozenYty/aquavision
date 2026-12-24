@@ -58,6 +58,11 @@ _VERDICT_CAMERA_LOCK = threading.Lock()
 #: live source opens, so Windows never sees two DirectShow handles for one device.
 _LIVE_CAMERA_OWNERS = 0
 
+#: The newest frame the live socket has already read. A hardware trigger during a live preview must
+#: not open a second DirectShow handle (that fails by design); it scores and stores this frame instead.
+_LIVE_FRAME_LOCK = threading.Lock()
+_LIVE_FRAME: tuple[Quality, bytes] | None = None
+
 
 class BleRigLink(RigLink):
     """A `RigLink` over the BLE client, which owns the client's worker thread and its radio as well.
@@ -85,6 +90,19 @@ class BleRigLink(RigLink):
         """Stop the reader and the BLE client, leaving both reusable by `request_link()`."""
         super().stop()
         self._client.disconnect()
+
+
+def publish_live_frame(quality: Quality, jpeg: bytes) -> None:
+    """Remember the newest live frame so a rig trigger can use it without reopening the camera."""
+    global _LIVE_FRAME
+    with _LIVE_FRAME_LOCK:
+        _LIVE_FRAME = (quality, jpeg)
+
+
+def _drop_live_frame() -> None:
+    global _LIVE_FRAME
+    with _LIVE_FRAME_LOCK:
+        _LIVE_FRAME = None
 
 
 def build_link(
@@ -175,6 +193,7 @@ def build_link(
 def acquire_live_camera() -> None:
     """Take the physical camera for the live socket and close the verdict handle first."""
     global _LIVE_CAMERA_OWNERS, _VERDICT_CAMERA, _VERDICT_CAMERA_KEY
+    _drop_live_frame()
     source: object | None = None
     with _VERDICT_CAMERA_LOCK:
         _LIVE_CAMERA_OWNERS += 1
@@ -191,6 +210,7 @@ def acquire_live_camera() -> None:
 def release_live_camera() -> None:
     """Return the camera to the verdict path after the live socket closes."""
     global _LIVE_CAMERA_OWNERS
+    _drop_live_frame()
     with _VERDICT_CAMERA_LOCK:
         _LIVE_CAMERA_OWNERS = max(0, _LIVE_CAMERA_OWNERS - 1)
 
@@ -254,6 +274,16 @@ def _camera_capture(index: int, settings: Settings | None = None) -> TriggerCapt
     """Grab one frame from the shared camera, encode it and score the bytes that will be stored."""
     global _VERDICT_CAMERA, _VERDICT_CAMERA_KEY
     with _VERDICT_CAMERA_LOCK:
+        if _LIVE_CAMERA_OWNERS:
+            # The live socket owns the only camera handle. Pressing the ESP32 button during a live
+            # preview uses the newest frame that preview already captured; opening a second handle
+            # raises "the camera is serving a live preview" and loses the trigger.
+            with _LIVE_FRAME_LOCK:
+                latest = _LIVE_FRAME
+            if latest is None:
+                raise RuntimeError("the live preview has not produced a frame yet")
+            quality, jpeg = latest
+            return TriggerCapture(quality, jpeg)
         source = _verdict_camera(index, settings)
         try:
             frame = source.read()  # type: ignore[attr-defined]

@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -135,29 +136,57 @@ class CameraSource:
         ]
         backends.append(("default", None))
 
+        # DirectShow can return an open handle and then raise from a property write while the previous
+        # handle is still winding down (the live socket closes it on the way out). That is a transient
+        # state, not an absent camera: retry it, releasing each failed handle. Retry the SAME backend
+        # before falling through because MSMF enumerates this host's built-in 720p camera at index 0
+        # while DirectShow enumerates the USB 1080p camera there; falling through on a transient
+        # DSHOW failure silently previewed the wrong camera (a black 1280x720 frame).
+        last_error: Exception | None = None
         for name, flag in backends:
-            cap = (
-                cv2.VideoCapture(self.index) if flag is None else cv2.VideoCapture(self.index, flag)
-            )
-            if cap.isOpened():
+            tries = 4 if name == "dshow" else 2
+            for attempt in range(tries):
+                cap = (
+                    cv2.VideoCapture(self.index)
+                    if flag is None
+                    else cv2.VideoCapture(self.index, flag)
+                )
+                if not cap.isOpened():
+                    try:
+                        cap.release()
+                    except Exception:  # noqa: BLE001 - a half-open handle whose release raises is still gone
+                        pass
+                    if name not in attempts:
+                        attempts.append(name)
+                    if attempt + 1 < tries:
+                        time.sleep(0.5)
+                    continue
+                try:
+                    cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
+                    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
+                    if self.exposure is not None:
+                        # The driver's auto-exposure usually opens too dark; write the configured value
+                        # now, before any caller locks whatever is current. The settle frames are
+                        # discarded by `lock_exposure`.
+                        cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure)
+                except Exception as err:  # noqa: BLE001 - cv2.error is a RuntimeError subclass
+                    last_error = err
+                    try:
+                        cap.release()
+                    except Exception:  # noqa: BLE001 - the broken handle must not hide the original error
+                        pass
+                    if attempt + 1 < tries:
+                        time.sleep(0.5)
+                    continue
                 self._cap = cap
                 self.backend = name
-                break
-            cap.release()
-            attempts.append(name)
+                return
 
-        if self._cap is None:
-            raise CaptureError(
-                f"摄像头 {self.index} 不可用（已尝试 {', '.join(attempts)}）。"
-                "请检查 USB 连接后重试；没有摄像头时可用 --images 指定图片目录。"
-            )
-
-        self._cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
-        self._cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
-        if self.exposure is not None:
-            # The driver's auto-exposure usually opens too dark; write the configured value now, before
-            # any caller locks whatever is current. The settle frames are discarded by `lock_exposure`.
-            self._cap.set(cv2.CAP_PROP_EXPOSURE, self.exposure)
+        detail = f"；最后一次错误：{last_error}" if last_error is not None else ""
+        raise CaptureError(
+            f"摄像头 {self.index} 不可用（已尝试 {', '.join(attempts)}）。"
+            f"请检查 USB 连接后重试；没有摄像头时可用 --images 指定图片目录。{detail}"
+        )
 
     def lock_exposure(self) -> ExposureLock:
         """Switch to manual exposure, pin the compensation too, then prove the lock by measuring drift.
@@ -248,9 +277,12 @@ class CameraSource:
         return frame
 
     def close(self) -> None:
-        if self._cap is not None:
-            self._cap.release()
-            self._cap = None
+        cap, self._cap = self._cap, None
+        if cap is not None:
+            try:
+                cap.release()
+            except Exception:  # noqa: BLE001 - a dead handle has nothing useful left to do
+                pass
 
     @property
     def size(self) -> tuple[int, int]:

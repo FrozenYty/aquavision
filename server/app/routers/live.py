@@ -285,6 +285,8 @@ async def _feed(
     roi: Roi,
 ) -> None:
     """Capture at the requested rate and stream frame units; detections run beside the feed."""
+    from app.rig.wiring import publish_live_frame
+
     index = 0
     frames_in_window = 0
     window_started = time.monotonic()
@@ -296,6 +298,7 @@ async def _feed(
             captured = await run_in_threadpool(
                 _grab, source, index + 1, threshold, settings.frame_jpeg_quality
             )
+            publish_live_frame(captured.quality, captured.jpeg)
             index += 1
             await sender.frame(
                 {

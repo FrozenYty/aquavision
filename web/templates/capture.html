@@ -486,13 +486,11 @@
     $("source-note").textContent = api.USE_MOCK
       ? "影像来自 DUO 公开数据集样张；正式版由 USB 摄像头实时供帧"
       : "实时预览不保存；按“拍照”才入库并同步装置分数";
-    // The server lists cameras as { items }; the prototype's fixture is a bare list.
-    api.listCameras()
-      .then((d) => {
-        const [camera] = Array.isArray(d) ? d : d.items;
-        $("camera").textContent = camera ? `· ${camera.name}${camera.width && camera.height ? ` · ${camera.width} × ${camera.height}` : ""}` : "· 未检测到摄像头";
-      })
-      .catch(() => { $("camera").textContent = "· 无法读取摄像头列表"; });
+    // Do not open the camera just to read its name here. On this DirectShow camera that probe raced
+    // with the live socket's own open: it either raised cv2.error or made OpenCV fall through to MSMF,
+    // which enumerates the built-in 720p camera at index 0 (a black preview). The live header reports
+    // the real resolution once the socket has actually opened the USB camera.
+    $("camera").textContent = "";
     loadSessions();
   </script>
 </body>
