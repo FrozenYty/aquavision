@@ -71,7 +71,7 @@ def list_cameras(request: Request, settings: SettingsDep) -> dict[str, object]:
     The server is assumed to run on the capture machine (architecture §2). When no device opens the
     list is empty — that is the truth, and the interface already has an empty state for it.
     """
-    from app.vision.capture import CaptureError, camera_from_settings
+    from app.vision.capture import camera_from_settings
 
     index = effective(request.app.state.session_factory, "camera_index", settings)
     from app.rig.wiring import live_camera_active
@@ -92,11 +92,11 @@ def list_cameras(request: Request, settings: SettingsDep) -> dict[str, object]:
                 ]
             }
         )
+    source = None
     try:
         source = camera_from_settings(settings, index)
         source.open()
         width, height = source.size
-        source.close()
         return ok(
             {
                 "items": [
@@ -110,8 +110,12 @@ def list_cameras(request: Request, settings: SettingsDep) -> dict[str, object]:
                 ]
             }
         )
-    except CaptureError:
+    except Exception:  # noqa: BLE001 - a probe failure must not take the page down; it just has no label
         return ok({"items": []})
+    finally:
+        close = getattr(source, "close", None)
+        if callable(close):
+            close()
 
 
 def _ownership(request: Request):

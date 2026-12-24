@@ -12,7 +12,11 @@
 import * as api from "./api.js";
 import { clearSession, toLogin } from "./api.js";
 
-const SOCKET_TIMEOUT_MS = 3000;
+// The socket sends auth_ok only after it has opened the UVC camera. DirectShow can take 1.5-3 s on
+// this rig, and a transient retry can take a little longer; the old 3 s limit made a healthy camera
+// look like "实时连接超时" and fell back to polling before the first frame. Keep the timeout for a
+// dead socket, but give the camera room to open.
+const SOCKET_TIMEOUT_MS = 15000;
 const POLL_MS = 1000;
 const MOCK_GRAB_MS = 3000; // one frame every three seconds reads as live without rushing the demo
 const MOCK_LATENCY_MS = 2000; // the prototype's latency figure moves every two seconds (prototype §3)
